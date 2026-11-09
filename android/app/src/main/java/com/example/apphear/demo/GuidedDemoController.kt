@@ -77,6 +77,8 @@ class GuidedDemoController(
     private var shownGloss: String? = null
     /** An answer is being chosen by the AI helper. */
     private var choosing = false
+    /** Practice recording: a rest / phone-handling capture is running ("rest", "handling"). */
+    private var capture: String? = null
     /** The question last asked (for the AI helper's answer choice). */
     private var lastQuestion = ""
     /** Signer turn diagnostics: analysed frames, and how many had a raised hand / any hand / a raised forearm. */
@@ -124,6 +126,23 @@ class GuidedDemoController(
     /** STOP while listening means "they finished their scripted line" (sequential scripts only). */
     val stopEndsHearingTurn: Boolean
         get() = run?.step?.let { it.speaker == DemoSpeaker.HEARING && !it.open } == true
+
+    /**
+     * Practice recording (DemoTraceRecorder): the word model is paused during a signed answer, as in the
+     * final v2 flow, so recordings have the frame rate the stroke detector will see.
+     */
+    val holdsWordModel: Boolean
+        get() = DemoTraceRecorder.recording && run?.let { r ->
+            r.step?.let { it.speaker == DemoSpeaker.SIGNER && !it.spell && !r.shown }
+        } == true
+
+    /** Practice recording: the signs to make for this answer, shown to the signer (labels the recording). */
+    val recordingCue: String?
+        get() {
+            if (!DemoTraceRecorder.recording || !signerWaiting) return null
+            val step = run?.step ?: return null
+            return context.getString(R.string.guided_demo_record_cue, DemoGloss.signs(step.gloss ?: step.text).joinToString(" "))
+        }
 
     /** The primary pill says the scripted message (one tap shows and says it) during the signer's turn. */
     val primaryShowsSayIt: Boolean get() = signerWaiting && flow.state.phase == FlowPhase.READY
@@ -434,7 +453,102 @@ class GuidedDemoController(
         renderAll()
     }
 
+    /** Practice recording: label the frames with the current turn (rest/handling captures override it). */
+    private fun traceTurn() {
+        if (!DemoTraceRecorder.recording || capture != null) return
+        val current = run
+        val step = current?.step
+        val turn = when {
+            current == null -> "idle"
+            flow.state.phase == FlowPhase.SAYING -> "speak"
+            step?.speaker == DemoSpeaker.SIGNER && !current.shown -> "sign"
+            else -> "ask"
+        }
+        if (turn == "sign" && step != null) {
+            val gloss = step.gloss ?: step.text
+            DemoTraceRecorder.setTurn(turn, "question" to step.question, "answer" to step.text, "gloss" to gloss,
+                "signs" to DemoGloss.signs(gloss).size, "spell" to step.spell, "pace" to DemoTraceRecorder.pace)
+        } else DemoTraceRecorder.setTurn(turn)
+    }
+
+    /** Practice recording: label the next [CAPTURE_SECONDS] seconds as resting or handling the phone. */
+    private fun captureLabel(label: String) {
+        if (!DemoTraceRecorder.recording || capture != null) return
+        capture = label
+        DemoTraceRecorder.setTurn(label)
+        var left = CAPTURE_SECONDS
+        val tick = object : Runnable {
+            override fun run() {
+                if (capture != label) return
+                if (left <= 0 || !DemoTraceRecorder.recording) {
+                    capture = null
+                    notice = null
+                    renderAll()
+                    return
+                }
+                notice = context.getString(if (label == "rest") R.string.guided_demo_record_rest_running
+                    else R.string.guided_demo_record_handling_running, left)
+                cardOpen = true
+                renderCard()
+                flow.redraw()
+                left--
+                handler.postDelayed(this, 1_000)
+            }
+        }
+        tick.run()
+    }
+
+    private fun startRecording() {
+        val input = android.widget.EditText(context).apply {
+            setSingleLine()
+            hint = context.getString(R.string.guided_demo_record_signer_hint)
+        }
+        val pad = (20 * context.resources.displayMetrics.density).toInt()
+        androidx.appcompat.app.AlertDialog.Builder(context)
+            .setTitle(R.string.guided_demo_record_title)
+            .setMessage(R.string.guided_demo_record_body)
+            .setView(android.widget.FrameLayout(context).apply { setPadding(pad, 0, pad, 0); addView(input) })
+            .setPositiveButton(R.string.guided_demo_record_start) { _, _ ->
+                DemoTraceRecorder.start(java.io.File(context.filesDir, DemoTraceRecorder.DIRECTORY),
+                    input.text.toString(), android.os.Build.MODEL)
+                renderAll()
+            }
+            .setNegativeButton(android.R.string.cancel, null).show()
+    }
+
+    private fun deleteRecordings() {
+        val dir = java.io.File(context.filesDir, DemoTraceRecorder.DIRECTORY)
+        androidx.appcompat.app.AlertDialog.Builder(context)
+            .setTitle(R.string.guided_demo_record_delete_title)
+            .setMessage(context.getString(R.string.guided_demo_record_delete_body, DemoTraceRecorder.files(dir).size))
+            .setPositiveButton(R.string.guided_demo_record_delete_confirm) { _, _ ->
+                DemoTraceRecorder.deleteAll(dir)
+                renderCard()
+            }
+            .setNegativeButton(android.R.string.cancel, null).show()
+    }
+
+    /** Practice recording controls on the demo card. */
+    private fun addRecordingPills(list: android.widget.LinearLayout) {
+        if (DemoTraceRecorder.recording) {
+            list.addView(pill(context.getString(R.string.guided_demo_record_stop, DemoTraceRecorder.signer,
+                DemoTraceRecorder.answers)) { DemoTraceRecorder.stop(); capture = null; notice = null; renderAll() })
+            list.addView(pill(context.getString(if (DemoTraceRecorder.pace == "fast") R.string.guided_demo_record_pace_fast
+                else R.string.guided_demo_record_pace_normal)) {
+                DemoTraceRecorder.pace = if (DemoTraceRecorder.pace == "fast") "normal" else "fast"
+                renderCard()
+            })
+            list.addView(pill(context.getString(R.string.guided_demo_record_rest, CAPTURE_SECONDS)) { captureLabel("rest") })
+            list.addView(pill(context.getString(R.string.guided_demo_record_handling, CAPTURE_SECONDS)) { captureLabel("handling") })
+        } else {
+            list.addView(pill(context.getString(R.string.guided_demo_record_open)) { startRecording() })
+            val saved = DemoTraceRecorder.files(java.io.File(context.filesDir, DemoTraceRecorder.DIRECTORY)).size
+            if (saved > 0) list.addView(pill(context.getString(R.string.guided_demo_record_delete, saved)) { deleteRecordings() })
+        }
+    }
+
     fun onDestroy() {
+        DemoTraceRecorder.stop()
         handler.removeCallbacksAndMessages(null)
         scope.cancel()
     }
@@ -549,6 +663,7 @@ class GuidedDemoController(
         shownSentence = text
         binding.glossText.text = sentenceWords(text).joinToString(" ")
         ConversationTimeline.mark("demo_answer", "by" to by, "caught" to caught.size, "options" to step.answers.size)
+        DemoTraceRecorder.answerFinished("reason" to reason, "active_frames" to activeFrames, "rest_frames" to restFrames)
         ConversationTimeline.mark("demo_message", "reason" to reason, "signs_seen" to revealed,
             "signs_expected" to scriptedSigns(step).size, "spelled" to spelled.length, "rest" to restFrames,
             "frames" to frameCounts[0], "up" to frameCounts[1], "seen" to frameCounts[2], "arm" to frameCounts[3],
@@ -601,6 +716,7 @@ class GuidedDemoController(
     // ---- drawing ----
 
     private fun renderAll() {
+        traceTurn()
         renderChips()
         renderCard()
         flow.redraw()
@@ -625,6 +741,7 @@ class GuidedDemoController(
                 card.demoBody.setText(R.string.guided_demo_pick_body)
                 settings.topics().forEach { t -> list.addView(pill(t.title) { start(t) }) }
                 settings.scenarios().forEach { scenario -> list.addView(pill(scenario.title) { start(scenario) }) }
+                addRecordingPills(list)
                 list.addView(pill(context.getString(R.string.guided_demo_close)) { cardOpen = false; renderCard() })
             }
             bank != null -> {
@@ -635,6 +752,7 @@ class GuidedDemoController(
                 list.addView(pill(context.getString(R.string.guided_demo_restart)) { start(bank) })
                 list.addView(pill(context.getString(R.string.guided_demo_another)) { chooseAnother() })
                 list.addView(pill(context.getString(R.string.guided_demo_stop)) { stopDemo() })
+                addRecordingPills(list)
                 list.addView(pill(context.getString(R.string.guided_demo_close)) { cardOpen = false; renderCard() })
             }
             current.finished -> {
@@ -658,6 +776,8 @@ class GuidedDemoController(
                 list.addView(pill(context.getString(R.string.guided_demo_close)) { cardOpen = false; renderCard() })
             }
         }
+        // Practice recording: a running rest / handling capture shows its countdown as the card heading.
+        if (capture != null) notice?.let { card.demoOverline.text = it }
     }
 
     private fun pill(label: String, onTap: () -> Unit): View {
@@ -678,6 +798,8 @@ class GuidedDemoController(
         const val FRAMES_PER_SIGN = 4
         /** After a turn starts, hands and words are ignored this long (closing the keyboard, putting the phone down). */
         const val TURN_GRACE_MS = 1_500L
+        /** Practice recording: length of a rest or phone-handling capture. */
+        const val CAPTURE_SECONDS = 30
         /** How long "not in this conversation" shows before listening again. */
         const val NOT_IN_CONVERSATION_MS = 2_500L
         /** Question-based: the hearing person may ask any of the topic's questions. */

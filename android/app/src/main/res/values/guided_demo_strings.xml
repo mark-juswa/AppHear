@@ -30,4 +30,23 @@
     <string name="guided_demo_presenter_title">Presenter control only</string>
     <string name="guided_demo_presenter_body">Only NEXT, the volume keys or a clicker move the conversation on; the camera does not pace it.</string>
 
+
+    <!-- Practice recording for the stroke detector (guided demo v2, step 1). -->
+    <string name="guided_demo_record_open">RECORD PRACTICE</string>
+    <string name="guided_demo_record_title">Record practice signing</string>
+    <string name="guided_demo_record_body">Saves hand and body positions only (no video) while you run the conversation, to tune sign detection. Use a short ID per signer, e.g. S1. Ask each signer for permission first.</string>
+    <string name="guided_demo_record_signer_hint">Signer ID, e.g. S1</string>
+    <string name="guided_demo_record_start">START</string>
+    <string name="guided_demo_record_stop">STOP RECORDING (%1$s, %2$d ANSWERS)</string>
+    <string name="guided_demo_record_pace_normal">PACE: NORMAL (TAP FOR FAST)</string>
+    <string name="guided_demo_record_pace_fast">PACE: FAST (TAP FOR NORMAL)</string>
+    <string name="guided_demo_record_rest">RECORD %1$d s RESTING</string>
+    <string name="guided_demo_record_handling">RECORD %1$d s HOLDING THE PHONE</string>
+    <string name="guided_demo_record_rest_running">Recording: rest with your hands down (%1$d s)</string>
+    <string name="guided_demo_record_handling_running">Recording: pick up and handle the phone normally (%1$d s)</string>
+    <string name="guided_demo_record_cue">Sign: %1$s</string>
+    <string name="guided_demo_record_delete">DELETE RECORDINGS (%1$d)</string>
+    <string name="guided_demo_record_delete_title">Delete practice recordings?</string>
+    <string name="guided_demo_record_delete_body">%1$d recording files on this phone will be deleted. Recordings already copied to the computer are not affected.</string>
+    <string name="guided_demo_record_delete_confirm">DELETE</string>
 </resources>

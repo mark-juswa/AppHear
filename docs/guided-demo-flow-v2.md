@@ -166,3 +166,19 @@ detection hold. No model, threshold of the recognizer, or dataset changes.
 - Threshold values: from the fit in step 2, not chosen now.
 - Which extra topics besides School, and each topic's persona text and listed names: written by the group.
 - Who records the stroke traces (2+ signers) and when; consent for storing their landmark traces on I:.
+
+## 9. Progress
+
+**Step 1, trace capture (2026-11-09): built.**
+- `demo/DemoTraceRecorder.kt`: RECORD PRACTICE on the demo card (signer ID dialog, consent reminder);
+  PACE NORMAL/FAST toggle; RECORD 30 s RESTING / HOLDING THE PHONE captures; STOP RECORDING; DELETE
+  RECORDINGS. One JSONL line per analysed frame (hand + body landmarks only) labelled with the turn, plus
+  turn events (question, answer, gloss, expected sign count, pace) and `sign_end`. Files in the app's
+  private storage (`files/demo_traces`).
+- While recording, the word model is paused during a signed (non-spelled) answer, as in the final flow, so
+  traces have the final frame rate; the signer sees "Sign: ME LEARN I-T" as the label to sign.
+- `tools/guided_demo/pull_traces.sh` copies the files to `I:/AppHear-Conversation-Claude/demo_traces`
+  (outside the public repo). `tools/guided_demo/traces.py` validates and summarises them (fps, answers,
+  expected signs, rest/handling seconds); step 2 reuses its loader.
+- Proof: 426/426 JVM tests (`DemoTraceFormatTest`); the summary tool replays a sample recording.
+  Not yet installed or recorded on the phone (phone not reachable at build time).

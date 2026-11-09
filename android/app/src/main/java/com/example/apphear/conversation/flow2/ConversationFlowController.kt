@@ -489,14 +489,15 @@ class ConversationFlowController(
 
     private fun draw() {
         val demoRunning = demo?.active == true
-        val held = editorOpen || state.phase in setOf(FlowPhase.SAYING, FlowPhase.LISTENING, FlowPhase.AVATAR)
+        val held = demo?.holdsWordModel == true ||
+            editorOpen || state.phase in setOf(FlowPhase.SAYING, FlowPhase.LISTENING, FlowPhase.AVATAR)
         if (held != detectionHeld) {
             detectionHeld = held
             ConversationTimeline.mark("detection_hold", "held" to held)
             host.detectionHold(held)
         }
         binder.render(state, editorOpen, avatarNote, autoSaySeconds, detectionHeld && !demoRunning, messageIsSpelling,
-            demo = if (!demoRunning) null else ConversationSheetBinder.Demo(demo?.notice, demo?.primaryShowsSayIt == true))
+            demo = if (!demoRunning) null else ConversationSheetBinder.Demo(demo?.notice ?: demo?.recordingCue, demo?.primaryShowsSayIt == true))
         back.isEnabled = editorOpen ||
             state.phase in setOf(FlowPhase.SAYING, FlowPhase.LISTENING, FlowPhase.AVATAR)
     }

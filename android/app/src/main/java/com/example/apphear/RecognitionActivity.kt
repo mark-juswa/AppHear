@@ -730,6 +730,7 @@ class RecognitionActivity : AppCompatActivity() {
                                 // Routing policy reads current visibility/idle only; Candidate01 and WORD are unchanged.
                                 coordination?.observation(session.isReady,(0..1).any { s ->
                                     observation.handObserved[s] && observation.handJointValid[s].any { it } })
+                                com.example.apphear.demo.DemoTraceRecorder.frame(observation) // practice recording (off by default)
                                 // Raised hands keep auto-say waiting; a guided demo also needs the frames with hands down.
                                 val handsUp = signerHandsUp(observation)
                                 val handSeen = (0..1).any { observation.handObserved[it] }
