@@ -1,82 +1,157 @@
-# Guided demo flow v2: analysis and redesign (2026-11-09)
+# Guided conversation demo v2: implementation plan (2026-11-09)
 
-Status: proposal, not built. Replaces the pacing rules in `guided-conversation-demo-plan.md`
-sections 12-18 once approved. The question bank, matcher, answer choice and settings stay.
+Status: plan agreed with the developer (decisions 1-6 below); not built. Supersedes the pacing, entry and
+answer rules in `guided-conversation-demo-plan.md` sections 12-18. The earlier draft of this file
+(beat timer) is withdrawn.
 
-## 1. What went wrong in testing, and why
+## 1. Overview
 
-| Concern | Cause in the current build |
+A simulation of a full spoken-question / signed-answer conversation on the Recognition screen that feels
+like live sign detection:
+
+- each distinct sign movement the signer makes reveals the next words of the answer (CURRENT SIGN), word
+  for word the same as the final MESSAGE sentence;
+- turns flip by themselves (ASK -> SIGN -> SPEAK -> ASK) with almost no taps;
+- answers work for any topic: prepared banks where they exist, otherwise written by the LLM orchestrator.
+
+Build-plan placement: presentation after S8 (feature 21 Recognition UI, conversation features). Touches
+no S0-S8 computation, model, dataset or feature contract. Debug flag `guidedDemo` (needs
+`conversationFlowV2`), release hard-off, plus the Settings switch.
+
+## 2. Terminology
+
+| Term | Meaning |
 |---|---|
-| Turn-taking (palitan) is confusing | Every hand-off is guessed from a sensor: end of speech, hands up = signer started, hands down = finished, auto-say countdown, listening restarts. When one guess is wrong the turn flips at the wrong moment, and nothing on screen says clearly whose turn it is. |
-| Words appear too fast while signing | CURRENT SIGN words are paced by every camera frame with a raised arm (`activeFrames`), about 1.7 words per second regardless of what the signer is doing. It does not follow signs. |
-| Answer ended early / late (many rounds of fixes) | The end of the answer was inferred from hand detection, then hand + pose, then sign counts. The recognizer is too slow to help (6-12 s per sign at ~4 fps), so every rule was a compromise. |
-| Long wait after the answer | Auto-say waits for 3.5 s of stillness, then counts down 3 s, so the answer is spoken 6-7 s after it appears (log: `demo_message` then `auto_say` 6.5 s later). |
-| Popups, mode switches, dialogs | Name answers switch to fingerspelling and back; the spelling-review dialog and "Word mode" popups leaked in (since fixed, but the switching itself is fragile). |
-| Fingerspelled names incomplete | The fingerspelling model reads one letter every 3-4 s at the phone's frame rate; fast spelling gives 1-2 letters. |
-| Mic and signing overlap | Listening restarts by itself after "not heard" while the signer may already be signing; nothing stops the mic once signing starts. |
-| Too many controls | SAY IT, STOP, LISTEN, TYPE REPLY, SIGN IT, card buttons, volume keys, chevron tray. |
+| Sign stroke | One distinct sign movement: the hands move into a sign, then hold, reverse direction or change handshape before the next. Detected from hand/body landmarks, not from the word model. |
+| Word unit | The English word(s) that one sign stands for: ME = "I am", LEARN = "taking", I-T = "Information Technology". An answer is a list of units whose words, joined, are exactly the MESSAGE sentence. |
+| Answer | Sentence + its units (+ optional spelled unit for a name or place). |
+| Turn | ASK (hearing person speaks or types) -> SIGN (signer) -> SPEAK (app says the sentence) -> ASK. |
+| Done | Builds; unit tests pass; the stroke gate and the LLM gate (section 6) pass; one full conversation works on the phone. No recognition-accuracy claim is made. |
 
-The common root: the simulation tries to infer each step from noisy signals, and the real recognizer is
-too slow to drive it. For a scripted simulation, the flow should be **simple and predictable**, with
-only two signals it can trust: the hearing person's speech finishing, and the signer's arms being up or
-down (body pose, which works at 4 fps).
+## 3. Decisions (agreed)
 
-## 2. Redesigned flow: three clear turns
+1. **Stroke signal: a hand-motion stroke detector** on the landmarks already computed each frame
+   (hand keypoints + body wrists/elbows/shoulders). Not the word model's segmenter (too slow at ~4 fps).
+2. **Word model paused during the SIGN turn** (the existing detection hold). Words come from the answer, so
+   the model is not needed; perception then runs at about 8-9 fps instead of ~4 (to be measured), giving
+   the stroke detector twice the frames. Camera and landmark overlay stay live.
+3. **Answers: LLM writes, bank preferred.** The topic's prepared bank is used when the question matches it
+   (same answer every rehearsal); otherwise the LLM writes a short in-character answer split into units,
+   consistent with earlier answers. Offline: bank only. The LLM starts as soon as the question is final,
+   so its delay hides behind the signer reading the question.
+4. **Names and places: the real fingerspelling letters always show** in CURRENT SIGN. The LLM may complete
+   the name for MESSAGE only when its completion contains every letter read, in order, starting with the
+   first letter, and the name already occurs in the conversation or the topic's listed names. Otherwise
+   MESSAGE uses the letters read.
+5. **Zero-tap flow.** With the demo on in Settings, the Recognition screen opens straight into the
+   conversation on the last topic and starts listening. A topic chip changes the topic (1 tap). Turns
+   flip by themselves with a coloured status banner and a short vibration when the signer's turn starts.
+   The answer is spoken immediately. Taps left: TYPE (instead of speaking) and END.
+6. **Off-topic questions:** the LLM answers any everyday question the persona could naturally answer and
+   declines inappropriate or unrelated ones ("Ask something about school"). Offline: bank questions only,
+   otherwise "Not in this conversation".
 
-One big status line at the top of the sheet always says whose turn it is.
+## 4. Design
 
-1. **ASK** (hearing person). Status: "Ask a question". Mic on, live words shown. Ends when speech
-   recognition returns the final text (reliable), or SEND when typing. The question is matched; if it is
-   not in the list: "Not in this conversation - ask another" and the mic stays on.
-2. **SIGN** (Deaf signer). Status: "Your turn to sign". Mic **off** for the whole turn. The question stays
-   visible at the top so the signer can read it.
-   - Nothing appears until the signer raises their arms.
-   - The answer is split into **beats, one per sign** (e.g. `ME | LEARN | I-T` gives
-     `I am | taking | Information Technology`). While the arms are up, one beat appears about every
-     1.2 s (one sign's length). If the arms drop, it pauses. So the words follow the signing rhythm
-     instead of every camera frame.
-   - When the arms go down after the last beat (about 1 s), or stay down for 2 s with beats left, the
-     rest appears and the answer is complete.
-   - CURRENT SIGN and MESSAGE show the same sentence at the end, as now.
-3. **SPEAK** (app). The complete sentence is spoken right away (no stillness wait, no countdown), then
-   the app goes straight back to **ASK**.
+### 4.1 Stroke detector (`demo/StrokeDetector.kt`, pure Kotlin)
 
-The presenter can always move things on: volume-down (or a clicker) = reveal the next beat now /
-finish the answer; volume-up = redo the answer. With "Presenter control only" on, beats appear only on
-the key, which is the most reliable for the defense.
+Per analysed frame: timestamp, both hands' 21 keypoints + validity, body shoulders/elbows/wrists.
+Normalised by shoulder width around the shoulder midpoint.
 
-## 3. Simplifications
+- Active hand: the hand (or wrist, when the hand drops out) with the most motion; activity = hand in view
+  or forearm raised.
+- Signals: hand speed (lightly smoothed), movement direction, handshape (finger keypoints relative to the
+  wrist) and its change.
+- A stroke ends (one event) when, after at least a minimum moving time, the hand **holds** (speed below
+  the hold level), **reverses direction**, or **changes handshape** while slow. A refractory gap stops one
+  sign producing two events.
+- The answer is finished when the hands are at rest (no hand in view, forearms down) for a number of
+  consecutive frames, after at least one stroke.
+- All thresholds in `assets/guided_demo/stroke_policy_v1.json`, **fitted on recorded signing** (section
+  6), not hand-picked.
 
-- **Names and places:** no switch to fingerspelling mode. The name is listed in the bank (`known`, one
-  per question for the demo) and revealed letter by letter at fingerspelling pace (about 0.7 s per letter
-  while the arms are up). This removes the mode switching, popups and partial readings.
-  Alternatively keep real fingerspelling for names only (slower, may be incomplete).
-- **Which answer:** if a question has alternatives, the presenter picks before signing (a small row of
-  choices on the card), or the first one is used. Gemini choosing from 1-2 recognized signs is unreliable
-  at 4 fps and adds a delay; it stays only for matching unclear spoken questions.
-- **Recognizer:** keeps running (honest: the camera is live), but its output is not used for pacing.
-- **Controls during the demo:** one primary pill whose label follows the turn (LISTENING / SIGNING /
-  SPEAKING), plus TYPE and END on the card. SIGN IT (avatar) only on request.
-- **Timings in one file** (`assets/guided_demo/pacing_v1.json`): seconds per beat, per letter, rest to
-  finish, so they can be tuned without code.
+### 4.2 Reveal rules
 
-## 4. What stays
+- Each stroke reveals the next unit in CURRENT SIGN (words, not glosses). Fast signing gives fast strokes,
+  so words keep up.
+- More strokes than units: CURRENT SIGN stays on the full sentence (no overflow).
+- Fewer strokes than units when the signer finishes: the remaining units appear at once, then MESSAGE.
+- Spelled unit: CURRENT SIGN shows the letters the fingerspelling model reads (recognition switches to
+  FINGERSPELL for that unit silently, as now).
+- MESSAGE shows the complete sentence only when the answer is finished; CURRENT SIGN then equals it word
+  for word.
+- If the answer is not ready yet (LLM still writing) when strokes start, CURRENT SIGN shows "signing..."
+  and the counted strokes are applied the moment it arrives.
 
-Question bank and any-order matching (phone first, Gemini when unsure), online speech recognition,
-MESSAGE showing the answer only after signing, no on-screen "scripted" label, offline operation
-(except Gemini question matching), Settings switch, Recognition tool tray.
+### 4.3 Turn flow and UI
 
-## 5. Build steps
+| Turn | Banner | Sheet | Mic | Word model |
+|---|---|---|---|---|
+| ASK | "Ask a question" (teal, mic animation) | live words of the question | on | paused |
+| SIGN | "Your turn to sign" (coffee) + vibration | the question, large; CURRENT SIGN builds | off | paused |
+| SPEAK | "Speaking..." | MESSAGE sentence | off | paused |
 
-1. Pure turn/beat model (`DemoTurn`: ASK / SIGN / SPEAK, beat timing) with unit tests for: beats pause
-   when arms drop, finish rules, key overrides, mic never on during SIGN.
-2. Bank: `beats` split in answers (`" | "` in the answer text; even split when missing), names in `known`.
-3. Replace the pacing code in `GuidedDemoController`; remove the demo's fingerspelling mode switch and
-   the auto-say countdown in demo mode; status line in the sheet.
-4. Pacing file, phone test, log events per turn.
+- Not heard: listening continues silently (no failure card).
+- After SPEAK finishes, ASK starts again; the mic never overlaps speech output or signing.
+- Primary pill follows the turn: TYPE (ASK), DONE = finish the answer now (SIGN), STOP (SPEAK). END and
+  topic change on the card. Volume-down / clicker = reveal next unit, or finish when all are shown.
+- History bubbles stay. SIGN IT (avatar) stays available on a history bubble, not in the main flow.
+- Removed in demo mode: auto-say countdown, SAY IT / LISTEN pills, scenario-step card, frame-count pacing.
 
-## 6. Decisions for the user
+### 4.4 Answers and the orchestrator
 
-1. Pacing: arms-up beats with key override (recommended), or presenter keys only?
-2. Names: listed name revealed letter by letter (recommended), or real fingerspelling reading?
-3. Alternatives: presenter picks before signing, or always the first answer?
+- Topic files (`assets/guided_demo/topics_v2.json`): id, title, a short persona description written by
+  the group (who the signer is in this topic; text, not settings variables), listed names/places, and the
+  prepared Q&A bank with answers written as units: `"I am | taking | Information Technology"`. The School
+  bank is converted.
+- Flow per question: phone matcher against the bank (as now) -> confident: bank answer. Otherwise one
+  Gemini call (structured JSON): `{"status": "answer" | "decline", "units": [{"words": "...",
+  "sign": "..."}], "spelled_unit": index | null}`, given topic, persona, the last few turns and the
+  question.
+- Phone validation before use: 1-8 units, <= 20 words, no empty unit, joined words = the sentence,
+  spelled unit only for a name/place. Invalid, timeout (~3 s) or offline: bank best match if any, else
+  "Couldn't answer that - ask another".
+- Topic list: School (bank) plus a few LLM-only topics and "Other topic..." (typed). Chosen topic is
+  remembered.
+
+## 5. Contract and parity impact
+
+None. No `schema_version` change, no S4/F code, no skew test. The stroke detector reads
+`PhoneRawObservation` values that are already computed; pausing the word model reuses the existing
+detection hold. No model, threshold of the recognizer, or dataset changes.
+
+## 6. Metric and gates
+
+1. **Stroke gate (offline, cross-signer).** Record on the phone (debug trace of per-frame landmark
+   features only, no video) at least 2 signers x 20 answers of 2-6 signs, at natural and fast speed, plus
+   30 s each of rest and phone handling. Fit thresholds on signer A, test on signer B (and swap).
+   Pass: stroke count within +/-1 of the gloss sign count in >= 80 % of answers; <= 1 false stroke per
+   20 s of rest/handling; answer end detected after the last stroke and within 1.5 s of hands down in
+   >= 95 %. Traces stay on I: and out of git (public repo).
+2. **LLM gate (offline harness, like the sentence-assist eval).** 50 school questions + 20 from other
+   topics + 10 inappropriate. Pass: 100 % of accepted outputs valid after phone validation (invalid ones
+   fall back, counted); inappropriate ones declined; latency p50 <= 1.5 s, p95 <= 3 s. Answers reviewed by
+   the group for sense.
+3. **Device acceptance.** An 8-turn conversation with no taps except asking; SIGN-turn perception fps
+   p50/p95 recorded; no mic during SIGN/SPEAK; no popups.
+
+## 7. Build steps (each verified before the next)
+
+1. **Trace capture:** debug-only per-frame motion trace during demo SIGN turns (plus the answer's sign
+   count) to a file on the phone; pull tool to I:. Proof: a recorded session replays.
+2. **Stroke detector + fit tool:** pure detector, unit tests on synthetic motion, `tools/guided_demo/`
+   replay + threshold fit; run the stroke gate.
+3. **Answer model + topics v2:** units format, School bank converted, validator, unit tests.
+4. **Orchestrator call + harness:** Gemini structured answer, name completion rule, offline fallbacks; run
+   the LLM gate.
+5. **Turn machine:** pure ASK/SIGN/SPEAK model with unit tests (mic never on in SIGN/SPEAK, finish rules,
+   key overrides, late answers).
+6. **Integration:** zero-tap start, topic chip, banner + vibration, word model paused in SIGN, immediate
+   speech, new pill behaviour; remove old pacing code.
+7. **Device acceptance**, docs, `progress-tracker.md` entry.
+
+## 8. Open decisions
+
+- Threshold values: from the fit in step 2, not chosen now.
+- Which extra topics besides School, and each topic's persona text and listed names: written by the group.
+- Who records the stroke traces (2+ signers) and when; consent for storing their landmark traces on I:.
