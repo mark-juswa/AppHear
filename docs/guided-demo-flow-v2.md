@@ -43,10 +43,12 @@ no S0-S8 computation, model, dataset or feature contract. Debug flag `guidedDemo
    the name for MESSAGE only when its completion contains every letter read, in order, starting with the
    first letter, and the name already occurs in the conversation or the topic's listed names. Otherwise
    MESSAGE uses the letters read.
-5. **Zero-tap flow.** With the demo on in Settings, the Recognition screen opens straight into the
-   conversation on the last topic and starts listening. A topic chip changes the topic (1 tap). Turns
-   flip by themselves with a coloured status banner and a short vibration when the signer's turn starts.
-   The answer is spoken immediately. Taps left: TYPE (instead of speaking) and END.
+5. **Zero-tap flow on the existing UI.** With the demo on in Settings, the Recognition screen opens
+   straight into the conversation on the last topic and starts listening. Turns flip by themselves, shown
+   with the screen's own elements (section 4.3) and a short vibration when the signer's turn starts. The
+   answer is spoken immediately. Taps left: TYPE (instead of speaking), DONE and END. **The developer's
+   current Recognition UI is kept** (camera view, bottom sheet, CURRENT SIGN / MESSAGE cards, coffee and tan
+   pills, overline style, Inter fonts, tool tray); only small refinements, no redesign.
 6. **Off-topic questions:** the LLM answers any everyday question the persona could naturally answer and
    declines inappropriate or unrelated ones ("Ask something about school"). Offline: bank questions only,
    otherwise "Not in this conversation".
@@ -83,20 +85,29 @@ Normalised by shoulder width around the shoulder midpoint.
 - If the answer is not ready yet (LLM still writing) when strokes start, CURRENT SIGN shows "signing..."
   and the counted strokes are applied the moment it arrives.
 
-### 4.3 Turn flow and UI
+### 4.3 Turn flow on the existing UI
 
-| Turn | Banner | Sheet | Mic | Word model |
-|---|---|---|---|---|
-| ASK | "Ask a question" (teal, mic animation) | live words of the question | on | paused |
-| SIGN | "Your turn to sign" (coffee) + vibration | the question, large; CURRENT SIGN builds | off | paused |
-| SPEAK | "Speaking..." | MESSAGE sentence | off | paused |
+The current Recognition screen stays as designed (camera view, bottom sheet with drag handle, overline +
+CURRENT SIGN text, MESSAGE card, history bubbles, coffee primary pill, tan secondary pills, glass status
+pill, right-side tool tray). The turns reuse those elements; nothing new is drawn in a different style.
 
-- Not heard: listening continues silently (no failure card).
+| Turn | Sheet overline (existing style) | Sheet main text | Primary pill (existing coffee pill) | MESSAGE card | Mic | Word model |
+|---|---|---|---|---|---|---|
+| ASK | ASK A QUESTION | live words of the question (existing listening line + sound waves) | TYPE | hidden | on | paused |
+| SIGN | YOUR TURN TO SIGN | CURRENT SIGN builds word by word; the question stays as the line above it | DONE | hidden until finished | off | paused |
+| SPEAK | SPEAKING | the sentence | STOP | the sentence | off | paused |
+
+- Whose turn it is is also shown in the existing glass status pill at the top (as used for connections)
+  and by a short vibration when SIGN starts.
+- Not heard: listening continues silently (no failure state shown).
 - After SPEAK finishes, ASK starts again; the mic never overlaps speech output or signing.
-- Primary pill follows the turn: TYPE (ASK), DONE = finish the answer now (SIGN), STOP (SPEAK). END and
-  topic change on the card. Volume-down / clicker = reveal next unit, or finish when all are shown.
+- END and the topic change sit on the existing demo card (opened from the tool tray), which also lists the
+  topic's prepared questions. Volume-down / clicker = reveal next unit, or finish when all are shown.
 - History bubbles stay. SIGN IT (avatar) stays available on a history bubble, not in the main flow.
-- Removed in demo mode: auto-say countdown, SAY IT / LISTEN pills, scenario-step card, frame-count pacing.
+- Removed in demo mode only: auto-say countdown, SAY IT / LISTEN / TYPE REPLY secondary pills, the old
+  scenario-step card, frame-count pacing. Outside the demo the screen is unchanged.
+- Refinements allowed: spacing, wording and visibility inside the existing components; any change to
+  colours, shapes or layout is shown to the developer first.
 
 ### 4.4 Answers and the orchestrator
 
