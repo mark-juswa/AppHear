@@ -69,6 +69,9 @@ class GuidedDemoController(
     private var restSinceMs = 0L
     /** Signer turn: frames with a hand or forearm raised (after the start-of-turn grace). */
     private var activeFrames = 0
+    /** Signer turn: time with a hand or forearm raised (after the grace), and the last frame's time. */
+    private var activeMs = 0L
+    private var lastFrameMs = 0L
     /** Signer turn: the signs the recognizer caught, in order (its own labels). */
     private val caught = mutableListOf<String>()
     /** Spelled answer: the listed name or place the letters picked (shown exactly as listed). */
@@ -390,7 +393,12 @@ class GuidedDemoController(
         if (seen) frameCounts[2]++
         if (armRaised) frameCounts[3]++
         val wasActive = activeFrames > 0
-        if ((up || armRaised) && !inGrace()) activeFrames++
+        val now = System.currentTimeMillis()
+        if ((up || armRaised) && !inGrace()) {
+            activeFrames++
+            if (lastFrameMs > 0) activeMs += (now - lastFrameMs).coerceIn(0L, MAX_FRAME_GAP_MS)
+        }
+        lastFrameMs = now
         if (!wasActive && activeFrames > 0) renderCurrentSign() // "...signing..."
         checkFinished()
     }
@@ -420,9 +428,10 @@ class GuidedDemoController(
         val rested = restFrames >= MIN_REST_FRAMES && System.currentTimeMillis() - restSinceMs >= REST_MS
         if (spelled.isNotEmpty() && rested) return showSignerMessage("spelled")
         // A signed answer ends when the signer stops (no hand in view, arms down), however many signs the
-        // recognizer caught: fast signing at the phone's frame rate catches only some. Real signing must
-        // have happened: a caught sign, or arms raised for a while.
-        if ((strokes > 0 || revealed > 0 || activeFrames >= MIN_ACTIVE_FRAMES) && rested) showSignerMessage("signed")
+        // recognizer caught: fast signing at the phone's frame rate catches only some.
+        // Real signing must have happened first: putting the phone down raises an arm briefly (one movement).
+        val signed = revealed > 0 || (strokes >= MIN_STROKES && activeMs >= MIN_ACTIVE_MS) || activeMs >= SUSTAINED_ACTIVE_MS
+        if (signed && rested) showSignerMessage("signed")
     }
 
     /** The first real sign of the answer: show the signer's turn (CURRENT SIGN) instead of the question. */
@@ -694,7 +703,7 @@ class GuidedDemoController(
         ConversationTimeline.mark("demo_message", "reason" to reason, "signs_seen" to revealed, "strokes" to strokes,
             "signs_expected" to scriptedSigns(step).size, "spelled" to spelled.length, "rest" to restFrames,
             "frames" to frameCounts[0], "up" to frameCounts[1], "seen" to frameCounts[2], "arm" to frameCounts[3],
-            "turn_ms" to (System.currentTimeMillis() - turnStartMs))
+            "active_ms" to activeMs, "turn_ms" to (System.currentTimeMillis() - turnStartMs))
         run = current.showing()
         // A spelled answer's name or place is exactly what the fingerspelling model read.
         val reading = knownPick ?: DemoQuestionMatcher.spelledWords(spelled).ifEmpty { "\u2026" }
@@ -731,6 +740,8 @@ class GuidedDemoController(
         restFrames = 0
         restSinceMs = 0L
         activeFrames = 0
+        activeMs = 0L
+        lastFrameMs = 0L
         caught.clear()
         shownGloss = null
         shownSentence = null
@@ -825,8 +836,13 @@ class GuidedDemoController(
          */
         const val REST_MS = 1_000L
         const val MIN_REST_FRAMES = 4
-        /** Frames with arms raised that count as real signing when the recognizer caught no sign. */
-        const val MIN_ACTIVE_FRAMES = 6
+        /** Real signing before a rest can end the answer: this many sign movements with arms raised this long. */
+        const val MIN_STROKES = 2
+        const val MIN_ACTIVE_MS = 1_200L
+        /** Raised arms this long count as signing even when no movement was detected. */
+        const val SUSTAINED_ACTIVE_MS = 2_500L
+        /** A longer gap between analysed frames adds only this much active time. */
+        const val MAX_FRAME_GAP_MS = 500L
         /** After a turn starts, hands and words are ignored this long (closing the keyboard, putting the phone down). */
         const val TURN_GRACE_MS = 1_500L
         /** Practice recording: length of a rest or phone-handling capture. */
