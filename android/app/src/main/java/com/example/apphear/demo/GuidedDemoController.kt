@@ -90,8 +90,14 @@ class GuidedDemoController(
     private val frameCounts = IntArray(4)
     /** Signer turn: how many scripted signs are on screen, and the recognizer's word count they follow. */
     private var revealed = 0
-    /** Sign movements (StrokeDetector) during the signer's current answer: each reveals the next words. */
+    /** Sign movements (StrokeDetector) during the signer's current answer. */
     private var strokes = 0
+    /** MESSAGE sentence words on CURRENT SIGN during the signer's answer: one more per sign movement. */
+    private var wordsShown = 0
+    /** When the last word appeared (ms), 0 before the first. */
+    private var lastWordMs = 0L
+    /** The signer stopped with words left: they appear one by one, then MESSAGE. */
+    private var finishing = false
     /** When the current step began; the first moments are ignored (hands still on the phone). */
     private var turnStartMs = 0L
     private var baselineWords = -1
@@ -290,6 +296,7 @@ class GuidedDemoController(
             revealed = caught.size
             baselineWords = count
             ConversationTimeline.mark("demo_sign_seen", "revealed" to revealed)
+            while (wordsShown < revealed && nextWord("recognizer")) Unit
         }
         // "...signing..." means the signer has not finished; it never ends the turn on its own.
         recognizerSigning = signing && !inGrace()
@@ -301,8 +308,8 @@ class GuidedDemoController(
 
     /**
      * CURRENT SIGN during the signer's answer: the MESSAGE sentence word for word (never the recognizer's
-     * labels), one sign's worth of words per sign movement the camera sees (StrokeDetector). Words the word
-     * model's vocabulary lacks come with the answer; the rest appear when the signer finishes.
+     * labels), one word per sign movement the camera sees (StrokeDetector), so the words keep pace with the
+     * hands. Words the word model's vocabulary lacks are part of the sentence, so they appear the same way.
      */
     private fun renderCurrentSign(signing: Boolean = false) {
         val current = run ?: return
@@ -311,14 +318,43 @@ class GuidedDemoController(
         binding.altText.visibility = View.GONE
         if (step.spell && !current.shown) return // the spelling line shows the letters being read
         val sentence = sentenceWords(shownSentence ?: step.text)
-        val signs = scriptedSigns(step).size.coerceAtLeast(1)
-        val moved = maxOf(strokes, caught.size).coerceAtMost(signs)
-        val visible = if (current.shown) sentence.size else (moved * sentence.size / signs).coerceAtMost(sentence.size)
+        val visible = if (current.shown) sentence.size else wordsShown.coerceAtMost(sentence.size)
         binding.glossText.text = when {
             visible > 0 -> sentence.take(visible).joinToString(" ")
             signing || recognizerSigning || activeFrames > 0 -> context.getString(R.string.signing)
             else -> context.getString(R.string.gloss_placeholder)
         }
+    }
+
+    /** The next MESSAGE word on CURRENT SIGN; false when the whole sentence is already there. */
+    private fun nextWord(by: String): Boolean {
+        val current = run ?: return false
+        val step = current.step?.takeIf { it.speaker == DemoSpeaker.SIGNER } ?: return false
+        if (current.shown || step.spell) return false
+        if (wordsShown >= sentenceWords(shownSentence ?: step.text).size) return false
+        wordsShown++
+        lastWordMs = System.currentTimeMillis()
+        ConversationTimeline.mark("demo_word", "words" to wordsShown, "by" to by)
+        renderCurrentSign()
+        return true
+    }
+
+    /**
+     * The signer stopped: the words still missing appear one by one (never all at once), then MESSAGE.
+     * MESSAGE never comes before CURRENT SIGN holds the whole sentence.
+     */
+    private fun finishSigned() {
+        if (finishing) return
+        val step = run?.step ?: return
+        if (!nextWord("finish")) return showSignerMessage("signed")
+        finishing = true
+        handler.postDelayed(object : Runnable {
+            override fun run() {
+                if (run?.step !== step || run?.shown == true) { finishing = false; return }
+                if (nextWord("finish")) handler.postDelayed(this, TRAIL_WORD_MS)
+                else showSignerMessage("signed")
+            }
+        }, TRAIL_WORD_MS)
     }
 
     private fun scriptedSigns(step: DemoStep): List<String> = DemoGloss.signs(step.gloss ?: step.text)
@@ -374,7 +410,7 @@ class GuidedDemoController(
             strokes++
             ConversationTimeline.mark("demo_stroke", "strokes" to strokes)
             startSignerTurn()
-            renderCurrentSign()
+            if (!finishing) nextWord("stroke")
         }
         // Hands up: it is the signer's turn now, so CURRENT SIGN ("...signing...", letters) is on screen.
         if ((up || armRaised) && !inGrace()) startSignerTurn()
@@ -397,6 +433,10 @@ class GuidedDemoController(
         if ((up || armRaised) && !inGrace()) {
             activeFrames++
             if (lastFrameMs > 0) activeMs += (now - lastFrameMs).coerceIn(0L, MAX_FRAME_GAP_MS)
+            // Continuous signing: the camera misses some movements at the phone's frame rate, so while the
+            // hands keep signing, a word that is overdue appears anyway (the words never stall behind the hands).
+            val overdue = if (wordsShown == 0) activeMs >= FIRST_WORD_ACTIVE_MS else now - lastWordMs >= WORD_GAP_MS
+            if (overdue && !finishing) nextWord("signing")
         }
         lastFrameMs = now
         if (!wasActive && activeFrames > 0) renderCurrentSign() // "...signing..."
@@ -423,7 +463,7 @@ class GuidedDemoController(
         val step = current.step ?: return
         if (settings.presenterOnly || current.shown || step.speaker != DemoSpeaker.SIGNER) return
         if (flow.state.phase !in setOf(FlowPhase.READY, FlowPhase.REPLY)) return
-        if (recognizerSigning) return
+        if (recognizerSigning || finishing) return
         // A spelled answer: letters were read, then the hand left the view.
         val rested = restFrames >= MIN_REST_FRAMES && System.currentTimeMillis() - restSinceMs >= REST_MS
         if (spelled.isNotEmpty() && rested) return showSignerMessage("spelled")
@@ -431,7 +471,7 @@ class GuidedDemoController(
         // recognizer caught: fast signing at the phone's frame rate catches only some.
         // Real signing must have happened first: putting the phone down raises an arm briefly (one movement).
         val signed = revealed > 0 || (strokes >= MIN_STROKES && activeMs >= MIN_ACTIVE_MS) || activeMs >= SUSTAINED_ACTIVE_MS
-        if (signed && rested) showSignerMessage("signed")
+        if (signed && rested) finishSigned()
     }
 
     /** The first real sign of the answer: show the signer's turn (CURRENT SIGN) instead of the question. */
@@ -749,6 +789,9 @@ class GuidedDemoController(
         frameCounts.fill(0)
         revealed = 0
         strokes = 0
+        wordsShown = 0
+        lastWordMs = 0L
+        finishing = false
         baselineWords = -1
         spelled = ""
     }
@@ -841,6 +884,12 @@ class GuidedDemoController(
         const val MIN_ACTIVE_MS = 1_200L
         /** Raised arms this long count as signing even when no movement was detected. */
         const val SUSTAINED_ACTIVE_MS = 2_500L
+        /** CURRENT SIGN pacing: first word after this much raised-arm time without a detected movement. */
+        const val FIRST_WORD_ACTIVE_MS = 500L
+        /** While the hands keep signing, the next word appears at the latest this long after the last one. */
+        const val WORD_GAP_MS = 800L
+        /** After the signer stops, the remaining words appear this far apart, then MESSAGE. */
+        const val TRAIL_WORD_MS = 300L
         /** A longer gap between analysed frames adds only this much active time. */
         const val MAX_FRAME_GAP_MS = 500L
         /** After a turn starts, hands and words are ignored this long (closing the keyboard, putting the phone down). */

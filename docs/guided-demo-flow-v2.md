@@ -213,3 +213,20 @@ detection hold. No model, threshold of the recognizer, or dataset changes.
   `turn_ms`) timeline events give the device frame rate and stroke counts.
 - Proof: 429/429 JVM tests; installed on the Xiaomi. Pending: cross-signer check on signer Mike (download in
   progress), device frame rate and a live check.
+
+### 9.1 Word for word (2026-11-09, after the live checks)
+
+The developer's rule, restated: CURRENT SIGN is the MESSAGE sentence revealed **word for word**, one word
+per sign movement. The hand motion is there to make it feel like continuous sign detection. Live check 2
+showed the "share of the sentence per stroke" pacing broke this (words came in chunks, nothing for 8 s,
+MESSAGE before the sentence was complete). Now (`GuidedDemoController`):
+
+- each detected sign movement (stroke) adds exactly one word of the MESSAGE sentence;
+- while the arms stay raised, a word is never overdue: the first after 0.5 s of raised arms, the next at the
+  latest 0.8 s after the last (the phone runs at about 5 fps and misses some movements);
+- when the signer stops (1 s at rest) with words left, they appear one by one, 0.3 s apart, and only then
+  MESSAGE. MESSAGE never comes before CURRENT SIGN holds the whole sentence;
+- `demo_word` timeline events (`words`, `by` = stroke / signing / recognizer / finish) show the pacing.
+
+Known gap: a multi-answer step reveals the first listed answer's words; if the signs pick another answer,
+CURRENT SIGN switches to that sentence when MESSAGE appears.
