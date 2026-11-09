@@ -98,6 +98,8 @@ class GuidedDemoController(
     private var lastWordMs = 0L
     /** The signer stopped with words left: they appear one by one, then MESSAGE. */
     private var finishing = false
+    /** When a hand was last in view (ms). The body pose alone sees "raised forearms" with no hands shown. */
+    private var lastHandMs = 0L
     /** When the current step began; the first moments are ignored (hands still on the phone). */
     private var turnStartMs = 0L
     private var baselineWords = -1
@@ -406,14 +408,18 @@ class GuidedDemoController(
     fun handsObserved(up: Boolean, seen: Boolean, armRaised: Boolean = false, stroke: Boolean = false) {
         val current = run ?: return
         if (current.shown || current.step?.speaker != DemoSpeaker.SIGNER) return
-        if (stroke && !inGrace() && flow.state.phase in setOf(FlowPhase.READY, FlowPhase.REPLY)) {
+        val now = System.currentTimeMillis()
+        if ((up || seen) && !inGrace()) lastHandMs = now
+        // Signing needs hands the camera sees: body-pose movement alone never reveals a word.
+        val handsShown = lastHandMs > 0 && now - lastHandMs <= HAND_RECENT_MS
+        if (stroke && handsShown && !inGrace() && flow.state.phase in setOf(FlowPhase.READY, FlowPhase.REPLY)) {
             strokes++
             ConversationTimeline.mark("demo_stroke", "strokes" to strokes)
             startSignerTurn()
             if (!finishing) nextWord("stroke")
         }
         // Hands up: it is the signer's turn now, so CURRENT SIGN ("...signing...", letters) is on screen.
-        if ((up || armRaised) && !inGrace()) startSignerTurn()
+        if ((up || armRaised) && handsShown && !inGrace()) startSignerTurn()
         // Still signing while any hand is detected or a forearm is raised (body pose: wrist above elbow).
         // Hand detection drops out during fast signs; the body pose does not, so a dropout is not a rest.
         val resting = !up && !seen && !armRaised
@@ -429,8 +435,7 @@ class GuidedDemoController(
         if (seen) frameCounts[2]++
         if (armRaised) frameCounts[3]++
         val wasActive = activeFrames > 0
-        val now = System.currentTimeMillis()
-        if ((up || armRaised) && !inGrace()) {
+        if ((up || armRaised) && handsShown && !inGrace()) {
             activeFrames++
             if (lastFrameMs > 0) activeMs += (now - lastFrameMs).coerceIn(0L, MAX_FRAME_GAP_MS)
             // Continuous signing: the camera misses some movements at the phone's frame rate, so while the
@@ -790,6 +795,7 @@ class GuidedDemoController(
         revealed = 0
         strokes = 0
         wordsShown = 0
+        lastHandMs = 0L
         lastWordMs = 0L
         finishing = false
         baselineWords = -1
@@ -890,6 +896,8 @@ class GuidedDemoController(
         const val WORD_GAP_MS = 800L
         /** After the signer stops, the remaining words appear this far apart, then MESSAGE. */
         const val TRAIL_WORD_MS = 300L
+        /** A hand seen within this long makes raised forearms and movements count as signing. */
+        const val HAND_RECENT_MS = 800L
         /** A longer gap between analysed frames adds only this much active time. */
         const val MAX_FRAME_GAP_MS = 500L
         /** After a turn starts, hands and words are ignored this long (closing the keyboard, putting the phone down). */
