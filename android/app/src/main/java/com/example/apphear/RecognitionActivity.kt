@@ -1023,7 +1023,12 @@ class RecognitionActivity : AppCompatActivity() {
                 renderFingerspell(spelling)
                 return@runOnUiThread
             }
-            if (r.qualityLabel == "FINGERSPELL") return@runOnUiThread
+            if (r.qualityLabel == "FINGERSPELL") {
+                // A frame WORD did not see (paused for the guided demo answer, or outside the placement guide):
+                // no words, but the hands are still drawn so the signer sees they are tracked.
+                binding.overlayView.setResult(r)
+                return@runOnUiThread
+            }
             if (r.recognition is com.example.apphear.pipeline.recognition.RecognitionState.Signing) {
                 conversationFlow?.signingActivity()
             }
