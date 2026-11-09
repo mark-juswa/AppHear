@@ -264,9 +264,9 @@ class ConversationFlowController(
     }
 
     /** Camera thread posts every analysed frame while a demo runs (and raised-hand frames otherwise). */
-    fun handsObserved(up: Boolean, seen: Boolean, armRaised: Boolean = false) {
+    fun handsObserved(up: Boolean, seen: Boolean, armRaised: Boolean = false, stroke: Boolean = false) {
         if (up) signingActivity()
-        demo?.handsObserved(up, seen, armRaised)
+        demo?.handsObserved(up, seen, armRaised, stroke)
     }
 
     /** The speaker button during a demo: say the message on screen (never the spelling review dialog). */

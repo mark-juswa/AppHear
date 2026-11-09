@@ -735,8 +735,11 @@ class RecognitionActivity : AppCompatActivity() {
                                 val handsUp = signerHandsUp(observation)
                                 val handSeen = (0..1).any { observation.handObserved[it] }
                                 val armRaised = forearmRaised(observation)
+                                // Guided demo: each sign movement reveals the next words of the answer.
+                                val stroke = demoStrokes?.frame(observation.timestampMs, observation.bodyXy,
+                                    observation.bodyValid, observation.sourceHeight) == true
                                 if (handsUp || conversationFlow?.demoActive == true) runOnUiThread {
-                                    if (!isFinishing && !isDestroyed) conversationFlow?.handsObserved(handsUp, handSeen, armRaised)
+                                    if (!isFinishing && !isDestroyed) conversationFlow?.handsObserved(handsUp, handSeen, armRaised, stroke)
                                 }
                                 val spelling = fingerspellRuntime
                                 if (conversationHolds() || placementOwns(observation)) {
@@ -1220,6 +1223,13 @@ class RecognitionActivity : AppCompatActivity() {
      * Guided demo, camera thread: a forearm is raised (body pose wrist clearly above its elbow), as while
      * signing or fingerspelling. Resting arms hang or lie flat. Body points: 2, 3 elbows, 4, 5 wrists.
      */
+    /** Guided demo sign movements (camera thread only); null when the demo is not built in. */
+    private val demoStrokes by lazy {
+        if (!com.example.apphear.demo.GuidedDemoSettings.available) null
+        else runCatching { com.example.apphear.demo.StrokeDetector(com.example.apphear.demo.StrokePolicy.load(applicationContext)) }
+            .onFailure { Log.e(TAG, "Stroke policy unavailable; demo words follow the hands at rest only", it) }.getOrNull()
+    }
+
     private fun forearmRaised(observation: PhoneRawObservation): Boolean {
         val margin = 0.04f * observation.sourceHeight
         return (0..1).any { side ->

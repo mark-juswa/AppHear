@@ -182,3 +182,34 @@ detection hold. No model, threshold of the recognizer, or dataset changes.
   expected signs, rest/handling seconds); step 2 reuses its loader.
 - Proof: 426/426 JVM tests (`DemoTraceFormatTest`); the summary tool replays a sample recording.
   Not yet installed or recorded on the phone (phone not reachable at build time).
+
+**Step 2, stroke detector (2026-11-09): built, fitted on public data; cross-signer check pending.**
+- Change of data source (developer's choice): no classmate recordings. The thresholds are fitted on the
+  ASLLRP continuous-signing corpus (Boston University, https://www.bu.edu/asllrp/; research and education
+  use, no redistribution, cite in presentations). Sentence videos with each sign's start and end frame.
+  Videos, labels and extracted landmarks stay on I: (`I:/AppHear-Conversation-Claude/external/asllrp`),
+  never in git. Step 1's recorder stays available for a later on-phone check.
+- `tools/guided_demo/asllrp_extract.py`: landmarks from the clips with the phone's own tracker run offline
+  (`pipeline/perception_vnext/offline_candidate01.py`), plus the per-sign timings.
+- `tools/guided_demo/strokes.py`: reference detector, fit (grid search) and evaluation. The detector works
+  on wrist positions relative to the shoulders (anchor / farthest point; a stroke ends on a turn back or a
+  hold), not speeds: a first speed-based version counted very differently at different frame rates and
+  paces (one slow movement gave several dips). Thresholds are fitted at 6, 8 and 12 fps (the phone's frame
+  rate with the word model paused is not measured yet) on signing slowed 1.5x and 2x (classmates sign more
+  slowly than native signers); the score counts sentences within +-1 sign minus those over-counted by 2+
+  (words running ahead of the signer was the reported problem).
+- Result, signer Ben (48 sentences of 3-12 signs, n = 864 runs): within +-1 sign 60.4 %, over-counted by 2+
+  8.8 %, mean error -0.69 signs (slight undercount: the remaining words appear when the signer stops).
+  Native pace is not resolvable at phone frame rates (about 2 frames per sign; 17-40 % within +-1).
+  The corpus clips are low resolution (324x312): hands were found in only 27 % of frames, so the detector
+  uses the body wrists (found in every frame). Below the 80 % gate of section 6, which assumed recordings
+  of 2-6-sign answers; demo answers are shorter than these sentences.
+- `demo/StrokeDetector.kt` + `assets/guided_demo/stroke_policy_v1.json`: the Kotlin detector, same
+  arithmetic (`StrokeDetectorTest` replays the Python fixture frame for frame; arms down never counts).
+- Wiring: the camera thread runs the detector on every analysed frame; each stroke during the signer's
+  answer reveals the next sign's share of the MESSAGE sentence in CURRENT SIGN (replaces the frame-count
+  pacing). The word model is paused for every signed (not spelled) answer. The answer ends after 1 s at rest
+  (time, not frames, since the frame rate changes). `demo_stroke` and `demo_message` (`strokes`, `frames`,
+  `turn_ms`) timeline events give the device frame rate and stroke counts.
+- Proof: 429/429 JVM tests; installed on the Xiaomi. Pending: cross-signer check on signer Mike (download in
+  progress), device frame rate and a live check.

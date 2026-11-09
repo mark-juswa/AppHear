@@ -65,6 +65,8 @@ class GuidedDemoController(
     private var recognizerSigning = false
     /** Signer turn: camera frames in a row with the signer's hands down (at rest or out of view). */
     private var restFrames = 0
+    /** When the current rest began (ms), 0 while not resting. */
+    private var restSinceMs = 0L
     /** Signer turn: frames with a hand or forearm raised (after the start-of-turn grace). */
     private var activeFrames = 0
     /** Signer turn: the signs the recognizer caught, in order (its own labels). */
@@ -85,6 +87,8 @@ class GuidedDemoController(
     private val frameCounts = IntArray(4)
     /** Signer turn: how many scripted signs are on screen, and the recognizer's word count they follow. */
     private var revealed = 0
+    /** Sign movements (StrokeDetector) during the signer's current answer: each reveals the next words. */
+    private var strokes = 0
     /** When the current step began; the first moments are ignored (hands still on the phone). */
     private var turnStartMs = 0L
     private var baselineWords = -1
@@ -128,11 +132,12 @@ class GuidedDemoController(
         get() = run?.step?.let { it.speaker == DemoSpeaker.HEARING && !it.open } == true
 
     /**
-     * Practice recording (DemoTraceRecorder): the word model is paused during a signed answer, as in the
-     * final v2 flow, so recordings have the frame rate the stroke detector will see.
+     * The word model is paused during a signed answer (guided demo v2): its words are never shown, and
+     * without it the phone analyses about twice as many frames, so the stroke detector sees each sign.
+     * A spelled answer keeps fingerspelling running.
      */
     val holdsWordModel: Boolean
-        get() = DemoTraceRecorder.recording && run?.let { r ->
+        get() = run?.let { r ->
             r.step?.let { it.speaker == DemoSpeaker.SIGNER && !it.spell && !r.shown }
         } == true
 
@@ -287,22 +292,30 @@ class GuidedDemoController(
         recognizerSigning = signing && !inGrace()
         if (recognizerSigning || revealed > 0) startSignerTurn()
         checkFinished()
+        renderCurrentSign(signing)
+        return true
+    }
+
+    /**
+     * CURRENT SIGN during the signer's answer: the MESSAGE sentence word for word (never the recognizer's
+     * labels), one sign's worth of words per sign movement the camera sees (StrokeDetector). Words the word
+     * model's vocabulary lacks come with the answer; the rest appear when the signer finishes.
+     */
+    private fun renderCurrentSign(signing: Boolean = false) {
+        val current = run ?: return
+        val step = current.step?.takeIf { it.speaker == DemoSpeaker.SIGNER } ?: return
+        if (flow.state.phase !in setOf(FlowPhase.READY, FlowPhase.REPLY)) return
         binding.altText.visibility = View.GONE
-        // CURRENT SIGN is the MESSAGE sentence word for word (never the recognizer's raw labels), revealed at
-        // the pace of the signer's hands: the more signing (raised-arm frames, noticed signs) the more words.
-        // Words the model's vocabulary lacks are supplied with the answer, so the whole sentence appears
-        // by the time the signer finishes.
-        val sentence = sentenceWords(shownSentence ?: step!!.text)
-        val signs = scriptedSigns(step!!).size.coerceAtLeast(1)
-        val byHands = activeFrames * sentence.size / (signs * FRAMES_PER_SIGN)
-        val bySigns = caught.size * sentence.size / signs
-        val visible = if (current.shown) sentence.size else maxOf(byHands, bySigns).coerceAtMost(sentence.size)
+        if (step.spell && !current.shown) return // the spelling line shows the letters being read
+        val sentence = sentenceWords(shownSentence ?: step.text)
+        val signs = scriptedSigns(step).size.coerceAtLeast(1)
+        val moved = maxOf(strokes, caught.size).coerceAtMost(signs)
+        val visible = if (current.shown) sentence.size else (moved * sentence.size / signs).coerceAtMost(sentence.size)
         binding.glossText.text = when {
             visible > 0 -> sentence.take(visible).joinToString(" ")
-            signing || activeFrames > 0 -> context.getString(R.string.signing)
+            signing || recognizerSigning || activeFrames > 0 -> context.getString(R.string.signing)
             else -> context.getString(R.string.gloss_placeholder)
         }
-        return true
     }
 
     private fun scriptedSigns(step: DemoStep): List<String> = DemoGloss.signs(step.gloss ?: step.text)
@@ -351,9 +364,15 @@ class GuidedDemoController(
      * rest for a few frames in a row. Signs: hands below the raised-hand line. Fingerspelling happens low
      * (chest height), so a spelled answer rests only when no hand is in view.
      */
-    fun handsObserved(up: Boolean, seen: Boolean, armRaised: Boolean = false) {
+    fun handsObserved(up: Boolean, seen: Boolean, armRaised: Boolean = false, stroke: Boolean = false) {
         val current = run ?: return
         if (current.shown || current.step?.speaker != DemoSpeaker.SIGNER) return
+        if (stroke && !inGrace() && flow.state.phase in setOf(FlowPhase.READY, FlowPhase.REPLY)) {
+            strokes++
+            ConversationTimeline.mark("demo_stroke", "strokes" to strokes)
+            startSignerTurn()
+            renderCurrentSign()
+        }
         // Hands up: it is the signer's turn now, so CURRENT SIGN ("...signing...", letters) is on screen.
         if ((up || armRaised) && !inGrace()) startSignerTurn()
         // Still signing while any hand is detected or a forearm is raised (body pose: wrist above elbow).
@@ -361,11 +380,18 @@ class GuidedDemoController(
         val resting = !up && !seen && !armRaised
         // The first moments of the turn (putting the phone down) never count as rest.
         restFrames = if (resting && !inGrace()) restFrames + 1 else 0
+        restSinceMs = when {
+            restFrames == 0 -> 0L
+            restSinceMs == 0L -> System.currentTimeMillis()
+            else -> restSinceMs
+        }
         frameCounts[0]++
         if (up) frameCounts[1]++
         if (seen) frameCounts[2]++
         if (armRaised) frameCounts[3]++
+        val wasActive = activeFrames > 0
         if ((up || armRaised) && !inGrace()) activeFrames++
+        if (!wasActive && activeFrames > 0) renderCurrentSign() // "...signing..."
         checkFinished()
     }
 
@@ -391,11 +417,12 @@ class GuidedDemoController(
         if (flow.state.phase !in setOf(FlowPhase.READY, FlowPhase.REPLY)) return
         if (recognizerSigning) return
         // A spelled answer: letters were read, then the hand left the view.
-        if (spelled.isNotEmpty() && restFrames >= REST_FRAMES) return showSignerMessage("spelled")
+        val rested = restFrames >= MIN_REST_FRAMES && System.currentTimeMillis() - restSinceMs >= REST_MS
+        if (spelled.isNotEmpty() && rested) return showSignerMessage("spelled")
         // A signed answer ends when the signer stops (no hand in view, arms down), however many signs the
         // recognizer caught: fast signing at the phone's frame rate catches only some. Real signing must
         // have happened: a caught sign, or arms raised for a while.
-        if ((revealed > 0 || activeFrames >= MIN_ACTIVE_FRAMES) && restFrames >= REST_FRAMES) showSignerMessage("signed")
+        if ((strokes > 0 || revealed > 0 || activeFrames >= MIN_ACTIVE_FRAMES) && rested) showSignerMessage("signed")
     }
 
     /** The first real sign of the answer: show the signer's turn (CURRENT SIGN) instead of the question. */
@@ -664,7 +691,7 @@ class GuidedDemoController(
         binding.glossText.text = sentenceWords(text).joinToString(" ")
         ConversationTimeline.mark("demo_answer", "by" to by, "caught" to caught.size, "options" to step.answers.size)
         DemoTraceRecorder.answerFinished("reason" to reason, "active_frames" to activeFrames, "rest_frames" to restFrames)
-        ConversationTimeline.mark("demo_message", "reason" to reason, "signs_seen" to revealed,
+        ConversationTimeline.mark("demo_message", "reason" to reason, "signs_seen" to revealed, "strokes" to strokes,
             "signs_expected" to scriptedSigns(step).size, "spelled" to spelled.length, "rest" to restFrames,
             "frames" to frameCounts[0], "up" to frameCounts[1], "seen" to frameCounts[2], "arm" to frameCounts[3],
             "turn_ms" to (System.currentTimeMillis() - turnStartMs))
@@ -702,6 +729,7 @@ class GuidedDemoController(
         turnStartMs = System.currentTimeMillis()
         recognizerSigning = false
         restFrames = 0
+        restSinceMs = 0L
         activeFrames = 0
         caught.clear()
         shownGloss = null
@@ -709,6 +737,7 @@ class GuidedDemoController(
         knownPick = null
         frameCounts.fill(0)
         revealed = 0
+        strokes = 0
         baselineWords = -1
         spelled = ""
     }
@@ -790,12 +819,14 @@ class GuidedDemoController(
 
 
     private companion object {
-        /** Analysed camera frames in a row with arms down and no hand in view that end the signer's answer. */
-        const val REST_FRAMES = 5
+        /**
+         * Arms down and no hand in view for this long (and at least [MIN_REST_FRAMES] analysed frames in a
+         * row) ends the signer's answer. Time, not frames: the frame rate doubles while the word model is paused.
+         */
+        const val REST_MS = 1_000L
+        const val MIN_REST_FRAMES = 4
         /** Frames with arms raised that count as real signing when the recognizer caught no sign. */
         const val MIN_ACTIVE_FRAMES = 6
-        /** Analysed frames one sign takes (about a second at the phone's ~4 fps): paces CURRENT SIGN's words. */
-        const val FRAMES_PER_SIGN = 4
         /** After a turn starts, hands and words are ignored this long (closing the keyboard, putting the phone down). */
         const val TURN_GRACE_MS = 1_500L
         /** Practice recording: length of a rest or phone-handling capture. */

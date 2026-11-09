@@ -1,0 +1,21 @@
+{
+ "schema": 1,
+ "policy": {
+  "distance": 0.13,
+  "back": 0.65,
+  "hold_ms": 150.0,
+  "hold_radius": 0.08,
+  "refractory_ms": 200.0,
+  "smooth_ms": 40.0
+ },
+ "units": "distance, back x distance and hold_radius in shoulder widths; times in ms",
+ "fit": {
+  "tool": "tools/guided_demo/strokes.py fit",
+  "date": "2026-11-09",
+  "data": "ASLLRP NCSLGR continuous signing (Boston University, https://www.bu.edu/asllrp/; not redistributed), signer Ben, 48 sentences, 3-12 signs each, front camera, landmarks from the phone's tracker run offline",
+  "conditions": "6, 8 and 12 fps x signing slowed 1.5x and 2x (learner pace) x 3 frame phases",
+  "result": "count within +-1 sign in 60.4% of sentences, over-counted by 2+ in 8.8%, mean error -0.69 signs (n=864)",
+  "native_pace": "not resolvable at phone frame rates (about 2 frames per sign): 17-40% within +-1",
+  "cross_signer": "pending (signer Mike)"
+ }
+}
