@@ -11,7 +11,7 @@ OUT=${1:-I:/AppHear-Conversation-Claude/demo_traces}
 DEVICE=()
 [ -n "${SERIAL:-}" ] && DEVICE=(-s "$SERIAL")
 
-if [ "$("$ADB" "${DEVICE[@]}" get-state 2>/dev/null | tr -d '')" != "device" ]; then
+if [ "$("$ADB" "${DEVICE[@]}" get-state 2>/dev/null | tr -d '\r')" != "device" ]; then
   echo "No phone connected (adb get-state). Connect it, or set SERIAL." >&2
   exit 1
 fi
