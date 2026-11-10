@@ -99,7 +99,8 @@ class SettingsContent(private val context: Context, private val view: View) {
             context.getString(R.string.recognition_engine_experimental_blend_02),
             context.getString(R.string.recognition_engine_experimental_mirror_blend),
             context.getString(R.string.recognition_engine_experimental_word_v4),
-            context.getString(R.string.recognition_engine_experimental_word_v4_hybrid))
+            context.getString(R.string.recognition_engine_experimental_word_v4_hybrid),
+            context.getString(R.string.recognition_engine_live_mediapipe))
         check(labels.size == choices.size) { "one label per recognition engine" }
         val value = view.findViewById<TextView>(R.id.recognitionEngineValue)
         fun renderChoice() {

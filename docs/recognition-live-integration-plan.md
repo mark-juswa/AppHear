@@ -1,6 +1,6 @@
 # AppHear Live recognizer in AppHear V3: analysis and integration plan
 
-Status: PLAN ONLY (2026-11-10). No recognition component has been replaced. Branch
+Status (2026-11-11): steps 1-3 built as one change (backend seam, Live code, LIVE_MEDIAPIPE engine, -PliveLab app id); phone gates (steps 3-4) pending. Plan written 2026-11-10. Branch
 `claude/recognition-live-integration-966811`, cut from `claude/conversation-flow-ux` @ `52e90459`.
 Sources read: V3 at that commit; AppHear Live `I:\AppHearLive\repo` @ `13846da` (+ uncommitted
 `fingerspell/` work by another agent).

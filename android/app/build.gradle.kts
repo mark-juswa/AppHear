@@ -114,6 +114,9 @@ android {
     // recognition screen. conversationLab installs that build as a separate app beside AppHear.
     val conversationFlowV2 = providers.gradleProperty("conversationFlowV2").map { it.equals("true", ignoreCase=true) }.getOrElse(false)
     val conversationLab = conversationFlowV2 && providers.gradleProperty("conversationLab").map { it.equals("true", ignoreCase=true) }.getOrElse(false)
+    // liveLab (needs conversationLab): the AppHear Live recognizer integration build installs under its own
+    // app id, beside the Conversation Lab app used for the demo, so it can never replace it.
+    val liveLab = conversationLab && providers.gradleProperty("liveLab").map { it.equals("true", ignoreCase=true) }.getOrElse(false)
     // conversationAutoSay (needs conversationFlowV2): say the signer's words after they stop signing, with a countdown.
     // Debug only: the recognition engine used until one is picked in Settings (a PhoneRecognitionConfiguration
     // name; unknown names fall back to STABLE). The conversation Lab sets EXPERIMENTAL_WORD_V4_HYBRID.
@@ -245,9 +248,9 @@ android {
             manifestPlaceholders["remoteConversationEnabled"] = remoteConversation.toString()
             buildConfigField("String", "DEFAULT_RECOGNITION_ENGINE", "\"$defaultRecognitionEngine\"")
             if (conversationLab) {
-                applicationIdSuffix = ".conversationlab"
-                versionNameSuffix = "-conversation-lab"
-                manifestPlaceholders["appLabel"] = "@string/conversation_lab_app_name"
+                applicationIdSuffix = if (liveLab) ".livelab" else ".conversationlab"
+                versionNameSuffix = if (liveLab) "-live-lab" else "-conversation-lab"
+                manifestPlaceholders["appLabel"] = if (liveLab) "@string/live_lab_app_name" else "@string/conversation_lab_app_name"
             }
             buildConfigField("String", "LLM_FALLBACK_API_KEY", "\"$llmFallbackApiKey\"")
             buildConfigField("String", "LLM_FALLBACK_BASE_URL", "\"$llmFallbackBaseUrl\"")

@@ -237,7 +237,7 @@ internal class PhoneProductionSession private constructor(
             val sha = MessageDigest.getInstance("SHA-256").digest(materializer)
                 .joinToString("") { "%02x".format(it) }
             require(sha == MATERIALIZER_SHA) { "APP_PHONE_MATERIALIZER_CONTRACT_DRIFT" }
-            val requested = RecognitionEngineSettings(context).current()
+            val requested = RecognitionEngineSettings(context).current().candidate01()
             if (requested == PhoneRecognitionConfiguration.STABLE) return open(context, requested, null)
             var reason: String? = null
             for (candidate in listOfNotNull(requested, requested.wordFallback())) {

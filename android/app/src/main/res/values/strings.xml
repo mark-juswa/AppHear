@@ -162,5 +162,6 @@
     <string name="recognition_engine_experimental_mirror_blend">Experimental + WORD Mirror Blend</string>
     <string name="recognition_engine_experimental_word_v4">Experimental + WORD V4</string>
     <string name="recognition_engine_experimental_word_v4_hybrid">Experimental + WORD V4 + continuous hybrid</string>
+    <string name="recognition_engine_live_mediapipe">AppHear Live - MediaPipe + V4 WORD (fine-tuned)</string>
     <string name="recognition_engine_accessibility">Recognition engine: %1$s</string>
 </resources>

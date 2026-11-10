@@ -22,6 +22,9 @@ import com.example.apphear.BuildConfig
  * C2 runs on every observation and its sign markers split events that hold two signs and add signs no
  * event covers; WORD V4 names every segment (LexicalV4Hybrid.kt). No paired recognizer (CPU budget);
  * it falls back to EXPERIMENTAL_WORD_V4 if the lexical package is absent.
+ * LIVE_MEDIAPIPE is not a Candidate01 configuration: it selects the AppHear Live backend (MediaPipe hands +
+ * pose, stillness segmenter, V4 WORD fine-tuned on MediaPipe; LiveMediaPipeBackend). When AppHear Live
+ * cannot start, Candidate01 runs [LIVE_CANDIDATE01_FALLBACK] instead ([candidate01]).
  */
 internal enum class PhoneRecognitionConfiguration(
     val label: String,
@@ -33,12 +36,17 @@ internal enum class PhoneRecognitionConfiguration(
     EXPERIMENTAL_WORD_BLEND_02("Experimental + WORD Blend 02", 0.7),
     EXPERIMENTAL_WORD_MIRROR_BLEND("Experimental + WORD Mirror Blend", 0.7),
     EXPERIMENTAL_WORD_V4("Experimental + WORD V4", 0.7),
-    EXPERIMENTAL_WORD_V4_HYBRID("Experimental + WORD V4 + continuous hybrid", 0.7);
+    EXPERIMENTAL_WORD_V4_HYBRID("Experimental + WORD V4 + continuous hybrid", 0.7),
+    LIVE_MEDIAPIPE("AppHear Live - MediaPipe + V4 WORD fine-tuned", null);
+
+    /** The Candidate01 configuration to open for this choice (LIVE_MEDIAPIPE never runs on Candidate01). */
+    fun candidate01(): PhoneRecognitionConfiguration = if (this == LIVE_MEDIAPIPE) LIVE_CANDIDATE01_FALLBACK else this
 
     fun s2Package(): PhoneS2Package = when (this) {
         STABLE -> PhoneS2Package.valueOf(BuildConfig.APP_PHONE_S2_PACKAGE)
         EXPERIMENTAL, EXPERIMENTAL_WORD_BLEND, EXPERIMENTAL_WORD_BLEND_02, EXPERIMENTAL_WORD_MIRROR_BLEND,
         EXPERIMENTAL_WORD_V4, EXPERIMENTAL_WORD_V4_HYBRID -> PhoneS2Package.ARM_A_E10_CANDIDATE
+        LIVE_MEDIAPIPE -> error(NOT_CANDIDATE01)
     }
 
     /** The continuous-hybrid lexical package, or null for every engine without the hybrid. */
@@ -60,11 +68,12 @@ internal enum class PhoneRecognitionConfiguration(
         EXPERIMENTAL_WORD_BLEND_02 -> WORD_BLEND_02
         EXPERIMENTAL_WORD_MIRROR_BLEND -> WORD_MIRROR_BLEND
         EXPERIMENTAL_WORD_V4, EXPERIMENTAL_WORD_V4_HYBRID -> WORD_V4
+        LIVE_MEDIAPIPE -> error(NOT_CANDIDATE01)
     }
 
     /** Debug comparison only: classifies the identical view, logged, never displayed or committed. */
     fun pairedWordPackage(): RecognizerPackageSpec? = when (this) {
-        STABLE, EXPERIMENTAL, EXPERIMENTAL_WORD_V4_HYBRID -> null
+        STABLE, EXPERIMENTAL, EXPERIMENTAL_WORD_V4_HYBRID, LIVE_MEDIAPIPE -> null
         EXPERIMENTAL_WORD_BLEND -> RecognitionV2LiveRecognizer.FROZEN_GATE2
         EXPERIMENTAL_WORD_BLEND_02 -> WORD_BLEND_01
         EXPERIMENTAL_WORD_MIRROR_BLEND, EXPERIMENTAL_WORD_V4 -> WORD_BLEND_02
@@ -84,6 +93,10 @@ internal enum class PhoneRecognitionConfiguration(
     }
 
     companion object {
+        /** What Candidate01 runs when AppHear Live is selected but cannot start (the Conversation Lab default). */
+        val LIVE_CANDIDATE01_FALLBACK = EXPERIMENTAL_WORD_V4_HYBRID
+        private const val NOT_CANDIDATE01 = "LIVE_MEDIAPIPE runs on the AppHear Live backend, not Candidate01"
+
         /** 0.5 frozen + 0.5 mean of three Sem-Lex-ENRICH runs; assets in the debug source set only. */
         val WORD_BLEND_01 = RecognizerPackageSpec(
             packageId = "WORD_BLEND_01",

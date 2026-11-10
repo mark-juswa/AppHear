@@ -104,3 +104,8 @@ android/app/src/debug/assets/lexical_v4_candidate_01/*
 
 # Sentence-assist evaluation runs: raw model replies stay local.
 eval/sentence_assist/runs/
+# AppHear Live word model + golden check (ASL Citizen / Sem-Lex derived) and its parity fixture:
+# provision locally with tools/live/provision_live_assets.py, never commit.
+android/app/src/debug/assets/live_word_mpn_01/*
+!android/app/src/debug/assets/live_word_mpn_01/manifest.json
+android/app/src/test/resources/live_parity/

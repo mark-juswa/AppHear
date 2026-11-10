@@ -2,6 +2,7 @@
 <resources>
     <!-- One-screen conversation (conversationFlowV2). Shown only in builds with that flag. -->
     <string name="conversation_lab_app_name">AppHear Conversation</string>
+    <string name="live_lab_app_name">AppHear Live Lab</string>
 
     <!-- Sheet overlines: same spaced-caps style as CURRENT SIGN. -->
     <string name="conversation_v2_current_sign">CURRENT SIGN</string>

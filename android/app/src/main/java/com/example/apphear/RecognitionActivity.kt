@@ -54,10 +54,8 @@ import com.example.apphear.pipeline.recognition.FeatureFlags
 import com.example.apphear.pipeline.recognition.Handedness
 import com.example.apphear.pipeline.recognition.RecognitionPipeline
 import com.example.apphear.pipeline.recognition.RuntimeConfig
-import com.example.apphear.perceptionvnext.Candidate01FrameAnalyzer
 import com.example.apphear.perceptionvnext.PhoneRawObservation
 import com.example.apphear.placement.PositionGuide
-import com.example.apphear.perceptionvnext.PhoneProductionSession
 import com.example.apphear.contextassist.ConversationPhraseAssist
 import com.example.apphear.contextassist.EvidenceAwareReplies
 import com.example.apphear.contextassist.PhraseAssistUiState
@@ -88,8 +86,8 @@ class RecognitionActivity : AppCompatActivity() {
 
     private var landmarkers: LandmarkerBundle? = null
     private var recognizer: RecognitionPipeline? = null
-    private var phoneSession: PhoneProductionSession? = null
-    private var phoneAnalyzer: Candidate01FrameAnalyzer? = null
+    /** The live WORD engine (Candidate01 or AppHear Live, picked in Settings); null until loaded. */
+    @Volatile private var phoneBackend: com.example.apphear.perceptionvnext.WordRecognitionBackend? = null
     @Volatile private var fingerspellRuntime: FingerspellRuntime? = null
     private var coordination: com.example.apphear.coordination.RecognitionCoordinationBridge? = null
     private val recognitionSettings by lazy { RecognitionModeSettings(this) }
@@ -215,7 +213,7 @@ class RecognitionActivity : AppCompatActivity() {
                                 if(mode==RecognitionMode.FINGERSPELL && signingTurn.snapshot().isNotEmpty()) evidenceInterrupted=true
                                 if(mode==RecognitionMode.WORD) renderRecognitionSnapshot(RecognitionUiSnapshot.from(
                                     com.example.apphear.pipeline.recognition.RecognitionState.Idle,
-                                    phoneSession?.sentenceText.orEmpty(),getString(R.string.gloss_placeholder),
+                                    phoneBackend?.sentenceText.orEmpty(),getString(R.string.gloss_placeholder),
                                     getString(R.string.signing),getString(R.string.sentence_placeholder)))
                             }
                         }
@@ -271,7 +269,7 @@ class RecognitionActivity : AppCompatActivity() {
         }
 
         binding.cameraToggle.setOnClickListener {
-            if (phoneSession != null) {
+            if (phoneBackend != null) {
                 if (!BuildConfig.RECOGNITION_REAR_CAMERA_ENABLED || cameraSwitching) return@setOnClickListener
                 val provider = cameraProvider ?: return@setOnClickListener
                 val requested = if (frontCamera) CameraSelector.DEFAULT_BACK_CAMERA else CameraSelector.DEFAULT_FRONT_CAMERA
@@ -343,13 +341,13 @@ class RecognitionActivity : AppCompatActivity() {
     /** User-requested sentence edit only; no recognition policy or model state is changed. */
     private fun removeSignedWord(forWords: String, index: Int) {
         if (!BuildConfig.CONVERSATION_FLOW_V2_ENABLED || currentRecognitionMode() == RecognitionMode.FINGERSPELL || cameraExecutor.isShutdown) return
-        val session = phoneSession
+        val session = phoneBackend
         val legacy = recognizer
         cameraExecutor.execute {
             val removed = if (session != null) session.removeSentenceWord(index, forWords)
                 else legacy?.removeSentenceWord(index, forWords) == true
             if (removed) runOnUiThread {
-                if (isFinishing || isDestroyed || phoneSession !== session || recognizer !== legacy) return@runOnUiThread
+                if (isFinishing || isDestroyed || phoneBackend !== session || recognizer !== legacy) return@runOnUiThread
                 // Old Top-5 event indices no longer match the edited sentence. Disable substitutions
                 // for this turn rather than assigning the removed sign's evidence to another word.
                 signingTurn.clear()
@@ -375,7 +373,7 @@ class RecognitionActivity : AppCompatActivity() {
             cameraExecutor.execute { fingerspellRuntime?.clear() }
             return
         }
-        phoneSession?.clearSentence()
+        phoneBackend?.clearSentence()
         recognizer?.clearSentence()
         signingTurn.clear()
         sentenceShadow?.reset()
@@ -475,7 +473,7 @@ class RecognitionActivity : AppCompatActivity() {
             else speechPlayer.speak(it.confirmed)
             return
         }
-        val sentence = (phoneSession?.sentenceText ?: recognizer?.sentenceText)?.trim().orEmpty()
+        val sentence = (phoneBackend?.sentenceText ?: recognizer?.sentenceText)?.trim().orEmpty()
             .ifBlank { binding.sentenceText.text?.toString()?.trim().orEmpty() }
         if (sentence.isBlank() || sentence == getString(R.string.sentence_placeholder)) {
             Toast.makeText(this, R.string.speech_no_text_to_speak, Toast.LENGTH_SHORT).show()
@@ -539,7 +537,7 @@ class RecognitionActivity : AppCompatActivity() {
             lastPulsedEventId = null
             // Existing raw words belong to an earlier response. Keep them untouched, but
             // do not match new predictions against a mixed, un-cleared sentence.
-            val rawSentence = (phoneSession?.sentenceText ?: recognizer?.sentenceText)
+            val rawSentence = (phoneBackend?.sentenceText ?: recognizer?.sentenceText)
                 ?.takeIf { it.isNotBlank() } ?: binding.sentenceText.text?.toString().orEmpty()
             evidenceInterrupted = rawSentence.isNotBlank() &&
                 rawSentence != getString(R.string.sentence_placeholder)
@@ -666,7 +664,7 @@ class RecognitionActivity : AppCompatActivity() {
     /** A rendering finished: show it now rather than waiting for the next camera frame. */
     private fun refreshSentenceAssistDisplay() {
         if (conversationFlow?.demoActive == true) return // the demo shows only its scripted sentence
-        val raw = (phoneSession?.sentenceText ?: recognizer?.sentenceText).orEmpty()
+        val raw = (phoneBackend?.sentenceText ?: recognizer?.sentenceText).orEmpty()
         if (raw.isBlank()) return
         binding.sentenceText.text = sentenceAssistDisplay(raw)
         updateSentenceCardVisibility()
@@ -716,19 +714,22 @@ class RecognitionActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val loaded = withContext(Dispatchers.IO) {
                 runCatching {
-                    val session = PhoneProductionSession.load(applicationContext)
+                    val spellingModels = if (BuildConfig.FINGERSPELL_EXPERIMENT_ENABLED) {
+                        runCatching { FingerspellModels(applicationContext) }.onFailure {
+                            Log.e(TAG, "Fingerspell unavailable; WORD preserved", it)
+                        }.getOrNull()
+                    } else null
                     try {
-                        val spellingModels = if (BuildConfig.FINGERSPELL_EXPERIMENT_ENABLED) {
-                            runCatching { FingerspellModels(applicationContext) }.onFailure {
-                                Log.e(TAG, "Fingerspell unavailable; WORD preserved", it)
-                            }.getOrNull()
-                        } else null
-                        Triple(session, Candidate01FrameAnalyzer(
-                            applicationContext, session, ::onFrame,
+                        // The engine picked in Settings: Candidate01 or AppHear Live (falls back to Candidate01).
+                        Pair(com.example.apphear.perceptionvnext.WordRecognitionBackends.open(
+                            applicationContext, ::onFrame,
+                            // The reply pause and guided-demo answers hold the word model: AppHear Live then gives
+                            // every frame a fresh body pose (the demo's stroke detector was fitted on per-frame pose).
+                            poseEveryFrame = { conversationHold },
                             ownsObservation = if (BuildConfig.FINGERSPELL_EXPERIMENT_ENABLED ||
                                 BuildConfig.PLACEMENT_GUIDE_ENABLED || BuildConfig.CONVERSATION_FLOW_V2_ENABLED) { observation, image ->
                                 // Routing policy reads current visibility/idle only; Candidate01 and WORD are unchanged.
-                                coordination?.observation(session.isReady,(0..1).any { s ->
+                                coordination?.observation(phoneBackend?.isReady == true,(0..1).any { s ->
                                     observation.handObserved[s] && observation.handJointValid[s].any { it } })
                                 com.example.apphear.demo.DemoTraceRecorder.frame(observation) // practice recording (off by default)
                                 // Raised hands keep auto-say waiting; a guided demo also needs the frames with hands down.
@@ -763,23 +764,21 @@ class RecognitionActivity : AppCompatActivity() {
                             }
                         }, spellingModels)
                     } catch (failure: Throwable) {
-                        session.close()
+                        spellingModels?.close()
                         throw failure
                     }
                 }
             }
-            loaded.onSuccess { (session, frameAnalyzer, spellingModels) ->
+            loaded.onSuccess { (backend, spellingModels) ->
                 if (isFinishing || isDestroyed) {
-                    frameAnalyzer.close()
-                    session.close()
+                    backend.close()
                     spellingModels?.close()
                     return@launch
                 }
-                phoneSession = session
-                phoneAnalyzer = frameAnalyzer
+                phoneBackend = backend
                 if (spellingModels != null) {
                     fingerspellRuntime = FingerspellRuntime(applicationContext, spellingModels,
-                        { frameAnalyzer.resetTemporalSession() }, ::onFingerspell,
+                        { backend.resetTemporalSession() }, ::onFingerspell,
                         continuousEnabled = BuildConfig.FINGERSPELL_CONTINUOUS_ENABLED,
                         dispatch = { task -> if (!cameraExecutor.isShutdown) cameraExecutor.execute { task() } })
                     installFingerspellControls()
@@ -787,8 +786,8 @@ class RecognitionActivity : AppCompatActivity() {
                 } else if (selectedRecognitionMode == RecognitionMode.FINGERSPELL) {
                     renderRuntimeError("Fingerspell unavailable", "Select WORD in Settings to use word recognition.")
                 }
-                Log.i(TAG, "normal backend=Candidate01 package=${session.packageId}")
-                if (BuildConfig.DEBUG) Toast.makeText(this@RecognitionActivity, "Recognition: ${session.displayLabel}", Toast.LENGTH_LONG).show()
+                Log.i(TAG, "normal backend=${backend.logLabel}")
+                if (BuildConfig.DEBUG) Toast.makeText(this@RecognitionActivity, "Recognition: ${backend.displayLabel}", Toast.LENGTH_LONG).show()
                 bindCamera()
             }.onFailure { failure ->
                 modelLoadError = failure.message ?: "Causal recognition unavailable"
@@ -808,7 +807,7 @@ class RecognitionActivity : AppCompatActivity() {
 
     private fun rebindCamera() {
         val provider = cameraProvider ?: return
-        if (phoneSession != null) {
+        if (phoneBackend != null) {
             bindPhoneCamera(provider)
             return
         }
@@ -896,7 +895,7 @@ class RecognitionActivity : AppCompatActivity() {
     }
 
     private fun bindPhoneCamera(provider: ProcessCameraProvider) {
-        val frameAnalyzer = phoneAnalyzer ?: return
+        val frameAnalyzer = phoneBackend ?: return
         val boundFront = frontCamera
         val selector = if (boundFront) CameraSelector.DEFAULT_FRONT_CAMERA else CameraSelector.DEFAULT_BACK_CAMERA
         val ticket = ++cameraGeneration
@@ -918,8 +917,14 @@ class RecognitionActivity : AppCompatActivity() {
                 }
                 // Identical front-baseline input settings. rotationDegrees is handled by the
                 // existing native preprocessor; neither lens adds any pixel reflection.
+                // Each engine's measured input: Candidate01 480x360 (unchanged), AppHear Live 640x480 at 30 fps.
+                val spec = frameAnalyzer.camera
                 val builder = ImageAnalysis.Builder()
-                    .setTargetResolution(Size(480, 360))
+                    .apply {
+                        if (spec == com.example.apphear.perceptionvnext.CameraSpec.CANDIDATE01) setTargetResolution(Size(480, 360))
+                        else setResolutionSelector(ResolutionSelector.Builder().setResolutionStrategy(ResolutionStrategy(
+                            Size(spec.analysisWidth, spec.analysisHeight), ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER)).build())
+                    }
                     .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                     .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888)
                 // Front reference stays at 15. Rear preview uses 30 only when the camera
@@ -928,7 +933,7 @@ class RecognitionActivity : AppCompatActivity() {
                     .from(selector.filter(provider.availableCameraInfos).first())
                     .getCameraCharacteristic(android.hardware.camera2.CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES)
                     .orEmpty() else emptyArray()
-                val requestedFps = if(!boundFront && rearRanges.any { it.lower == 30 && it.upper == 30 }) 30 else 15
+                val requestedFps = if(!boundFront && rearRanges.any { it.lower == 30 && it.upper == 30 }) 30 else if(boundFront) spec.frontFps else 15
                 val timing = if(BuildConfig.RECOGNITION_REAR_CAMERA_ENABLED)
                     com.example.apphear.camera.CameraTimingProbe(boundFront,ticket,requestedFps) else null
                 val interop = Camera2Interop.Extender(builder)
@@ -1000,9 +1005,9 @@ class RecognitionActivity : AppCompatActivity() {
     }
 
     private fun onFrame(frame: FrameResult) {
-        val ticket = if (phoneSession != null) processingCameraGeneration else cameraGeneration
+        val ticket = if (phoneBackend != null) processingCameraGeneration else cameraGeneration
         // Lens identity is display metadata only. Candidate01 source coordinates stay unchanged.
-        val r = if(phoneSession != null) frame.copy(isFrontCamera = processingFrontCamera) else frame
+        val r = if(phoneBackend != null) frame.copy(isFrontCamera = processingFrontCamera) else frame
         runOnUiThread {
             if (ticket != cameraGeneration || isFinishing || isDestroyed) return@runOnUiThread
             if (BuildConfig.PLACEMENT_GUIDE_ENABLED) binding.placementGuide.setImage(r.imageWidth, r.imageHeight, r.isFrontCamera)
@@ -1165,7 +1170,7 @@ class RecognitionActivity : AppCompatActivity() {
         }
         placementTracking = true
         val decision = guide.update(assessment)
-        if (decision.resumeNow) phoneAnalyzer?.resetTemporalSession()
+        if (decision.resumeNow) phoneBackend?.resetTemporalSession()
         val showPaused = decision.paused && !decision.resumeNow
         binding.placementGuide.post { binding.placementGuide.show(assessment, showPaused, body) }
         if (decision.pauseChanged) runOnUiThread {
@@ -1203,7 +1208,7 @@ class RecognitionActivity : AppCompatActivity() {
             fingerspellRuntime?.takeIf { it.fingerspellOwnsFrames }?.select(RecognitionMode.FINGERSPELL)
             // Restart the word session and skip this one frame: it was numbered before the reset, and
             // the session refuses a gap (APP_PHONE_SOURCE_INDEX_DISCONTINUITY). The next frame starts clean.
-            phoneAnalyzer?.resetTemporalSession()
+            phoneBackend?.resetTemporalSession()
             return true
         }
         return false
@@ -1553,18 +1558,15 @@ class RecognitionActivity : AppCompatActivity() {
         super.onDestroy()
         cameraProvider?.unbindAll()
         cameraExecutor.shutdown()
-        val closingPhoneAnalyzer = phoneAnalyzer
-        val closingPhoneSession = phoneSession
+        val closingPhoneBackend = phoneBackend
         val closingFingerspell = fingerspellRuntime
-        if (closingPhoneAnalyzer != null || closingPhoneSession != null) {
-            phoneAnalyzer = null
-            phoneSession = null
+        if (closingPhoneBackend != null) {
+            phoneBackend = null
             fingerspellRuntime = null
             a1ShutdownExecutor.submit {
                 try {
                     if (cameraExecutor.awaitTermination(10, TimeUnit.SECONDS)) {
-                        closingPhoneAnalyzer?.close()
-                        closingPhoneSession?.close()
+                        closingPhoneBackend.close()
                         closingFingerspell?.close()
                     } else {
                         Log.e(TAG, "Camera worker did not stop; keeping native runtime open to avoid use-after-free")
@@ -1633,7 +1635,7 @@ class RecognitionActivity : AppCompatActivity() {
         signingTurn.clear()
         val spelling = fingerspellRuntime
         if (spelling != null && !cameraExecutor.isShutdown) cameraExecutor.execute { spelling.pause() }
-        else phoneAnalyzer?.resetTemporalSession()
+        else phoneBackend?.resetTemporalSession()
         if (a1Active) {
             closeA1AnalyzerAsync(rebindWhenStarted = false)
         }

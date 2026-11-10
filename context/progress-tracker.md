@@ -5721,3 +5721,17 @@ remains pending. Updated only com.example.apphear.conversationlab on Xiaomi M210
 wireless ADB using install -r. No uninstall or app-data clear. Installed base.apk SHA-256 matches
 the saved private APK; SplashActivity launch verified. Provider comparison, human semantic review
 and the full developer UI/F22 smoke remain pending. This supersedes earlier not-installed status.
+
+## AppHear Live recognizer in V3 (Live Lab) - 2026-11-11
+
+Branch `claude/recognition-live-integration-966811` (plan: docs/recognition-live-integration-plan.md).
+New `WordRecognitionBackend` seam: Candidate01 (unchanged, rollback) or AppHear Live (`live/`: MediaPipe
+hands + pose, stillness segmenter, V4 WORD fine-tuned on MediaPipe `mpn_mean2`, commit gate, golden check),
+picked by the Settings engine `LIVE_MEDIAPIPE`; Live falls back to Candidate01 when its files or checks fail.
+Same FrameResult/PhoneRawObservation stream, so conversation UX, auto-say, reply pause, placement,
+Context Assist, sentence assist, guided demo and fingerspelling are unchanged. Guided demo: while the word
+model is held, Live runs body pose on every frame. `-PliveLab=true` installs as com.example.apphear.livelab
+("AppHear Live Lab") beside the Conversation Lab demo app. Weights, golden file and parity fixture are
+git-ignored (tools/live/provision_live_assets.py). Unit tests 462/469: the 7 failures are avatar GLB tests that
+also fail (non-deterministically) on the unchanged branch; all 26 new Live tests pass incl. Python/Kotlin parity.
+Not yet run on the phone; no accuracy claim beyond AppHear Live's DEV streams.
