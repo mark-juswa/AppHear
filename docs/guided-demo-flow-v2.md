@@ -230,3 +230,28 @@ MESSAGE before the sentence was complete). Now (`GuidedDemoController`):
 
 Known gap: a multi-answer step reveals the first listed answer's words; if the signs pick another answer,
 CURRENT SIGN switches to that sentence when MESSAGE appears.
+
+### 9.2 Live fixes and university content (2026-11-10)
+
+- Auto-say after MESSAGE: in a demo only raised hands hold the countdown (the word model restarting when
+  MESSAGE appears kept resetting it). `auto_say_state` / `auto_say_hand_up` / `auto_say_countdown` log why.
+- MESSAGE came 13 s after the last word: a bent forearm (body pose) counted as signing after the hands left
+  the view. A raised forearm now counts only while a hand was seen in the last 0.8 s.
+- Fingerspelling (`fingerspellStreaming`): a letter shows only after 250 ms of steady reading
+  (`minimum_run_ms` in `fingerspelling/streaming_policy.json`).
+
+**Steps 3-4, university content and AI answers (flag `guidedDemoLlm`): built, live check pending.**
+- `assets/guided_demo/topics_v2.json`: the School bank with a signer description (`persona`, a DRAFT for the
+  group to edit) and default values (`details`), plus section, nice-to-meet-you, class day/time and professor
+  questions. `scenarios_v2.json`: the v1 scenarios plus the six scenarios of the group's simulation-testing
+  document (meeting a classmate, directions, registrar, class schedule, group project, professor).
+- Placeholders (`demo/DemoAnswers.kt`): `{name} {professor} {program} {section} {school} {place}` are
+  fingerspelled (the AI helper turns the letters read into the word, keeping every letter in order; else the
+  letters). Numbers and word signs cannot be read (no number model; the word model is paused during an
+  answer): the AI helper chooses them from the conversation when the step begins, else the topic's default;
+  a value arriving after the first word is on screen is dropped. Hearing lines with values are `heard` (the
+  screen shows what was said).
+- Unlisted questions: Gemini writes the answer in sign units, started in parallel with the question match;
+  `DemoAnswerValidator` checks it (1-8 units, <= 20 words, units = sentence). Inappropriate questions are
+  declined; offline only prepared answers are used. `demo_llm` timeline events log every call.
+- Proof: `DemoAnswersTest` (placeholders, validator, shipped v2 files).

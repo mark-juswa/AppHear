@@ -1,0 +1,341 @@
+{
+  "schemaVersion": 2,
+  "note": "v2 (guidedDemoLlm). Question-based demo as in v1, plus a signer description (persona, a draft for the group to edit) and default values (details). Answers may hold placeholders: {name} {professor} {program} {section} {school} {place} are fingerspelled by the signer (the AI helper cleans up the letters read); numbers ({age} {year_level} {student_id} {room} {floor} {amount} {grade} {time}) and word signs ({day} {date} {destination} {building} {subject} {document} {event}) are chosen by the AI helper to fit the conversation, else these defaults. A question that is not listed is answered by the AI helper from the persona (checked on the phone; inappropriate ones are declined). Glosses are draft ASL-style cues for the signer.",
+  "topics": [
+    {
+      "id": "school",
+      "title": "School (ask in any order)",
+      "questions": [
+        {
+          "id": "greeting",
+          "phrasings": [
+            "Hello!",
+            "Hi, good morning!",
+            "Good afternoon!",
+            "Kumusta?",
+            "Hello, nice to meet you."
+          ],
+          "answer": "Hello! Nice to meet you.",
+          "gloss": "HELLO NICE MEET YOU"
+        },
+        {
+          "id": "name",
+          "phrasings": [
+            "What is your name?",
+            "May I know your name?",
+            "Who are you?",
+            "Ano ang pangalan mo?",
+            "What should I call you?"
+          ],
+          "answer": "My name is {name}.",
+          "gloss": "MY NAME {name}",
+          "known": []
+        },
+        {
+          "id": "year_level",
+          "phrasings": [
+            "What year are you in?",
+            "What is your year level?",
+            "What year are you now?",
+            "Anong year mo na?",
+            "Are you a freshman?"
+          ],
+          "answer": "I am in third year.",
+          "gloss": "ME YEAR THREE",
+          "alternatives": [
+            {
+              "answer": "I am in first year.",
+              "gloss": "ME YEAR ONE"
+            },
+            {
+              "answer": "I am in second year.",
+              "gloss": "ME YEAR TWO"
+            },
+            {
+              "answer": "I am in fourth year.",
+              "gloss": "ME YEAR FOUR"
+            }
+          ]
+        },
+        {
+          "id": "course",
+          "phrasings": [
+            "What course are you taking?",
+            "What is your course?",
+            "What is your program?",
+            "Anong course mo?",
+            "What are you studying?"
+          ],
+          "answer": "I am taking Information Technology.",
+          "gloss": "ME LEARN FS:IT",
+          "alternatives": [
+            {
+              "answer": "I am taking Computer Science.",
+              "gloss": "ME LEARN COMPUTER SCIENCE"
+            },
+            {
+              "answer": "I am taking Education.",
+              "gloss": "ME LEARN TEACH2"
+            }
+          ]
+        },
+        {
+          "id": "school",
+          "phrasings": [
+            "What school do you go to?",
+            "Where do you study?",
+            "What school are you from?",
+            "Saan ka nag-aaral?",
+            "Which school?"
+          ],
+          "answer": "I study at {school}.",
+          "gloss": "ME STUDENT {school}",
+          "known": []
+        },
+        {
+          "id": "age",
+          "phrasings": [
+            "How old are you?",
+            "What is your age?",
+            "Ilang taon ka na?"
+          ],
+          "answer": "I am {age} years old.",
+          "gloss": "ME AGE {age}"
+        },
+        {
+          "id": "home",
+          "phrasings": [
+            "Where do you live?",
+            "Where are you from?",
+            "Taga saan ka?",
+            "Saan ka nakatira?",
+            "Where is your home?"
+          ],
+          "answer": "I live in {place}.",
+          "gloss": "ME LIVE2 {place}",
+          "known": []
+        },
+        {
+          "id": "favorite_subject",
+          "phrasings": [
+            "What is your favorite subject?",
+            "What subject do you like most?",
+            "Which subject do you enjoy?"
+          ],
+          "answer": "My favorite subject is Math.",
+          "gloss": "MY FAVORITE SUBJECT FS:MATH",
+          "alternatives": [
+            {
+              "answer": "My favorite subject is English.",
+              "gloss": "MY FAVORITE SUBJECT ENGLISH"
+            },
+            {
+              "answer": "My favorite subject is Science.",
+              "gloss": "MY FAVORITE SUBJECT SCIENCE"
+            }
+          ]
+        },
+        {
+          "id": "adviser",
+          "phrasings": [
+            "Who is your adviser?",
+            "Who is your teacher?",
+            "Who is your instructor?",
+            "Sino ang adviser mo?"
+          ],
+          "answer": "Our adviser is {professor}.",
+          "gloss": "OUR TEACHER {professor}",
+          "known": []
+        },
+        {
+          "id": "commute",
+          "phrasings": [
+            "How do you go to school?",
+            "How do you get to school?",
+            "What do you ride to school?",
+            "Paano ka pumapasok?"
+          ],
+          "answer": "I ride a tricycle to school.",
+          "gloss": "ME RIDE TRICYCLE GO SCHOOL",
+          "alternatives": [
+            {
+              "answer": "I walk to school.",
+              "gloss": "ME WALK2 GO SCHOOL"
+            },
+            {
+              "answer": "My father drives me to school.",
+              "gloss": "MY FATHER DRIVE ME SCHOOL"
+            }
+          ]
+        },
+        {
+          "id": "class_time",
+          "phrasings": [
+            "What time is your class?",
+            "When does your class start?",
+            "What is your schedule?",
+            "Anong oras klase mo?"
+          ],
+          "answer": "My class starts at eight in the morning.",
+          "gloss": "MY CLASS START MORNING EIGHT"
+        },
+        {
+          "id": "like_course",
+          "phrasings": [
+            "Do you like your course?",
+            "Is your course hard?",
+            "Are you enjoying your studies?",
+            "Is it difficult?"
+          ],
+          "answer": "Yes, I like it, but sometimes it is hard.",
+          "gloss": "YES ME LIKE BUT SOMETIMES HARD",
+          "alternatives": [
+            {
+              "answer": "Yes, I like it. It is easy.",
+              "gloss": "YES ME LIKE EASY"
+            },
+            {
+              "answer": "It is hard, but I am trying.",
+              "gloss": "HARD BUT ME TRY"
+            }
+          ]
+        },
+        {
+          "id": "project",
+          "phrasings": [
+            "What is your project about?",
+            "What is your capstone?",
+            "What is your thesis about?",
+            "Tell me about your project."
+          ],
+          "answer": "Our project is AppHear, an app that helps Deaf and hearing people talk.",
+          "gloss": "OUR PROJECT APPHEAR HELP DEAF HEARING TALK1"
+        },
+        {
+          "id": "dream_job",
+          "phrasings": [
+            "What do you want to be after graduation?",
+            "What is your dream job?",
+            "What will you do after you graduate?"
+          ],
+          "answer": "I want to be a software developer.",
+          "gloss": "FUTURE ME WANT2 BECOME COMPUTER WORK",
+          "alternatives": [
+            {
+              "answer": "I want to be a teacher.",
+              "gloss": "FUTURE ME WANT2 BECOME TEACHER"
+            },
+            {
+              "answer": "I want to work in a hospital.",
+              "gloss": "FUTURE ME WANT2 WORK HOSPITAL1"
+            }
+          ]
+        },
+        {
+          "id": "classroom",
+          "phrasings": [
+            "Where is your classroom?",
+            "Where is the library?",
+            "Where is your room?",
+            "Which room?"
+          ],
+          "answer": "It is in room {room}, on floor {floor}.",
+          "gloss": "ROOM {room} FLOOR {floor}"
+        },
+        {
+          "id": "busy",
+          "phrasings": [
+            "Are you busy?",
+            "Do you have a lot of homework?",
+            "Do you have many projects?"
+          ],
+          "answer": "Yes, we have many projects this week.",
+          "gloss": "YES WE MANY PROJECT THIS WEEK",
+          "alternatives": [
+            {
+              "answer": "No, I am free today.",
+              "gloss": "NO ME FREE TODAY"
+            }
+          ]
+        },
+        {
+          "id": "goodbye",
+          "phrasings": [
+            "Thank you!",
+            "Goodbye!",
+            "See you!",
+            "Nice talking to you.",
+            "Thanks, bye!"
+          ],
+          "answer": "Thank you! See you next time.",
+          "gloss": "THANK-YOU SEE YOU NEXT TIME"
+        },
+        {
+          "id": "section",
+          "phrasings": [
+            "Which section are you in?",
+            "What is your section?",
+            "What section are you?",
+            "Anong section mo?"
+          ],
+          "answer": "I am in section {section}.",
+          "gloss": "ME SECTION {section}"
+        },
+        {
+          "id": "nice_to_meet",
+          "phrasings": [
+            "Nice to meet you!",
+            "Nice meeting you.",
+            "It's nice to meet you.",
+            "Glad to meet you."
+          ],
+          "answer": "Nice to meet you too.",
+          "gloss": "NICE MEET YOU TOO"
+        },
+        {
+          "id": "subject_class",
+          "phrasings": [
+            "When is our class?",
+            "What day is our class?",
+            "When is our next class?",
+            "Kailan ang klase natin?"
+          ],
+          "answer": "It is on {day} at {time}.",
+          "gloss": "{day} TIME {time}"
+        },
+        {
+          "id": "professor",
+          "phrasings": [
+            "Who is the professor?",
+            "Who is our professor?",
+            "Who teaches that subject?",
+            "Sino ang prof natin?"
+          ],
+          "answer": "Our professor is {professor}.",
+          "gloss": "OUR TEACHER {professor}"
+        }
+      ],
+      "persona": "DRAFT for the group to review and edit. I am a third-year BSIT (Information Technology) student at our university in the Philippines. I am Deaf and I use sign language. Our class project is AppHear, an app that helps Deaf and hearing people talk. I like programming, I commute to school, and I answer briefly and politely.",
+      "details": {
+        "program": "BSIT",
+        "year_level": "3rd year",
+        "section": "3B",
+        "age": "20",
+        "student_id": "2022-01234",
+        "room": "204",
+        "floor": "2",
+        "amount": "50",
+        "grade": "92",
+        "time": "8:00 AM",
+        "day": "Monday",
+        "date": "November 20",
+        "destination": "Library",
+        "building": "Main Building",
+        "subject": "Programming 2",
+        "document": "Certificate of Registration",
+        "event": "Midterm exam"
+      },
+      "review": "group"
+    }
+  ]
+}

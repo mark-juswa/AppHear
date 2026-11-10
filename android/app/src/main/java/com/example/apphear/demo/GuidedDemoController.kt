@@ -16,6 +16,7 @@ import com.example.apphear.conversation.flow2.FlowState
 import com.example.apphear.databinding.ActivityRecognitionBinding
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
@@ -117,6 +118,10 @@ class GuidedDemoController(
     private var matching: Job? = null
     /** Signer turn of a spelled answer: the fingerspelling model's latest reading. */
     private var spelled = ""
+    /** v2: the conversation so far ("H"/"D", line), sent to the AI helper so its answers stay consistent. */
+    private val history = mutableListOf<Pair<String, String>>()
+    /** v2: the AI helper is choosing values for the next signer line's placeholders. */
+    private var filling: Job? = null
 
     /** A scenario is running (or just finished): real recognition output is ignored. */
     val active: Boolean get() = run != null
@@ -140,7 +145,7 @@ class GuidedDemoController(
 
     /** STOP while listening means "they finished their scripted line" (sequential scripts only). */
     val stopEndsHearingTurn: Boolean
-        get() = run?.step?.let { it.speaker == DemoSpeaker.HEARING && !it.open } == true
+        get() = run?.step?.let { it.speaker == DemoSpeaker.HEARING && !it.open && !it.heard } == true
 
     /**
      * The word model is paused during a signed answer (guided demo v2): its words are never shown, and
@@ -165,7 +170,7 @@ class GuidedDemoController(
 
     /** The scripted line for the current hearing step, replacing whatever speech recognition heard. */
     fun scriptedReply(): String? {
-        val step = run?.step?.takeIf { it.speaker == DemoSpeaker.HEARING && !it.open } ?: return null
+        val step = run?.step?.takeIf { it.speaker == DemoSpeaker.HEARING && !it.open && !it.heard } ?: return null
         val text = step.text
         step.avatar?.let { avatarFor[text] = it }
         return text
@@ -182,6 +187,7 @@ class GuidedDemoController(
         val current = run ?: return
         val step = current.step ?: return
         if (step.speaker != DemoSpeaker.HEARING) return
+        if (heard.isNotBlank()) history += "H" to heard
         if (step.open) answer(heard) else moveOn(current.advance())
     }
 
@@ -196,12 +202,31 @@ class GuidedDemoController(
                 notice = context.getString(R.string.guided_demo_matching)
                 renderAll()
                 val asked = run
+                val said = history.toList()
                 matching = scope.launch {
+                    // v2: an unlisted question gets a written answer; it starts now, while the signer reads
+                    // the question, so it is usually ready when the match says "none".
+                    val started = System.currentTimeMillis()
+                    val written = if (GeminiQuestionPicker.writes) async { GeminiQuestionPicker.writeAnswer(heard, bank, said) } else null
                     val id = GeminiQuestionPicker.pick(heard, bank)
                     if (run !== asked) return@launch
                     val question = bank.questions.firstOrNull { it.id == id }
+                    if (question != null) {
+                        written?.cancel()
+                        return@launch useAnswer(question, "ai")
+                    }
+                    if (written != null && (id == "none" || match.best == null)) {
+                        val answer = written.await()
+                        if (run !== asked) return@launch
+                        ConversationTimeline.mark("demo_llm", "call" to "answer", "ms" to (System.currentTimeMillis() - started),
+                            "result" to when (answer) { is WrittenAnswer.Answer -> "answer"; WrittenAnswer.Decline -> "decline"; null -> "none" })
+                        when (answer) {
+                            is WrittenAnswer.Answer -> return@launch useWritten(answer.answer)
+                            WrittenAnswer.Decline -> return@launch notInConversation(R.string.guided_demo_declined)
+                            null -> Unit
+                        }
+                    }
                     when {
-                        question != null -> useAnswer(question, "ai")
                         id == "none" -> notInConversation()
                         match.best != null -> useAnswer(match.best, "phone_fallback") // helper unavailable
                         else -> notInConversation()
@@ -218,15 +243,28 @@ class GuidedDemoController(
         ConversationTimeline.mark("demo_question", "id" to question.id, "by" to by)
         val step = DemoStep(DemoSpeaker.SIGNER, question.answer, question.gloss, spell = question.spell,
             answers = if (question.spell) emptyList() else question.answers, question = lastQuestion, known = question.known)
+        signerNext(current, step)
+    }
+
+    /** v2: an unlisted question, answered by the AI helper (already checked by [DemoAnswerValidator]). */
+    private fun useWritten(answer: DemoAnswer) {
+        val current = run ?: return
+        notice = null
+        answered++
+        ConversationTimeline.mark("demo_question", "id" to "written", "by" to "ai")
+        signerNext(current, DemoStep(DemoSpeaker.SIGNER, answer.text, answer.gloss, question = lastQuestion))
+    }
+
+    private fun signerNext(current: DemoRun, step: DemoStep) {
         run = current.copy(scenario = current.scenario.copy(steps = current.scenario.steps + step)).advance()
         resetPacing()
         enterSignerStep()
         renderAll()
     }
 
-    private fun notInConversation() {
+    private fun notInConversation(message: Int = R.string.guided_demo_not_in_conversation) {
         val current = run ?: return
-        notice = context.getString(R.string.guided_demo_not_in_conversation)
+        notice = context.getString(message)
         ConversationTimeline.mark("demo_question", "id" to "none")
         renderAll()
         handler.postDelayed({
@@ -640,6 +678,7 @@ class GuidedDemoController(
 
     private fun start(scenario: DemoScenario) {
         clearRun()
+        history.clear()
         avatarFor.clear()
         flow.reset()
         run = DemoRun(scenario)
@@ -659,6 +698,7 @@ class GuidedDemoController(
     /** Forgets the current run's matching, spelling mode and notices. */
     private fun clearRun() {
         matching?.cancel()
+        filling?.cancel()
         if (run?.step?.spell == true) flow.setSpelling(false)
         topic = null
         answered = 0
@@ -687,7 +727,34 @@ class GuidedDemoController(
         if (choosing) return
         if (step.answers.size > 1) return chooseAnswer(current, step, reason)
         if (step.spell && step.known.isNotEmpty()) return chooseSpelled(current, step, reason)
+        if (step.spell && step.slot != null && spelled.isNotBlank() && GeminiQuestionPicker.writes) {
+            return completeSpelled(current, step, step.slot, reason)
+        }
         display(current, step, reason, step.text, step.gloss ?: step.text, "only")
+    }
+
+    /**
+     * v2: a spelled placeholder ({name}, {program}...) with no listed values: the AI helper gives the word
+     * the letters read most likely spell (it must keep every letter read, in order); else the letters.
+     */
+    private fun completeSpelled(current: DemoRun, step: DemoStep, slot: String, reason: String) {
+        val bank = topicFor(current) ?: return display(current, step, reason, step.text, step.gloss ?: step.text, "letters")
+        choosing = true
+        notice = context.getString(R.string.guided_demo_completing)
+        renderAll()
+        val reading = spelled
+        val started = System.currentTimeMillis()
+        scope.launch {
+            val values = GeminiQuestionPicker.fillValues(step.text.replace(DemoGloss.SPELLED, "{$slot}"), listOf(slot), bank,
+                history.toList(), reading)
+            choosing = false
+            notice = null
+            ConversationTimeline.mark("demo_llm", "call" to "spelled", "ms" to (System.currentTimeMillis() - started),
+                "result" to if (values?.get(slot) != null) "valid" else if (values == null) "none" else "invalid")
+            if (run !== current) return@launch
+            knownPick = values?.get(slot)
+            display(current, step, reason, step.text, step.gloss ?: step.text, if (knownPick != null) "ai" else "letters")
+        }
     }
 
     /**
@@ -755,6 +822,7 @@ class GuidedDemoController(
         // A spelled answer's name or place is exactly what the fingerspelling model read.
         val reading = knownPick ?: DemoQuestionMatcher.spelledWords(spelled).ifEmpty { "\u2026" }
         val sentence = text.replace(DemoGloss.SPELLED, reading)
+        history += "D" to sentence
         // The "words" key ties the sentence to the message; it is never shown in demo mode.
         flow.showMessage(gloss, sentence)
         renderAll()
@@ -775,8 +843,49 @@ class GuidedDemoController(
      * (so a mode left over from earlier never decides how the signer is read).
      */
     private fun enterSignerStep() {
-        val step = run?.step?.takeIf { it.speaker == DemoSpeaker.SIGNER } ?: return
+        filling?.cancel()
+        val current = run ?: return
+        val raw = current.step?.takeIf { it.speaker == DemoSpeaker.SIGNER } ?: return
+        // v2: placeholders take the topic's defaults at once (nothing waits on the network); a spelled one
+        // becomes the fingerspelling reading.
+        val bank = topicFor(current)
+        val step = if (bank == null) raw else prepared(raw, bank.details)
+        if (step != raw) run = current.withStep(step)
         flow.setSpelling(step.spell)
+        if (bank != null) chooseValues(raw, bank)
+    }
+
+    /** The topic whose signer description and defaults fill placeholders: the topic run, or the scenario's. */
+    private fun topicFor(current: DemoRun): DemoTopic? =
+        topic ?: current.scenario.topic?.let { id -> settings.topics().firstOrNull { it.id == id } }
+
+    private fun prepared(raw: DemoStep, values: Map<String, String>): DemoStep =
+        DemoPlaceholders.prepare(raw, values).let { step ->
+            step.copy(answers = step.answers.map { DemoAnswer(DemoPlaceholders.fill(it.text, values), DemoPlaceholders.fill(it.gloss, values)) })
+        }
+
+    /**
+     * v2: the AI helper chooses the line's numbers and word signs to fit the conversation (a room or time
+     * already mentioned). Started as the step begins, so it is usually back before the signer's first
+     * sign; a late result is dropped, so a sentence never changes once its first word is on screen.
+     */
+    private fun chooseValues(raw: DemoStep, bank: DemoTopic) {
+        val names = DemoPlaceholders.chosen(raw)
+        if (names.isEmpty() || !GeminiQuestionPicker.writes) return
+        val asked = run ?: return
+        val started = System.currentTimeMillis()
+        val text = DemoPlaceholders.prepare(raw.copy(gloss = null), emptyMap()).text
+        filling = scope.launch {
+            val values = GeminiQuestionPicker.fillValues(text, names, bank, history.toList())
+            val now = run
+            val usable = now != null && now.index == asked.index && now.scenario.id == asked.scenario.id &&
+                !now.shown && wordsShown == 0 && !values.isNullOrEmpty()
+            ConversationTimeline.mark("demo_llm", "call" to "values", "ms" to (System.currentTimeMillis() - started),
+                "asked" to names.size, "valid" to (values?.size ?: 0), "used" to usable)
+            if (!usable) return@launch
+            run = now!!.withStep(prepared(raw, bank.details + values!!))
+            renderAll()
+        }
     }
 
     private fun inGrace() = System.currentTimeMillis() - turnStartMs < TURN_GRACE_MS

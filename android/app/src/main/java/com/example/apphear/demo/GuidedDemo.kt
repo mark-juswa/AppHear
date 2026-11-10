@@ -20,6 +20,10 @@ data class DemoRun(
     /** The current step is complete; move to the next one (or finish). */
     fun advance(): DemoRun = if (finished) this else copy(index = index + 1, shown = false)
 
+    /** The current step replaced by [replacement] (v2: its placeholders filled). */
+    fun withStep(replacement: DemoStep): DemoRun =
+        if (finished) this else copy(scenario = scenario.copy(steps = scenario.steps.toMutableList().also { it[index] = replacement }))
+
     /** Do the current step again (the presenter's "again" key). */
     fun again(): DemoRun = copy(shown = false)
 

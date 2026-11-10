@@ -20,6 +20,8 @@ object GeminiQuestionPicker {
     private const val ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions"
     private const val MODEL = "gemini-3.5-flash-lite"
     private const val TIMEOUT_MS = 4_000
+    /** Lines of the conversation so far sent with each written answer or value (keeps them consistent). */
+    private const val HISTORY = 12
 
     val available: Boolean get() = BuildConfig.CONTEXT_PHRASE_ASSIST_GEMINI_API_KEY.isNotBlank()
 
@@ -78,6 +80,108 @@ object GeminiQuestionPicker {
         val schema = JSONObject().put("type", "object")
             .put("properties", JSONObject().put("id", JSONObject().put("type", "string").put("enum", JSONArray(ids))))
             .put("required", JSONArray().put("id"))
+        return post(instruction, input, schema)?.optString("id")?.takeIf { it in ids }
+    }
+
+    // ---- guided demo v2 (guidedDemoLlm): Gemini writes answers and placeholder values ----
+
+    /** The AI helper may write answers and values (v2 files and a key). */
+    val writes: Boolean get() = available && BuildConfig.GUIDED_DEMO_LLM_ENABLED
+
+    private const val RULES = "You play the Deaf signer in a live classroom demo of AppHear, a sign-language " +
+        "conversation app made by Filipino university students. Speak in first person as the signer described below. " +
+        "Use short, simple, everyday English (at most 12 words) that a signer can sign word by word. Never contradict " +
+        "the signer description, the known details or anything said earlier in the conversation; when something is " +
+        "not given, choose a plausible, ordinary detail. Never give real people's names, phone numbers, addresses, " +
+        "passwords or other private data."
+
+    private fun background(topic: DemoTopic, history: List<Pair<String, String>>): String =
+        "Topic: ${topic.title}\nSigner description: ${topic.persona.take(800)}\n" +
+            "Known details: ${topic.details.entries.joinToString("; ") { "${it.key} = ${it.value}" }.take(800)}\n" +
+            "Conversation so far (H = hearing person, D = signer):\n" +
+            history.takeLast(HISTORY).joinToString("\n") { (who, text) -> "$who: ${text.take(200)}" }.ifEmpty { "(none)" }
+
+    /**
+     * The signer's answer to [question], written by Gemini in sign units and checked on the phone
+     * ([DemoAnswerValidator]); [WrittenAnswer.Decline] for an inappropriate question; null when the
+     * helper is unavailable or its answer fails the checks (the caller falls back to prepared answers).
+     */
+    suspend fun writeAnswer(question: String, topic: DemoTopic, history: List<Pair<String, String>>): WrittenAnswer? {
+        if (!writes || question.isBlank()) return null
+        return try {
+            withContext(Dispatchers.IO) {
+                val unit = JSONObject().put("type", "object")
+                    .put("properties", JSONObject().put("words", JSONObject().put("type", "string"))
+                        .put("sign", JSONObject().put("type", "string")))
+                    .put("required", JSONArray().put("words").put("sign"))
+                val schema = JSONObject().put("type", "object")
+                    .put("properties", JSONObject()
+                        .put("status", JSONObject().put("type", "string").put("enum", JSONArray().put("answer").put("decline")))
+                        .put("sentence", JSONObject().put("type", "string"))
+                        .put("units", JSONObject().put("type", "array").put("items", unit)))
+                    .put("required", JSONArray().put("status").put("sentence").put("units"))
+                val instruction = RULES + " Answer the hearing person's question. Everyday questions outside the topic " +
+                    "get a natural, friendly answer. If the question is inappropriate (sexual, hateful, harassing, " +
+                    "violent, about illegal acts or asking for private data), set status to \"decline\" and leave " +
+                    "sentence empty. Otherwise give the sentence and split it, in order, into units: each unit is the " +
+                    "exact English words of ONE sign (usually one word) and that sign as an uppercase ASL gloss " +
+                    "(FS:WORD for a fingerspelled word). The units' words joined must be exactly the sentence's words."
+                val input = background(topic, history) + "\n\nThe hearing person asks: \"${question.take(300)}\""
+                val reply = post(instruction, input, schema) ?: return@withContext null
+                if (reply.optString("status") == "decline") return@withContext WrittenAnswer.Decline
+                val list = reply.optJSONArray("units") ?: return@withContext null
+                val units = (0 until list.length()).mapNotNull { i ->
+                    list.optJSONObject(i)?.let { WrittenUnit(it.optString("words"), it.optString("sign")) }
+                }
+                DemoAnswerValidator.answer(reply.optString("sentence"), units)?.let { WrittenAnswer.Answer(it) }
+            }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            Log.w(TAG, "[demo/gemini] answer writing unavailable: ${error.javaClass.simpleName}")
+            null
+        }
+    }
+
+    /**
+     * Values for the placeholders [names] of the signer's next [line] (e.g. "room", "time"), chosen to fit
+     * the conversation. A spelled placeholder ([reading] = the letters the fingerspelling model read) gets
+     * the word those letters spell. Only values that pass [DemoAnswerValidator.value] are returned; null
+     * when the helper is unavailable.
+     */
+    suspend fun fillValues(
+        line: String, names: List<String>, topic: DemoTopic, history: List<Pair<String, String>>, reading: String = "",
+    ): Map<String, String>? {
+        if (!writes || names.isEmpty()) return null
+        return try {
+            withContext(Dispatchers.IO) {
+                val properties = JSONObject()
+                names.forEach { properties.put(it, JSONObject().put("type", "string")) }
+                val schema = JSONObject().put("type", "object").put("properties", properties)
+                    .put("required", JSONArray(names))
+                val spelled = if (reading.isBlank()) "" else " The signer fingerspelled the {${names.first()}} part and " +
+                    "the fingerspelling reader caught the letters \"$reading\" (some letters may be missing): give the " +
+                    "word or name those letters most likely spell, keeping every caught letter in order."
+                val instruction = RULES + " Fill in the placeholders of the signer's next line so it fits the " +
+                    "conversation (for example a time or room the hearing person already mentioned). Numbers are " +
+                    "written as digits (\"204\", \"8:00 AM\", \"3rd year\"). Each value is at most four words." + spelled
+                val input = background(topic, history) + "\n\nThe signer's next line: \"${line.take(200)}\""
+                val reply = post(instruction, input, schema) ?: return@withContext null
+                names.mapNotNull { name ->
+                    val kind = DemoPlaceholders.KINDS[name] ?: return@mapNotNull null
+                    reply.optString(name).trim().takeIf { DemoAnswerValidator.value(kind, it, reading) }?.let { name to it }
+                }.toMap()
+            }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            Log.w(TAG, "[demo/gemini] values unavailable: ${error.javaClass.simpleName}")
+            null
+        }
+    }
+
+    /** One structured request: the model's JSON object, or null on any HTTP or format problem. */
+    private fun post(instruction: String, input: String, schema: JSONObject): JSONObject? {
         val connection = (URL(ENDPOINT).openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"
             connectTimeout = TIMEOUT_MS
@@ -99,7 +203,7 @@ object GeminiQuestionPicker {
                 val content = step.optJSONArray("content") ?: continue
                 for (j in 0 until content.length()) {
                     val item = content.optJSONObject(j)?.takeIf { it.optString("type") == "text" } ?: continue
-                    return JSONObject(item.getString("text")).optString("id").takeIf { it in ids }
+                    return JSONObject(item.getString("text"))
                 }
             }
             return null

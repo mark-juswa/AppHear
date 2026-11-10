@@ -22,7 +22,13 @@ data class DemoQuestion(
     val answers: List<DemoAnswer> get() = listOf(DemoAnswer(answer, gloss)) + alternatives
 }
 
-data class DemoTopic(val id: String, val title: String, val questions: List<DemoQuestion>)
+data class DemoTopic(
+    val id: String, val title: String, val questions: List<DemoQuestion>,
+    /** v2: who the signer is in this topic (written by the group); the AI helper keeps to it. */
+    val persona: String = "",
+    /** v2: default value per placeholder ("room" -> "204"), used offline and as hints for the AI helper. */
+    val details: Map<String, String> = emptyMap(),
+)
 
 /** The matcher's verdict for one spoken question. */
 sealed interface QuestionMatch {

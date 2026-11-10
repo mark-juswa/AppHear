@@ -25,12 +25,20 @@ data class DemoStep(
     val question: String = "",
     /** Spelled answer: the expected names or places (the letters read pick one). */
     val known: List<String> = emptyList(),
+    /** Hearing step (v2): show what was actually said, not [text] (the line has values only the speaker knows). */
+    val heard: Boolean = false,
+    /** Spelled answer (v2): the placeholder the reading fills ("name", "program"), for the AI helper. */
+    val slot: String? = null,
 )
 
 /** One possible answer: the English sentence and the signs that cue it. */
 data class DemoAnswer(val text: String, val gloss: String)
 
-data class DemoScenario(val id: String, val title: String, val category: String, val steps: List<DemoStep>)
+data class DemoScenario(
+    val id: String, val title: String, val category: String, val steps: List<DemoStep>,
+    /** v2: the topic whose signer description and default values fill this scenario's placeholders. */
+    val topic: String? = null,
+)
 
 /** Draft glosses as the signer's individual signs; `FS:WORD` is shown letter by letter. */
 object DemoGloss {

@@ -2,6 +2,7 @@ package com.example.apphear.demo
 
 import android.content.Context
 import com.example.apphear.BuildConfig
+import org.json.JSONArray
 import org.json.JSONObject
 
 /** Guided demo choices from Settings, and the scenario library from assets. */
@@ -26,10 +27,17 @@ class GuidedDemoSettings(context: Context) {
         val available: Boolean get() = BuildConfig.GUIDED_DEMO_ENABLED
         private const val KEY_ENABLED = "enabled"
         private const val KEY_PRESENTER = "presenter_only"
-        private const val ASSET = "guided_demo/scenarios_v1.json"
+        /** guidedDemoLlm: the v2 files (university scenarios, placeholders, signer description). */
+        private val v2: Boolean get() = BuildConfig.GUIDED_DEMO_LLM_ENABLED
+        private val ASSET get() = if (v2) "guided_demo/scenarios_v2.json" else "guided_demo/scenarios_v1.json"
         @Volatile private var cached: List<DemoScenario>? = null
         @Volatile private var cachedTopics: List<DemoTopic>? = null
-        private const val TOPICS_ASSET = "guided_demo/topics_v1.json"
+        private val TOPICS_ASSET get() = if (v2) "guided_demo/topics_v2.json" else "guided_demo/topics_v1.json"
+        private fun schema(root: JSONObject) = root.getInt("schemaVersion").also {
+            check(it == if (v2) 2 else 1) { "guided demo: unknown schema $it" }
+        }
+        private fun strings(list: JSONArray?) = (0 until (list?.length() ?: 0)).map { list!!.getString(it) }
+        private fun details(o: JSONObject?) = o?.keys()?.asSequence()?.associateWith { o.getString(it) }.orEmpty()
 
         fun loadTopics(context: Context): List<DemoTopic> = cachedTopics ?: synchronized(this) {
             cachedTopics ?: parseTopics(context.assets.open(TOPICS_ASSET).bufferedReader().use { it.readText() })
@@ -38,7 +46,7 @@ class GuidedDemoSettings(context: Context) {
 
         private fun parseTopics(text: String): List<DemoTopic> {
             val root = JSONObject(text)
-            check(root.getInt("schemaVersion") == 1) { "guided demo: unknown topics schema" }
+            schema(root)
             val list = root.getJSONArray("topics")
             return (0 until list.length()).map { i ->
                 val topic = list.getJSONObject(i)
@@ -52,8 +60,8 @@ class GuidedDemoSettings(context: Context) {
                         (0 until (alternatives?.length() ?: 0)).map { k ->
                             alternatives!!.getJSONObject(k).let { DemoAnswer(it.getString("answer"), it.getString("gloss")) }
                         },
-                        q.optJSONArray("known").let { list -> (0 until (list?.length() ?: 0)).map { list!!.getString(it) } })
-                })
+                        strings(q.optJSONArray("known")))
+                }, topic.optString("persona"), details(topic.optJSONObject("details")))
             }
         }
 
@@ -63,7 +71,7 @@ class GuidedDemoSettings(context: Context) {
 
         private fun parse(text: String): List<DemoScenario> {
             val root = JSONObject(text)
-            check(root.getInt("schemaVersion") == 1) { "guided demo: unknown scenario schema" }
+            schema(root)
             val list = root.getJSONArray("scenarios")
             return (0 until list.length()).map { i ->
                 val scenario = list.getJSONObject(i)
@@ -79,8 +87,10 @@ class GuidedDemoSettings(context: Context) {
                             gloss = step.optString("gloss").takeIf { it.isNotBlank() },
                             avatar = step.optString("avatar").takeIf { it.isNotBlank() },
                             spell = step.optBoolean("spell"),
+                            heard = step.optBoolean("heard"),
                         )
                     },
+                    topic = scenario.optString("topic").takeIf { it.isNotBlank() },
                 )
             }
         }
