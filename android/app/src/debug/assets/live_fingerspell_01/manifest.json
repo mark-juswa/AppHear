@@ -1,0 +1,81 @@
+{
+ "schema": "apphear.fingerspell.v1",
+ "static_labels": [
+  "A",
+  "B",
+  "C",
+  "D",
+  "E",
+  "F",
+  "G",
+  "H",
+  "I",
+  "K",
+  "L",
+  "M",
+  "N",
+  "O",
+  "P",
+  "Q",
+  "R",
+  "S",
+  "T",
+  "U",
+  "V",
+  "W",
+  "X",
+  "Y"
+ ],
+ "motion_labels": [
+  "J",
+  "Z",
+  "_none"
+ ],
+ "static_model": {
+  "asset": "static.tflite",
+  "sha256": "0c90c25792651dffd289ddce002fb680c673ae98cba80b31cf41177e17c18297",
+  "input": [
+   1,
+   42
+  ]
+ },
+ "motion_model": {
+  "asset": "motion.tflite",
+  "sha256": "cda5d7e1ced976545ade26966d27a14890bd6d83fb31f9585da63d3ad0f47f1c",
+  "input": [
+   1,
+   32,
+   42
+  ]
+ },
+ "motion_config": {
+  "t": 32,
+  "start_speed": 1.0,
+  "stop_speed": 0.5,
+  "stop_hold_ms": 200,
+  "pad_ms": 150,
+  "min_ms": 300,
+  "max_ms": 2500,
+  "max_missing": 0.25,
+  "min_confidence": 0.7,
+  "replace_window_ms": 1000,
+  "start_shapes": {
+   "J": [
+    "I"
+   ],
+   "Z": [
+    "D"
+   ]
+  }
+ },
+ "stabilizer_config": {
+  "min_confidence": 0.3,
+  "window_ms": 700,
+  "min_votes": 3,
+  "vote_ratio": 0.6,
+  "gap_ms": 300,
+  "space_after_ms": 1000
+ },
+ "data": "FSboard (Google, CC BY 4.0) TRAIN signers, MediaPipe Tasks HandLandmarker VIDEO mode",
+ "keras_vs_tflite_max_abs": 1.7881393432617188e-07
+}

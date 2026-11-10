@@ -22,6 +22,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.google.android.material.button.MaterialButton
 import com.example.apphear.fingerspelling.FingerspellModels
+import com.example.apphear.fingerspelling.FingerspellOwner
 import com.example.apphear.fingerspelling.FingerspellRuntime
 import com.example.apphear.fingerspelling.FingerspellSnapshot
 import com.example.apphear.fingerspelling.FingerspellPhase
@@ -88,7 +89,7 @@ class RecognitionActivity : AppCompatActivity() {
     private var recognizer: RecognitionPipeline? = null
     /** The live WORD engine (Candidate01 or AppHear Live, picked in Settings); null until loaded. */
     @Volatile private var phoneBackend: com.example.apphear.perceptionvnext.WordRecognitionBackend? = null
-    @Volatile private var fingerspellRuntime: FingerspellRuntime? = null
+    @Volatile private var fingerspellRuntime: FingerspellOwner? = null
     private var coordination: com.example.apphear.coordination.RecognitionCoordinationBridge? = null
     private val recognitionSettings by lazy { RecognitionModeSettings(this) }
     @Volatile private var selectedRecognitionMode = RecognitionMode.WORD
@@ -714,14 +715,15 @@ class RecognitionActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val loaded = withContext(Dispatchers.IO) {
                 runCatching {
-                    val spellingModels = if (BuildConfig.FINGERSPELL_EXPERIMENT_ENABLED) {
+                    // fingerspellLive: V3's fingerspelling models load only if AppHear Live's cannot be used (below).
+                    var spellingModels = if (BuildConfig.FINGERSPELL_EXPERIMENT_ENABLED && !BuildConfig.FINGERSPELL_LIVE_ENABLED) {
                         runCatching { FingerspellModels(applicationContext) }.onFailure {
                             Log.e(TAG, "Fingerspell unavailable; WORD preserved", it)
                         }.getOrNull()
                     } else null
                     try {
                         // The engine picked in Settings: Candidate01 or AppHear Live (falls back to Candidate01).
-                        Pair(com.example.apphear.perceptionvnext.WordRecognitionBackends.open(
+                        com.example.apphear.perceptionvnext.WordRecognitionBackends.open(
                             applicationContext, ::onFrame,
                             // The reply pause and guided-demo answers hold the word model: AppHear Live then gives
                             // every frame a fresh body pose (the demo's stroke detector was fitted on per-frame pose).
@@ -762,21 +764,45 @@ class RecognitionActivity : AppCompatActivity() {
                                     renderRuntimeError("Causal recognition stopped", failure.message.orEmpty())
                                 }
                             }
-                        }, spellingModels)
+                        }.let { backend ->
+                            // AppHear Live fingerspelling follows the AppHear Live word engine (same MediaPipe hands);
+                            // with any other engine, or if its models fail their checks, V3's fingerspelling is used.
+                            val liveSpelling = if (BuildConfig.FINGERSPELL_LIVE_ENABLED &&
+                                backend is com.example.apphear.live.LiveMediaPipeBackend) {
+                                runCatching {
+                                    com.example.apphear.live.LiveFingerspellRuntime.of(
+                                        com.example.apphear.live.fingerspell.FingerspellModels.load(applicationContext),
+                                        { backend.resetTemporalSession() }, ::onFingerspell)
+                                }.onFailure { Log.e(TAG, "AppHear Live fingerspelling unavailable; V3 fingerspelling used", it) }
+                                    .getOrNull()
+                            } else null
+                            if (BuildConfig.FINGERSPELL_LIVE_ENABLED && liveSpelling == null) {
+                                spellingModels = runCatching { FingerspellModels(applicationContext) }.onFailure {
+                                    Log.e(TAG, "Fingerspell unavailable; WORD preserved", it)
+                                }.getOrNull()
+                            }
+                            Triple(backend, spellingModels, liveSpelling)
+                        }
                     } catch (failure: Throwable) {
                         spellingModels?.close()
                         throw failure
                     }
                 }
             }
-            loaded.onSuccess { (backend, spellingModels) ->
+            loaded.onSuccess { (backend, spellingModels, liveSpelling) ->
                 if (isFinishing || isDestroyed) {
                     backend.close()
                     spellingModels?.close()
+                    liveSpelling?.close()
                     return@launch
                 }
                 phoneBackend = backend
-                if (spellingModels != null) {
+                if (liveSpelling != null) {
+                    fingerspellRuntime = liveSpelling
+                    installFingerspellControls()
+                    cameraExecutor.execute { fingerspellRuntime?.select(selectedRecognitionMode) }
+                    Log.i(TAG, "fingerspelling=AppHearLive")
+                } else if (spellingModels != null) {
                     fingerspellRuntime = FingerspellRuntime(applicationContext, spellingModels,
                         { backend.resetTemporalSession() }, ::onFingerspell,
                         continuousEnabled = BuildConfig.FINGERSPELL_CONTINUOUS_ENABLED,
@@ -787,7 +813,8 @@ class RecognitionActivity : AppCompatActivity() {
                     renderRuntimeError("Fingerspell unavailable", "Select WORD in Settings to use word recognition.")
                 }
                 Log.i(TAG, "normal backend=${backend.logLabel}")
-                if (BuildConfig.DEBUG) Toast.makeText(this@RecognitionActivity, "Recognition: ${backend.displayLabel}", Toast.LENGTH_LONG).show()
+                if (BuildConfig.DEBUG) Toast.makeText(this@RecognitionActivity, "Recognition: ${backend.displayLabel}" +
+                    (if (liveSpelling != null) " + AppHear Live fingerspelling" else ""), Toast.LENGTH_LONG).show()
                 bindCamera()
             }.onFailure { failure ->
                 modelLoadError = failure.message ?: "Causal recognition unavailable"

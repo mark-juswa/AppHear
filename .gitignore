@@ -108,4 +108,6 @@ eval/sentence_assist/runs/
 # provision locally with tools/live/provision_live_assets.py, never commit.
 android/app/src/debug/assets/live_word_mpn_01/*
 !android/app/src/debug/assets/live_word_mpn_01/manifest.json
+android/app/src/debug/assets/live_fingerspell_01/*
+!android/app/src/debug/assets/live_fingerspell_01/manifest.json
 android/app/src/test/resources/live_parity/

@@ -1,12 +1,15 @@
-"""Copy the AppHear Live word model into this checkout (debug assets) and the parity fixture (unit tests).
+"""Copy the AppHear Live word and fingerspelling models into this checkout (debug assets) and their parity
+fixtures (unit tests).
 
-Both are derived from ASL Citizen / Sem-Lex data and are git-ignored: never commit them.
+The word model is derived from ASL Citizen / Sem-Lex data, the fingerspelling models from FSboard signers:
+all are git-ignored (only the two manifests are committed). Never commit them.
 
     python -I tools/live/provision_live_assets.py [--live-repo I:/AppHearLive/repo]
 
 Source: the assets AppHear Live's ml/tools/prepare_assets.py wrote (model/manifest.json, word_short.tflite,
 word_full.tflite, golden.json) and its parity fixture. Every model file is checked against the manifest's
 SHA-256 before and after copying; asset paths are rewritten from model/ to live_word_mpn_01/.
+Fingerspelling: assets/fingerspell/ (ml/fingerspell/export.py) -> live_fingerspell_01/, same hash checks.
 """
 import argparse
 import hashlib
@@ -18,6 +21,8 @@ ROOT = Path(__file__).resolve().parents[2]
 TARGET = ROOT / "android/app/src/debug/assets/live_word_mpn_01"
 FIXTURE_TARGET = ROOT / "android/app/src/test/resources/live_parity/v2_mediapipe_fixture.json"
 PREFIX_OLD, PREFIX_NEW = "model/", "live_word_mpn_01/"
+SPELL_TARGET = ROOT / "android/app/src/debug/assets/live_fingerspell_01"
+SPELL_FIXTURE_TARGET = ROOT / "android/app/src/test/resources/live_parity/fingerspell_parity_fixture.json"
 
 
 def sha256(path: Path) -> str:
@@ -50,6 +55,28 @@ def main() -> None:
     FIXTURE_TARGET.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(live / "android/app/src/test/resources/parity/v2_mediapipe_fixture.json", FIXTURE_TARGET)
     print("provisioned", sorted(p.name for p in TARGET.iterdir()), "and", FIXTURE_TARGET.name)
+    provision_fingerspelling(live)
+
+
+def provision_fingerspelling(live: Path) -> None:
+    source = live / "android/app/src/main/assets/fingerspell"
+    manifest = json.loads((source / "manifest.json").read_text(encoding="utf-8"))
+    if manifest["schema"] != "apphear.fingerspell.v1":
+        raise SystemExit("expected fingerspelling schema apphear.fingerspell.v1")
+    SPELL_TARGET.mkdir(parents=True, exist_ok=True)
+    for key in ("static_model", "motion_model"):
+        entry = manifest[key]
+        name = entry["asset"]
+        if sha256(source / name) != entry["sha256"]:
+            raise SystemExit(f"source hash mismatch: {name}")
+        shutil.copy2(source / name, SPELL_TARGET / name)
+        if sha256(SPELL_TARGET / name) != entry["sha256"]:
+            raise SystemExit(f"copy hash mismatch: {name}")
+    for name in ("manifest.json", "golden.json"):
+        shutil.copy2(source / name, SPELL_TARGET / name)
+    SPELL_FIXTURE_TARGET.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(live / "android/app/src/test/resources/fingerspell/parity_fixture.json", SPELL_FIXTURE_TARGET)
+    print("provisioned", sorted(p.name for p in SPELL_TARGET.iterdir()), "and", SPELL_FIXTURE_TARGET.name)
 
 
 if __name__ == "__main__":

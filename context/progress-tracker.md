@@ -5735,3 +5735,15 @@ model is held, Live runs body pose on every frame. `-PliveLab=true` installs as 
 git-ignored (tools/live/provision_live_assets.py). Unit tests 462/469: the 7 failures are avatar GLB tests that
 also fail (non-deterministically) on the unchanged branch; all 26 new Live tests pass incl. Python/Kotlin parity.
 Not yet run on the phone; no accuracy claim beyond AppHear Live's DEV streams.
+
+## AppHear Live fingerspelling in V3 + Live Lab on the phone - 2026-11-11
+
+Branch `claude/recognition-live-deploy-4c4232` (details: docs/recognition-live-integration-plan.md section 9).
+AppHear Live's A-Z fingerspelling (`live/fingerspell/`, from AppHear Live @ 3283210) runs V3's FINGERSPELL mode
+through a new `FingerspellOwner` interface (`LiveFingerspellRuntime`; V3's `FingerspellRuntime` unchanged), only
+with the AppHear Live word engine and `-PfingerspellLive=true`; otherwise V3's fingerspelling as before. Models in
+git-ignored debug assets `live_fingerspell_01/` (manifest committed; the provision script hash-checks them).
+Unit tests 476/483: the 7 failures are the pre-existing avatar GLB tests; all 40 Live tests pass incl. word and
+fingerspelling Python/Kotlin parity. Installed as AppHear Live Lab on the Redmi Note 10 beside the untouched demo
+app: both on-device golden checks passed, fingerspelling committed letters and spaces, the guided demo ran on Live
+(signing + strokes). Free WORD signing with the demo off is not yet checked on the phone. No accuracy claim.

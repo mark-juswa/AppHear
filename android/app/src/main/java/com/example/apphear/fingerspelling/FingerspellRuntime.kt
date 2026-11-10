@@ -18,7 +18,7 @@ internal class FingerspellRuntime(
     private val context: Context, private val models: FingerspellModels,
     resetWord: () -> Unit, private val publish: (FingerspellSnapshot) -> Unit,
     continuousEnabled: Boolean = false, dispatch: ((() -> Unit) -> Unit) = { it() },
-) : AutoCloseable {
+) : FingerspellOwner {
     val singleLetterMode = FingerspellCapturePolicy.SINGLE_LETTER_ENABLED &&
         models.manifest.optString("candidate_id")==FingerspellCapturePolicy.CANDIDATE
     private val inputEvidence=FingerspellInputEvidence()
@@ -44,19 +44,19 @@ internal class FingerspellRuntime(
     private val decoderMode=FingerspellDecoderMode.PREFIX_BEAM_TOP1
     private var beamDecodeCalls=0
     private var greedyDecodeCalls=0
-    @Volatile var snapshot=FingerspellSnapshot(RecognitionMode.WORD,FingerspellPhase.READY,"","",0,""); private set
+    @Volatile override var snapshot=FingerspellSnapshot(RecognitionMode.WORD,FingerspellPhase.READY,"","",0,""); private set
     private val continuous = if (continuousEnabled) ContinuousFingerspell(context,models,resetWord,dispatch) {
         snapshot = it; publish(it)
     } else null
     val continuousMode get() = continuous != null
-    val fingerspellOwnsFrames get() = continuous?.ownsFrames ?: (owner.mode == RecognitionMode.FINGERSPELL)
-    fun select(mode: RecognitionMode) {
+    override val fingerspellOwnsFrames get() = continuous?.ownsFrames ?: (owner.mode == RecognitionMode.FINGERSPELL)
+    override fun select(mode: RecognitionMode) {
         continuous?.let { it.select(mode); return }
         if(mode==RecognitionMode.FINGERSPELL) writeWordProfile()
         wordTimestamps.clear(); wordCandidate.clear()
         session.cancel(); models.adapter.reset(); owner.select(mode); emit(readyMessage())
     }
-    fun recordWordCadence(observation:PhoneRawObservation) {
+    override fun recordWordCadence(observation:PhoneRawObservation) {
         if(fingerspellOwnsFrames) return
         wordTimestamps.add(observation.timestampMs)
         observation.candidateTotalMs?.let { wordCandidate.add(it) }
@@ -78,7 +78,7 @@ internal class FingerspellRuntime(
             .put("keep_only_latest",true).put("dropped_frame_count","NOT_MEASURED").put("training",false)
         File(context.filesDir,"fingerspell_word_cadence.json").writeText(report.toString(2))
     }
-    fun start() {
+    override fun start() {
         if (continuousMode) return
         check(fingerspellOwnsFrames)
         if (session.phase == FingerspellPhase.CAPTURING || session.phase == FingerspellPhase.DECODING) return
@@ -90,7 +90,7 @@ internal class FingerspellRuntime(
         captureStartedNs=SystemClock.elapsedRealtimeNanos()
         emit(if(singleLetterMode) "Show ONE letter, then tap Done" else "Fingerspelling…")
     }
-    fun consume(observation: PhoneRawObservation, image: ImageProxy) {
+    override fun consume(observation: PhoneRawObservation, image: ImageProxy) {
         continuous?.let { it.consume(observation); return }
         if (!fingerspellOwnsFrames || session.phase != FingerspellPhase.CAPTURING) return
         try {
@@ -130,7 +130,7 @@ internal class FingerspellRuntime(
                 else "Hand not detected. Bring your full hand into view")
         } catch(error:Throwable) { writeFailure("CAPTURE",error); session.fail(); emit("Capture failed: ${error.message.orEmpty()}"); Log.e(TAG,"capture failed",error) }
     }
-    fun finish() {
+    override fun finish() {
         if (continuousMode) return
         if(!fingerspellOwnsFrames || session.phase != FingerspellPhase.CAPTURING) return
         try {
@@ -168,20 +168,20 @@ internal class FingerspellRuntime(
             }
         } catch(error:Throwable) { writeFailure("DECODE",error); session.fail(); emit("Decode failed: ${error.message.orEmpty()}"); Log.e(TAG,"decode failed",error) }
     }
-    fun confirm() {
+    override fun confirm() {
         continuous?.let { it.confirm(); return }
         if(session.phase==FingerspellPhase.PREVIEW && session.buffer.preview.isNotBlank()) {
             if(singleLetterMode) session.buffer.confirmLetter() else session.buffer.confirm()
             session.cancel(); emit(if(singleLetterMode) "Letter added. Start for the next letter." else "Spelling confirmed")
         }
     }
-    fun retry() {
+    override fun retry() {
         continuous?.let { it.retry(); return }
         session.cancel(); models.adapter.reset(); emit(readyMessage()) }
-    fun clear() {
+    override fun clear() {
         continuous?.let { it.clear(); return }
         session.clear(); models.adapter.reset(); emit(readyMessage()) }
-    fun pause() {
+    override fun pause() {
         continuous?.let { it.pause(); return }
         wordTimestamps.clear(); wordCandidate.clear(); session.cancel(); models.adapter.reset(); owner.pause(); emit("Session cancelled") }
     private fun emit(message:String) {

@@ -1,6 +1,6 @@
 # AppHear Live recognizer in AppHear V3: analysis and integration plan
 
-Status (2026-11-11): steps 1-3 built as one change (backend seam, Live code, LIVE_MEDIAPIPE engine, -PliveLab app id); phone gates (steps 3-4) pending. Plan written 2026-11-10. Branch
+Status (2026-11-11): steps 1-3 built as one change (backend seam, Live code, LIVE_MEDIAPIPE engine, -PliveLab app id); AppHear Live fingerspelling added and the Live Lab build installed and partly checked on the phone (section 9). Plan written 2026-11-10. Branch
 `claude/recognition-live-integration-966811`, cut from `claude/conversation-flow-ux` @ `52e90459`.
 Sources read: V3 at that commit; AppHear Live `I:\AppHearLive\repo` @ `13846da` (+ uncommitted
 `fingerspell/` work by another agent).
@@ -273,3 +273,57 @@ Each step: one commit, `progress-tracker.md` entry (scripted edit), no push with
 - APK grows ~39 MB (Live model) while Candidate01 assets stay for rollback.
 - Accuracy numbers are DEV-signer streams (77.5 % natural / 60.8 % back-to-back); held-out TEST not
   measured. Not a cross-signer live-accuracy claim.
+
+## 9. Deployed: AppHear Live fingerspelling and the Live Lab build (2026-11-11)
+
+Branch `claude/recognition-live-deploy-4c4232` (from `45c9436c`). AppHear Live source: `I:/AppHearLive/repo`
+@ `3283210`. Only the deltas after `13846da` were ported: the fingerspelling engine (`639b610`) and its mode
+routing (`08182e1`, `3283210`). `core/`, `camera/` and `ml/` match Live HEAD apart from the V3 changes
+already listed in their headers.
+
+What changed:
+
+- `live/fingerspell/`: AppHear Live's `FingerspellContract`, `FingerspellEngine`, `FingerspellModels`
+  (manifest hashes + golden check, fail closed), `FingerspellText`, `LetterStabilizer`, `MotionSegmenter`;
+  package changed, models read from debug assets `live_fingerspell_01/` (weights + golden git-ignored,
+  manifest committed; `tools/live/provision_live_assets.py` copies them with hash checks).
+- `fingerspelling/FingerspellOwner`: the interface the screen, mode toolbar, recognition coordination and
+  guided demo drive in FINGERSPELL mode. V3's `FingerspellRuntime` implements it unchanged.
+- `live/LiveFingerspellRuntime`: AppHear Live's engine behind that interface. It reads the hand joints of
+  the Live backend's `PhoneRawObservation` (MediaPipe pixels copied unchanged from `LandmarkFrame`) and
+  publishes the same `FingerspellSnapshot`: preview = spelling in progress (letters, a space when the hand
+  drops), confirmed = what SAY IT / the review dialog confirmed, currentLetter = the held letter. V3's flow
+  is kept: SAY IT confirms, then speaks the spelling; switching to WORD drops an unconfirmed draft.
+  Snapshots are published only when what the screen shows changes.
+- Build flag `-PfingerspellLive=true` (needs `fingerspell` + `fingerspellContinuous`). Used only while the
+  AppHear Live word engine runs and its models pass their checks; with another engine (Settings) or failed
+  checks, V3's fingerspelling loads as before. Flag off (default and demo builds): no change.
+
+Build: `I:/AppHear-LiveDeploy/build-lab.ps1` (outputs on I:) with the demo-app flags plus `-PliveLab=true
+-PremoteConversation=true -PguidedDemo=true -PguidedDemoLlm=true -PdefaultRecognitionEngine=LIVE_MEDIAPIPE
+-PfingerspellLive=true`. APK `I:/AppHear-LiveDeploy/apks/apphear-livelab-fs-private-v1.apk` (private keys:
+stays on I: and the phone).
+
+| Gate | Result |
+|---|---|
+| Unit tests (fake keys) | 483 run, 7 fail: the avatar GLB tests that also fail on the unchanged branch (443/7) and on `45c9436c` (469/7) |
+| Live tests | 40/40 pass, incl. word `V2ParityTest` and `FingerspellParityTest` (Python vs Kotlin decisions on held-out FSboard DEV landmarks; fixtures present, not skipped) and 5 new `LiveFingerspellRuntimeTest` |
+| On-device golden checks (Redmi Note 10) | word model passed (`backend=AppHearLive words=237 hands=CPU pose=CPU`); fingerspelling passed (`fingerspelling=AppHearLive`) |
+| Phone, fingerspelling | letters committed by holding (conf 0.42-1.00) and a space after the hand dropped |
+| Phone, guided demo on Live | answer words revealed by signing and by strokes; the demo switched FINGERSPELL -> WORD by itself; Gemini values call ran |
+| Phone, fps | WORD / FINGERSPELL 13.6-14.6 fps; guided-demo answers 6-8.5 fps (pose on every frame while the word model is held) |
+| Phone, free WORD signing (demo off) | NOT checked: no word commit in the log (the demo holds the word model); the user skipped it before the presentation |
+
+The user reported that the tested flow worked. Log: `I:/AppHear-LiveDeploy/evidence/phone-1.logcat`.
+
+Before merging into `claude/conversation-flow-ux` (the user decides):
+
+1. Phone: free WORD signing with the demo off (HELLO / GOOD / TIRED / HOT back to back, SAY IT, reply,
+   signing again after the reply pause), placement gate, Context Assist name question -> FINGERSPELL,
+   remote send, camera flip.
+2. Guided demo fps on Live (6-8 fps while answering): check that strokes still pace the answer well; if
+   not, run pose every 2nd frame while the word model is held instead of every frame.
+3. Fingerspelled names do not join the WORD sentence (V3 behaviour); AppHear Live adds them to the
+   sentence. Decide whether V3 should do the same.
+4. A merge keeps the default and demo builds unchanged (flags off); the Live Lab APK grows by about 40 MB
+   of Live models.

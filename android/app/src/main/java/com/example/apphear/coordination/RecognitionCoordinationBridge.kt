@@ -11,14 +11,14 @@ import com.example.apphear.R
 import com.example.apphear.contextassist.ConversationPhraseAssist
 import com.example.apphear.contextassist.PhraseAssistUiState
 import com.example.apphear.conversation.ConversationTimeline
-import com.example.apphear.fingerspelling.FingerspellRuntime
+import com.example.apphear.fingerspelling.FingerspellOwner
 import com.example.apphear.fingerspelling.RecognitionMode
 import org.json.JSONObject
 
 /** UI/lifecycle adapter around the pure policy and EXISTING exclusive recognition owner. */
 internal class RecognitionCoordinationBridge(
     private val context: Context, parent: ConstraintLayout,
-    private val runtime: () -> FingerspellRuntime?,
+    private val runtime: () -> FingerspellOwner?,
     private val dispatch: (() -> Unit) -> Unit,
     private val main: (() -> Unit) -> Unit,
     private val selected: (RecognitionMode) -> Unit,
