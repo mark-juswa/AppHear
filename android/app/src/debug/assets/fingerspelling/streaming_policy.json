@@ -1,0 +1,14 @@
+{
+  "schema_version": "apphear.fingerspelling.streaming_letter_policy.v1",
+  "maximum_observations": 64,
+  "minimum_usable": 2,
+  "inference_interval_ms": 0,
+  "freeze_ms": 1500,
+  "merge_ms": 340,
+  "edge_ms": 340,
+  "rearm_missing_ms": 800,
+  "rearm_missing_observations": 3,
+  "decoder": "GREEDY_CTC_RUNS_BLANK27_PENALTY0.5",
+  "timing_status": "ENGINEERING_DEFAULTS_FSBOARD_DEV_PHONE_REPLAY_NOT_LIVE_CALIBRATED",
+  "confirmation": "REQUIRED"
+}

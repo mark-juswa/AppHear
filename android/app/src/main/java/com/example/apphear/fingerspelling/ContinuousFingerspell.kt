@@ -3,6 +3,7 @@ package com.example.apphear.fingerspelling
 import android.content.Context
 import android.os.SystemClock
 import android.util.Log
+import com.example.apphear.BuildConfig
 import com.example.apphear.perceptionvnext.PhoneRawObservation
 import org.json.JSONArray
 import org.json.JSONObject
@@ -20,6 +21,11 @@ internal class ContinuousFingerspell(
     private val worker = Executors.newSingleThreadExecutor { Thread(it, "apphear-held-letter") }
     private val document = JSONObject(context.assets.open("fingerspelling/continuous_policy.json").bufferedReader().use { it.readText() })
     private val policy: HeldLetterPolicy
+    // Streaming CTC commit policy (flag fingerspellStreaming). Null keeps the held-letter flow unchanged.
+    private val streamingDocument: JSONObject? = if (BuildConfig.FINGERSPELL_STREAMING_ENABLED) loadStreamingDocument(context) else null
+    private val streaming: StreamingLetterPolicy? = streamingDocument?.let { StreamingLetterPolicy(streamingConfig(it)) }
+    private val previewText get() = streaming?.preview ?: policy.preview
+    private val maximumObservations get() = streaming?.config?.maximumObservations ?: policy.config.maximumObservations
     @Volatile private var generation = 0
     @Volatile private var active = false
     @Volatile private var closed = false
@@ -46,14 +52,15 @@ internal class ContinuousFingerspell(
         if (ownsFrames) writeDiagnostics()
         // Finish any actual fingerspell invocation BEFORE WORD becomes the owner. No simultaneous recognizers.
         synchronized(inferenceLock) { generation++; active = false; owner.select(next) }
-        policy.reset(); timestamps.clear(); active = ownsFrames; emit()
+        policy.reset(); streaming?.reset(); timestamps.clear(); active = ownsFrames; emit()
         writeDiagnostics()
     }
     fun consume(raw: PhoneRawObservation) {
         if (!ownsFrames || !active || closed) return
         val c = raw.fingerspellObservation()
         timestamps.addLast(c.timestampMs)
-        while (timestamps.size > policy.config.maximumObservations) timestamps.removeFirst()
+        while (timestamps.size > maximumObservations) timestamps.removeFirst()
+        streaming?.let { consumeStreaming(it, c); return }
         policy.observe(c)
         emit()
         if (inFlight) { skippedBusy++; return }
@@ -109,45 +116,103 @@ internal class ContinuousFingerspell(
             }
         }
     }
+    /** Streaming path: same single worker, generation guard and camera-executor callback as held letters. */
+    private fun consumeStreaming(stream: StreamingLetterPolicy, c: CommonObservation) {
+        stream.observe(c)
+        emit()
+        if (inFlight) { skippedBusy++; return }
+        val window = stream.request() ?: return
+        val ticket = generation; val epoch = stream.epoch
+        inFlight = true
+        worker.execute {
+            var runs: List<FingerspellGreedyRuns.Run>? = null
+            var modelMs = 0.0; var decoderMs = 0.0
+            var failure: Throwable? = null
+            val started = SystemClock.elapsedRealtimeNanos()
+            synchronized(inferenceLock) {
+                if (!closed && active && ticket == generation) try {
+                    val feature = models.manifest.getJSONObject("feature_config")
+                    val adapter = FingerspellingFeatureAdapterV1(
+                        feature.getDouble("minimum_scale_short_side_ratio").toFloat(),
+                        feature.getDouble("maximum_motion_gap_seconds").toFloat())
+                    val frames = window.map { adapter.derive(it) }
+                    val modelStart = SystemClock.elapsedRealtimeNanos()
+                    val logits = models.logits(frames); inferenceCalls++
+                    modelMs = (SystemClock.elapsedRealtimeNanos() - modelStart) / 1e6
+                    val decodeStart = SystemClock.elapsedRealtimeNanos()
+                    runs = FingerspellGreedyRuns.decode(logits, models.blankPenalty)
+                    decoderMs = (SystemClock.elapsedRealtimeNanos() - decodeStart) / 1e6
+                } catch (error: Throwable) { failure = error }
+            }
+            dispatch {
+                inFlight = false
+                if (closed || !active || generation != ticket || !ownsFrames) { staleResults++; return@dispatch }
+                if (failure != null) { Log.e("AppHearHeldLetter", "Inference failed", failure); emit("Recognition unavailable. Retry or select WORD."); return@dispatch }
+                val decoded = runs ?: return@dispatch
+                val changed = stream.accept(epoch, window, decoded)
+                completedDecodes++
+                val event = JSONObject().put("timestamp_ms", window.last().timestampMs).put("window_observations", window.size)
+                    .put("generation", ticket).put("window_start_ms", window.first().timestampMs)
+                    .put("usable_observations", window.count { HeldLetterPolicy.usable(it) })
+                    .put("request_epoch", epoch).put("epoch_after", stream.epoch)
+                    .put("raw_path", decoded.joinToString("") { if (it.label == 26) " " else ('A' + it.label).toString() })
+                    .put("frozen", stream.frozenText).put("tail", stream.tailText)
+                    .put("preview_changed", changed).put("preview", stream.preview)
+                    .put("model_ms", modelMs).put("decoder_ms", decoderMs)
+                    .put("worker_ms", (SystemClock.elapsedRealtimeNanos() - started) / 1e6)
+                events.addLast(event); while (events.size > maximumObservations) events.removeFirst()
+                emit(); if (changed || completedDecodes % 10 == 0) writeDiagnostics()
+            }
+        }
+    }
     fun confirm() {
-        if (!ownsFrames || policy.preview.isEmpty()) return
-        confirmed += policy.preview
+        if (!ownsFrames || previewText.isEmpty()) return
+        confirmed += previewText
         invalidate(clearPreview = true, keepLatch = true)
-        emit("Spelling added. Hold the next letter."); writeDiagnostics()
+        emit(if (streaming != null) "Spelling added. Spell the next word." else "Spelling added. Hold the next letter."); writeDiagnostics()
     }
     fun retry() { invalidate(); emit(); writeDiagnostics() }
     fun clear() { confirmed = ""; invalidate(); emit(); writeDiagnostics() }
     private fun invalidate(clearPreview: Boolean = true, keepLatch: Boolean = false) {
         synchronized(inferenceLock) { generation++ }
         policy.reset(clearPreview, keepLatch)
+        streaming?.reset(clearPreview, keepLatch)
     }
     fun pause() {
         synchronized(inferenceLock) { generation++; active = false; owner.pause() }
-        writeDiagnostics(); timestamps.clear(); policy.reset(); emit("Recognition paused")
+        writeDiagnostics(); timestamps.clear(); policy.reset(); streaming?.reset(); emit("Recognition paused")
     }
     private fun emit(message: String? = null) {
+        val stream = streaming
+        val waiting = stream?.waitingForHand ?: policy.waitingForHand
+        val preview = previewText
         val text = message ?: when {
             !ownsFrames -> "WORD mode"
-            policy.waitingForHand -> "Show your full hand. Lower it briefly to repeat a letter."
-            policy.preview.isNotEmpty() -> "Check spelling, then Use. Hold the next letter."
+            stream != null && waiting -> "Show your hand to keep spelling. Lower it briefly to end a word or repeat a letter."
+            stream != null && preview.isNotEmpty() -> "Keep spelling. Letters may still change. Check, then Use."
+            stream != null -> "Spell at your normal pace. Change the handshape for the next letter."
+            waiting -> "Show your full hand. Lower it briefly to repeat a letter."
+            preview.isNotEmpty() -> "Check spelling, then Use. Hold the next letter."
             else -> "Hold ONE letter until it appears. Lower your hand to repeat it."
         }
-        publish(FingerspellSnapshot(mode, if (policy.preview.isEmpty()) FingerspellPhase.CAPTURING else FingerspellPhase.PREVIEW,
-            policy.preview, confirmed, policy.windowCount, text,
-            currentLetter = if(ownsFrames) policy.currentLetter else ""))
+        publish(FingerspellSnapshot(mode, if (preview.isEmpty()) FingerspellPhase.CAPTURING else FingerspellPhase.PREVIEW,
+            preview, confirmed, stream?.windowCount ?: policy.windowCount, text,
+            currentLetter = if(ownsFrames) (stream?.currentLetter ?: policy.currentLetter) else ""))
     }
     private fun writeDiagnostics() {
         runCatching {
             val span = if (timestamps.size > 1) (timestamps.last - timestamps.first) / 1000.0 else 0.0
             val report = JSONObject().put("schema_version", "apphear.fingerspelling.continuous_diagnostic.v1")
                 .put("mode", mode.name).put("policy", document).put("model_manifest", models.manifest)
-                .put("preview", policy.preview).put("confirmed", confirmed).put("inference_calls", inferenceCalls)
+                .put("preview", previewText).put("confirmed", confirmed).put("inference_calls", inferenceCalls)
+                .put("streaming_policy", streamingDocument ?: JSONObject.NULL)
                 .put("acceptance_diagnostics_version","apphear.fingerspelling.acceptance_diagnostic.v1")
                 .put("completed_decodes",completedDecodes).put("skipped_busy", skippedBusy).put("stale_results", staleResults)
                 .put("observations_in_cadence_window", timestamps.size).put("span_seconds", span)
                 .put("cadence", if (span > 0) (timestamps.size - 1) / span else JSONObject.NULL)
                 .put("events", JSONArray(events.toList())).put("training", false).put("retained_rgb_or_landmarks", false)
-                .put("actual_decoder",FingerspellSingleLetterDecoder.VERSION).put("blank_penalty",models.blankPenalty.toDouble())
+                .put("actual_decoder", if (streaming != null) FingerspellGreedyRuns.VERSION else FingerspellSingleLetterDecoder.VERSION)
+                .put("blank_penalty",models.blankPenalty.toDouble())
                 .put("beam_executed",false).put("cadence_scope","LAST_64_OBSERVATIONS_WITHIN_CURRENT_ACTIVE_EPISODE")
                 .put("accuracy_claim", "NONE").put("no_language_model", true)
             File(context.filesDir, "fingerspell_continuous.json").writeText(report.toString(2))
@@ -159,5 +224,30 @@ internal class ContinuousFingerspell(
     override fun close() {
         synchronized(inferenceLock) { closed = true; active = false; generation++; models.close() }
         worker.shutdown()
+    }
+    private companion object {
+        const val STREAMING_SCHEMA = "apphear.fingerspelling.streaming_letter_policy.v1"
+        fun loadStreamingDocument(context: Context): JSONObject {
+            val document = runCatching {
+                JSONObject(context.assets.open("fingerspelling/streaming_policy.json").bufferedReader().use { it.readText() })
+            }.getOrElse {
+                Log.w("AppHearHeldLetter", "streaming_policy.json missing; using built-in defaults", it)
+                JSONObject().put("schema_version", STREAMING_SCHEMA).put("source", "BUILT_IN_DEFAULTS")
+            }
+            require(document.getString("schema_version") == STREAMING_SCHEMA)
+            return document
+        }
+        fun streamingConfig(d: JSONObject): StreamingLetterConfig {
+            val defaults = StreamingLetterConfig()
+            return StreamingLetterConfig(
+                d.optInt("maximum_observations", defaults.maximumObservations),
+                d.optInt("minimum_usable", defaults.minimumUsable),
+                d.optDouble("inference_interval_ms", defaults.inferenceIntervalMs),
+                d.optDouble("freeze_ms", defaults.freezeMs),
+                d.optDouble("merge_ms", defaults.mergeMs),
+                d.optDouble("edge_ms", defaults.edgeMs),
+                d.optDouble("rearm_missing_ms", defaults.rearmMissingMs),
+                d.optInt("rearm_missing_observations", defaults.rearmMissingObservations))
+        }
     }
 }

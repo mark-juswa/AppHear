@@ -49,3 +49,24 @@ schema, threshold or decoding policy. Missing/empty/reset clears current display
 cannot overwrite it. This supersedes earlier hiding of CURRENT SIGN. Controls remain hidden.
 Source: HeldLetterPolicy / FingerspellSnapshot / ContinuousFingerspell.emit / Activity renderer,
 active October5 checkout.170host and5Xiaomi checks pass. WORD/model/camera contracts unchanged.
+
+## Streaming letter commits (experimental flag) - 2026-11-10
+
+Problem: held-letter mode waits >=2 s per letter (minspan1000 + 3 decodes 500 ms apart over >=1000 ms)
+and a handshape change in place does not commit: the window grows from the last commit and keeps the
+old letter, so the singleton grammar returns the latched letter or empty until hand absence (rearm)
+clears it. Recorded session `fingerspelling_long_spelling_01/reported_session.json`: after A commits,
+decodes stay A then empty for ~17 s; Y decodes at once after the hand left the camera.
+
+Flag `-PfingerspellStreaming=true` (needs fingerspell + fingerspellContinuous; default/release false)
+selects `StreamingLetterPolicy`. Asset `fingerspelling/streaming_policy.json`
+(`apphear.fingerspelling.streaming_letter_policy.v1`, debug assets): whole segment (<=64 obs) decoded
+every observation with the frozen model's greedy CTC path (blank27/.5); each letter carries its onset
+time; letters older than freeze1500ms freeze, newer ones form a revisable tail shown at once.
+Same letter again only with usable-hand blank frames between runs, or after hand absence (800 ms/3 obs).
+Same frozen model, Adapter, perception and single worker. Held-letter flow unchanged when flag is off.
+
+Offline replay `tools/fingerspelling/streaming_policy_replay.py` (FSBoard DEV phone view, held-out
+signers, report half 128 sequences, no-SPACE CER): full-sequence greedy 41.8%, held-letter 96.8%
+(emits 3% of letters), streaming 43.7%. 3x slowed proxy: 43.4% / 83.9% / 52.7%. Not live accuracy;
+the model ceiling (~40% CER) and ~6 obs/s phone cadence remain the accuracy limits.

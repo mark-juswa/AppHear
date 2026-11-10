@@ -172,6 +172,8 @@ android {
     require(sentenceAssistMode in setOf("OFF", "SHADOW", "VISIBLE")) { "sentenceAssist must be off, shadow or visible" }
     val recognitionCoordination = providers.gradleProperty("recognitionCoordination").map { it.equals("true",ignoreCase=true) }.getOrElse(false)
     val fingerspellContinuous = providers.gradleProperty("fingerspellContinuous").map { it.equals("true",ignoreCase=true) }.getOrElse(false)
+    // Streaming CTC letter commits for the continuous fingerspell flow (needs fingerspell + fingerspellContinuous).
+    val fingerspellStreaming = providers.gradleProperty("fingerspellStreaming").map { it.equals("true",ignoreCase=true) }.getOrElse(false)
     val fingerspellDebug = providers.gradleProperty("fingerspell")
         .map { it.equals("true", ignoreCase = true) }.getOrElse(false)
     val phoneS2DebugPackage = providers.gradleProperty("apphearPhoneS2Package")
@@ -250,6 +252,7 @@ android {
             buildConfigField("String", "SENTENCE_ASSIST_MODE", "\"$sentenceAssistMode\"")
             buildConfigField("boolean", "RECOGNITION_COORDINATION_ENABLED", (recognitionCoordination && fingerspellDebug && fingerspellContinuous && contextPhraseAssistDebug).toString())
             buildConfigField("boolean", "FINGERSPELL_CONTINUOUS_ENABLED", (fingerspellDebug && fingerspellContinuous).toString())
+            buildConfigField("boolean", "FINGERSPELL_STREAMING_ENABLED", (fingerspellDebug && fingerspellContinuous && fingerspellStreaming).toString())
             buildConfigField("boolean", "FINGERSPELL_EXPERIMENT_ENABLED", fingerspellDebug.toString())
             buildConfigField("boolean", "PROFILE_ACCOUNTS_ENABLED", profileAccounts.toString())
             buildConfigField("boolean", "ASL_ASSET_PILOT_ENABLED", aslAssetPilot.toString())
@@ -306,6 +309,7 @@ android {
             buildConfigField("String", "SENTENCE_ASSIST_MODE", "\"OFF\"")
             buildConfigField("boolean", "RECOGNITION_COORDINATION_ENABLED", "false")
             buildConfigField("boolean", "FINGERSPELL_CONTINUOUS_ENABLED", "false")
+            buildConfigField("boolean", "FINGERSPELL_STREAMING_ENABLED", "false")
             buildConfigField("boolean", "FINGERSPELL_EXPERIMENT_ENABLED", "false")
             buildConfigField("boolean", "PROFILE_ACCOUNTS_ENABLED", "false")
             buildConfigField("boolean", "ASL_ASSET_PILOT_ENABLED", "false")
