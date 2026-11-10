@@ -247,7 +247,8 @@ internal class ContinuousFingerspell(
                 d.optDouble("merge_ms", defaults.mergeMs),
                 d.optDouble("edge_ms", defaults.edgeMs),
                 d.optDouble("rearm_missing_ms", defaults.rearmMissingMs),
-                d.optInt("rearm_missing_observations", defaults.rearmMissingObservations))
+                d.optInt("rearm_missing_observations", defaults.rearmMissingObservations),
+                minimumRunMs = d.optDouble("minimum_run_ms", defaults.minimumRunMs))
         }
     }
 }

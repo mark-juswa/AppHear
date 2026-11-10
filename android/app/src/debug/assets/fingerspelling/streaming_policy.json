@@ -1,14 +1,15 @@
 {
   "schema_version": "apphear.fingerspelling.streaming_letter_policy.v1",
   "maximum_observations": 64,
-  "minimum_usable": 2,
+  "minimum_usable": 3,
   "inference_interval_ms": 0,
   "freeze_ms": 1500,
   "merge_ms": 340,
   "edge_ms": 340,
   "rearm_missing_ms": 800,
   "rearm_missing_observations": 3,
+  "minimum_run_ms": 250,
   "decoder": "GREEDY_CTC_RUNS_BLANK27_PENALTY0.5",
-  "timing_status": "ENGINEERING_DEFAULTS_FSBOARD_DEV_PHONE_REPLAY_NOT_LIVE_CALIBRATED",
+  "timing_status": "ENGINEERING_DEFAULTS_LIVE_TUNED_2026_11_10_MIN_RUN_250MS",
   "confirmation": "REQUIRED"
 }

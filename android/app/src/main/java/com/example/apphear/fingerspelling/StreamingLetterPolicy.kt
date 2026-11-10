@@ -24,11 +24,16 @@ data class StreamingLetterConfig(
     val edgeMs: Double = 340.0,
     val rearmMissingMs: Double = 800.0,
     val rearmMissingObservations: Int = 3,
+    /**
+     * A letter must be read continuously for this long (first to last frame of its CTC run) before it is
+     * shown. Shorter runs are transitions between handshapes or misreads; 0 shows every run at once.
+     */
+    val minimumRunMs: Double = 0.0,
 ) {
     init {
         require(maximumObservations >= 8 && minimumUsable >= 1 && minimumUsable <= maximumObservations)
         require(inferenceIntervalMs >= 0 && freezeMs > 0 && mergeMs >= 0 && edgeMs >= 0)
-        require(rearmMissingMs > 0 && rearmMissingObservations >= 2)
+        require(rearmMissingMs > 0 && rearmMissingObservations >= 2 && minimumRunMs >= 0)
     }
 }
 
@@ -145,15 +150,21 @@ class StreamingLetterPolicy(val config: StreamingLetterConfig) {
         var previousSame = false
         var latest = ""
         var previousLetter: Char? = null; var previousLast = -1
+        // Frames of runs too short to be a letter: a blip inside a held letter must not split it in two.
+        val transition = BooleanArray(window.size)
         for (run in runs) {
             require(run.label in 0..26 && run.first in window.indices && run.last in window.indices)
             if (run.label == 26) { previousLetter = null; continue } // SPACE is not part of the letter preview.
             val letter = 'A' + run.label
             val start = window[run.first].timestampMs; val end = window[run.last].timestampMs
+            if (end - start < config.minimumRunMs) {
+                for (i in run.first..run.last) transition[i] = true
+                continue
+            }
             latest = letter.toString()
-            // Same letter split only by frames without a usable hand is a tracking drop, not a doubled letter.
+            // Same letter split only by frames without a usable hand (or by a too-short blip) is one letter.
             val continuation = previousLetter == letter &&
-                (previousLast + 1 until run.first).none { HeldLetterPolicy.usable(window[it]) }
+                (previousLast + 1 until run.first).none { HeldLetterPolicy.usable(window[it]) && !transition[it] }
             previousLetter = letter; previousLast = run.last
             if (continuation) {
                 if (nextTail.isNotEmpty()) nextTail.last().endMs = maxOf(nextTail.last().endMs, end)

@@ -70,6 +70,28 @@ class StreamingLetterPolicyTest {
         assertEquals("OO", absent.p.preview) // lowering the hand ends the segment
     }
 
+    @Test fun minimumRunDropsTransitionBlipsAndWaitsForAHeldLetter() {
+        val cfg = StreamingLetterConfig(minimumRunMs = 250.0)
+        // One-frame misreads (Y, S) between held letters are handshape transitions, not letters.
+        val r = Replay(StreamingLetterPolicy(cfg))
+        feed(r, hold("A", 4)); feed(r, hold("Y", 1)); feed(r, hold("B", 4)); feed(r, hold("S", 1)); feed(r, hold("C", 4))
+        assertEquals("ABC", r.p.preview)
+        // A held letter shows only once it has lasted the minimum run (3 frames at 6 obs/s), not on its first frame.
+        val wait = Replay(StreamingLetterPolicy(cfg))
+        feed(wait, hold("D", 2))
+        assertEquals("", wait.p.preview)
+        feed(wait, hold("D", 1))
+        assertEquals("D", wait.p.preview)
+        // A blip inside a held letter does not split it into a doubled letter.
+        val blip = Replay(StreamingLetterPolicy(cfg))
+        feed(blip, hold("K", 4)); feed(blip, hold("R", 1)); feed(blip, hold("K", 4))
+        assertEquals("K", blip.p.preview)
+        // A real double letter (blank bounce) still doubles.
+        val double = Replay(StreamingLetterPolicy(cfg))
+        feed(double, hold("L", 4)); feed(double, List(2) { 27 }); feed(double, hold("L", 4))
+        assertEquals("LL", double.p.preview)
+    }
+
     @Test fun briefTrackingDropDoesNotSplitAHeldLetter() {
         val r = Replay(StreamingLetterPolicy(StreamingLetterConfig()))
         feed(r, hold("K", 6)); feed(r, listOf(null)); feed(r, hold("K", 6))
