@@ -797,6 +797,8 @@ class RecognitionActivity : AppCompatActivity() {
                     return@launch
                 }
                 phoneBackend = backend
+                // AppHear Live draws its own hand overlay; Candidate01 keeps V3's skeleton (rollback).
+                binding.overlayView.liveHands = backend is com.example.apphear.live.LiveMediaPipeBackend
                 if (liveSpelling != null) {
                     fingerspellRuntime = liveSpelling
                     installFingerspellControls()

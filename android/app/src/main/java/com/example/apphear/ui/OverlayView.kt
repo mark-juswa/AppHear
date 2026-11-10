@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.util.AttributeSet
 import android.view.View
+import com.example.apphear.live.LiveHandOverlay
 import com.example.apphear.pipeline.FrameResult
 import com.example.apphear.perceptionvnext.PerceptionVNextMath
 import com.example.apphear.perceptionvnext.PerceptionVNextOverlayRenderer
@@ -21,6 +22,11 @@ import kotlin.math.max
 class OverlayView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
 
     private var result: FrameResult? = null
+    private val liveOverlay by lazy { LiveHandOverlay(context) }
+
+    /** AppHear Live word engine: draw AppHear Live's hand overlay instead of the Candidate01 skeleton. */
+    @Volatile var liveHands = false
+        set(value) { field = value; postInvalidate() }
 
     private val handPaint = Paint().apply {
         color = Color.CYAN
@@ -59,6 +65,12 @@ class OverlayView(context: Context, attrs: AttributeSet?) : View(context, attrs)
         fun mapY(ny: Float): Float = ny * r.imageHeight * scale + dy
 
         r.phoneOverlay?.let { phone ->
+            if (liveHands) {
+                liveOverlay.draw(canvas, width, height, phone.sourceWidth, phone.sourceHeight,
+                    phone.handXy, phone.handObserved, r.isFrontCamera,
+                    r.recognition is com.example.apphear.pipeline.recognition.RecognitionState.Signing)
+                return
+            }
             fun hand(side: Int): PerceptionVNextOverlayView.Hand {
                 val centerSide = phone.handRoiCenterSide[side]
                 val roi = centerSide.takeIf { it[2] > 0f }?.let {
