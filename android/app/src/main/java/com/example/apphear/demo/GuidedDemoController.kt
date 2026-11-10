@@ -422,7 +422,9 @@ class GuidedDemoController(
         if ((up || armRaised) && handsShown && !inGrace()) startSignerTurn()
         // Still signing while any hand is detected or a forearm is raised (body pose: wrist above elbow).
         // Hand detection drops out during fast signs; the body pose does not, so a dropout is not a rest.
-        val resting = !up && !seen && !armRaised
+        // A raised forearm counts only while a hand was seen recently: once the hands have left the view,
+        // a bent arm (chin on hand, crossed arms) no longer holds back MESSAGE.
+        val resting = !up && !seen && !(armRaised && handsShown)
         // The first moments of the turn (putting the phone down) never count as rest.
         restFrames = if (resting && !inGrace()) restFrames + 1 else 0
         restSinceMs = when {
