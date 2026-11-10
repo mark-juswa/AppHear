@@ -77,6 +77,9 @@ class ConversationFlowController(
     private var stopped = false
     private var avatarNote: String? = null
     private var autoSaySeconds: Int? = null
+    /** Auto-say diagnostics: the last logged (can say, ready, has message, held) and raised-hand log time. */
+    private var lastAutoSayState: List<Boolean>? = null
+    private var lastHandHoldMarkMs = 0L
     private var detectionHeld = false
     /** conversationAutoSay: says the message after the signer stops; null when the flag is off. */
     private val autoSayPolicy: AutoSayPolicy? = if (!BuildConfig.CONVERSATION_AUTO_SAY_ENABLED) null else
@@ -272,7 +275,15 @@ class ConversationFlowController(
     /** Camera thread posts every analysed frame while a demo runs (and raised-hand frames otherwise). */
     fun handsObserved(up: Boolean, seen: Boolean, armRaised: Boolean = false, stroke: Boolean = false) {
         // A raised hand means the signer is still signing or about to: auto-say waits.
-        if (up) autoSay?.activity()
+        if (up) {
+            // Log (at most once a second) when a raised hand holds back a message that could be said.
+            val now = System.currentTimeMillis()
+            if (state.phase == FlowPhase.READY && state.message != null && now - lastHandHoldMarkMs >= 1_000L) {
+                lastHandHoldMarkMs = now
+                ConversationTimeline.mark("auto_say_hand_up")
+            }
+            autoSay?.activity()
+        }
         demo?.handsObserved(up, seen, armRaised, stroke)
     }
 
@@ -488,9 +499,17 @@ class ConversationFlowController(
     }
 
     private fun render() {
-        autoSay?.update(state.message?.signedWords, canSay = state.phase == FlowPhase.READY && !editorOpen &&
-            !messageIsSpelling && !stopped && removalDialog == null,
-            ready = state.message?.let { !it.building || it.preferSigned } != false)
+        val canSay = state.phase == FlowPhase.READY && !editorOpen &&
+            !messageIsSpelling && !stopped && removalDialog == null
+        val ready = state.message?.let { !it.building || it.preferSigned } != false
+        autoSay?.update(state.message?.signedWords, canSay = canSay, ready = ready)
+        val armState = listOf(canSay, ready, state.message != null, autoSay?.holding == true)
+        if (autoSay != null && armState != lastAutoSayState) {
+            lastAutoSayState = armState
+            ConversationTimeline.mark("auto_say_state", "can" to canSay, "ready" to ready, "message" to (state.message != null),
+                "held" to (autoSay.holding), "phase" to state.phase.name, "spelling" to messageIsSpelling,
+                "editor" to editorOpen, "stopped" to stopped)
+        }
         draw()
     }
 

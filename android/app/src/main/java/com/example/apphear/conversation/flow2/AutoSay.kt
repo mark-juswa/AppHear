@@ -82,6 +82,9 @@ class AutoSay(
 
     val counting: Boolean get() = countdown.running
 
+    /** These words were said or WAIT was tapped: they are not said automatically. */
+    val holding: Boolean get() = words != null && words == heldWords
+
     /**
      * The current message ([words], null when none) and whether it may be said now: the signer's
      * turn, word signing (not spelling) and no text box open. While [ready] is false (the sentence is
