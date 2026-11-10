@@ -94,7 +94,9 @@ class AndroidAssetAslCatalogLoader(
                     entry.optString("construction", "RETARGETED_PREVIEW"))
             }
             val unified = AslVocabularyExpansion.merge(resident.map { it.copy(assetPath = AslFingerspellingBundle.PATH) }, additions)
-            return AslAnimationCatalog.fromAssets(unified, alphabet)
+            val clocks = root.optJSONObject("durationOverridesMs")
+            val overrides = clocks?.keys()?.asSequence()?.associateWith { clocks.getLong(it) }.orEmpty()
+            return AslAnimationCatalog.fromAssets(AslFingerspellingBundle.withDurations(unified, overrides), alphabet)
         }
         return AslAnimationCatalog.fromAssets(resident, letters)
     }

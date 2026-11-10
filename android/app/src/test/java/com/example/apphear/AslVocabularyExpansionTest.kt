@@ -81,7 +81,7 @@ class AslVocabularyExpansionTest {
         val length = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).getInt(12)
         val g = JsonParser.parseString(String(bytes, 20, length)).asJsonObject
         val names = g.getAsJsonArray("animations").map { it.asJsonObject.get("name").asString }
-        assertEquals(258, names.size)
+        assertEquals(com.example.apphear.domain.texttoasl.AslFingerspellingBundle.ACTION_COUNT, names.size)
         for (word in words) {
             assertTrue(names.contains(word.animationName))
             val folder = if (word.variantOf != null || word.construction == "REFERENCE_AUTHORED_PREVIEW") root else Path.of("src/main/assets")
