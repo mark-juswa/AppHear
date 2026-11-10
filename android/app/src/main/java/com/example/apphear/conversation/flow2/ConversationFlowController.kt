@@ -86,6 +86,7 @@ class ConversationFlowController(
     private val autoSay: AutoSay? = autoSayPolicy?.let { policy ->
                 AutoSay(policy, { delayMs, task -> main.postDelayed(task, delayMs) }, main::removeCallbacks,
                     onCountdown = { seconds ->
+                        if (seconds != null && autoSaySeconds == null) ConversationTimeline.mark("auto_say_countdown", "seconds" to seconds)
                         autoSaySeconds = seconds
                         draw()
                     },
@@ -258,14 +259,20 @@ class ConversationFlowController(
     /** Camera-height fraction above which a hand counts as raised for auto-say; null when auto-say is off. */
     val autoSayRaisedHandMaxY: Float? get() = autoSay?.let { autoSayPolicy?.raisedHandMaxY }
 
-    /** The signer is mid-sign or has a hand raised: auto-say waits for them to stop again. */
+    /**
+     * The recognizer shows a sign in progress: auto-say waits for the signer to stop again. Not in a
+     * guided demo: the script owns the message there, and the word model restarting when MESSAGE appears
+     * would keep the countdown from ever starting. Raised hands still hold it ([handsObserved]).
+     */
     fun signingActivity() {
+        if (demo?.active == true) return
         autoSay?.activity()
     }
 
     /** Camera thread posts every analysed frame while a demo runs (and raised-hand frames otherwise). */
     fun handsObserved(up: Boolean, seen: Boolean, armRaised: Boolean = false, stroke: Boolean = false) {
-        if (up) signingActivity()
+        // A raised hand means the signer is still signing or about to: auto-say waits.
+        if (up) autoSay?.activity()
         demo?.handsObserved(up, seen, armRaised, stroke)
     }
 
