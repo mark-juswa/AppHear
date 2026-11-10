@@ -164,7 +164,13 @@ class ReplyAvatarStage(
                 }
             }
             controller.setReadyCallback(object : TextToAslPlaybackController.ReadyCallback {
-                override fun onReady() { if (player === controller) tryPlay() }
+                override fun onReady() {
+                    if (player !== controller) return
+                    // SIGN IT card only (the Text-to-ASL screen keeps its framing): closer camera on the
+                    // signing space, so the avatar fills the card instead of standing small in it.
+                    web.evaluateJavascript(SIGN_IT_FRAMING_JS, null)
+                    tryPlay()
+                }
             })
             controller.setPlaybackCallback(object : TextToAslPlaybackController.PlaybackCallback {
                 override fun onStarted(asset: AslAnimationAsset) {
@@ -295,5 +301,9 @@ class ReplyAvatarStage(
         // Same per-sign safety as the Text-to-ASL screen; a timeout stops, it never counts as done.
         const val PLAYBACK_SAFETY_TIMEOUT_MS = 7_000L
         const val VISIBLE_FRAME_FALLBACK_MS = 1_000L
+        /** SIGN IT: head to hips and both hands' signing space, ~1.4x larger than the 2.05 m full-body view. */
+        const val SIGN_IT_FRAMING_JS = "document.querySelectorAll('model-viewer').forEach(v => {" +
+            "v.setAttribute('camera-orbit', '0deg 88deg 1.45m'); v.setAttribute('camera-target', '0m 1.32m 0m');" +
+            "if (v.jumpCameraToGoal) v.jumpCameraToGoal(); })"
     }
 }
