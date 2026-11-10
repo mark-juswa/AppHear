@@ -205,6 +205,25 @@ joints should be close, but ROI and presence differ: phone check required). When
 `-PfingerspellLive=true`), keeping the same snapshot/`RecognitionMode` contract the mode toolbar,
 coordination bridge and guided demo use.
 
+### 4.7 Guided demo protection (decided 2026-11-10)
+
+Decision: no integration before the capstone presentation (2026-11-11). The demo is presented with the
+build already installed; AppHear Live is shown as its own app if needed.
+
+The scripted demo pauses the word model during an answer; it depends on perception only: hand seen,
+raised forearm / hands up, and wrist strokes (`StrokeDetector`, tuned on Candidate01 body points).
+The Live backend changes exactly that layer, and its pose updates every 3rd frame (the last pose is
+reused between updates, which can look like a held wrist). So, after the demo:
+
+1. Archive the demo APK + commit on I:; the integration build uses its own app id.
+2. While `GuidedDemoController.holdsWordModel` is true, the Live backend runs pose every frame (CPU is
+   free because the word model is paused).
+3. Re-check the stroke policy on MediaPipe: replay `DemoTraceRecorder` practice recordings through
+   the Live path and compare stroke counts with the Candidate01 counts; refit only if they differ.
+4. Phone gate on every scenario: one word per movement, no words before a hand is seen, MESSAGE only
+   after the full sentence, auto-say waits for raised hands, fingerspelling switch. Any failure: the
+   demo stays on the old engine (Settings).
+
 ## 5. Improvements after integration (priority order)
 
 1. Top-3 alternatives: UNCERTAIN segments and committed words offer tappable alternatives that
