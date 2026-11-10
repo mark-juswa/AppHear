@@ -23,7 +23,7 @@ object DemoPlaceholders {
             .forEach { put(it, PlaceholderKind.WORD) }
     }
 
-    private val SLOT = Regex("""\{([a-z_]+)}""")
+    private val SLOT = Regex("""\{([a-z_]+)\}""")
 
     /** Known placeholder names in [text], in order, each once. */
     fun names(text: String): List<String> =
