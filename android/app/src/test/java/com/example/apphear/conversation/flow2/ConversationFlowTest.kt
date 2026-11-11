@@ -316,4 +316,15 @@ class ConversationFlowTest {
         // Confirmed spelling can be said with no WORD message on screen.
         assertEquals(FlowPhase.SAYING, f.sayText(FlowState(), "AMY").state.phase)
     }
+    @Test fun `auto-say is allowed in a guided demo even when a fingerspelling mode was left on`() {
+        val ready = FlowState(phase = FlowPhase.READY)
+        // Found on the phone (Live Lab, 2026-11-11): the spelling flag stayed on for the whole demo.
+        assertTrue(f.autoSayAllowed(ready, false, spellingMessage = true, demoRunning = true, stopped = false, dialogOpen = false))
+        assertFalse(f.autoSayAllowed(ready, false, spellingMessage = true, demoRunning = false, stopped = false, dialogOpen = false))
+        assertTrue(f.autoSayAllowed(ready, false, spellingMessage = false, demoRunning = false, stopped = false, dialogOpen = false))
+        assertFalse(f.autoSayAllowed(ready, true, spellingMessage = false, demoRunning = true, stopped = false, dialogOpen = false))
+        assertFalse(f.autoSayAllowed(ready.copy(phase = FlowPhase.LISTENING), false, false, true, false, false))
+        assertFalse(f.autoSayAllowed(ready, false, false, false, stopped = true, dialogOpen = false))
+        assertFalse(f.autoSayAllowed(ready, false, false, false, stopped = false, dialogOpen = true))
+    }
 }

@@ -499,8 +499,8 @@ class ConversationFlowController(
     }
 
     private fun render() {
-        val canSay = state.phase == FlowPhase.READY && !editorOpen &&
-            !messageIsSpelling && !stopped && removalDialog == null
+        val canSay = ConversationFlow.autoSayAllowed(state, editorOpen, messageIsSpelling, demo?.active == true,
+            stopped, removalDialog != null)
         val ready = state.message?.let { !it.building || it.preferSigned } != false
         autoSay?.update(state.message?.signedWords, canSay = canSay, ready = ready)
         val armState = listOf(canSay, ready, state.message != null, autoSay?.holding == true)
