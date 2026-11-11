@@ -97,6 +97,15 @@ object ConversationFlow {
     fun displayedMessage(s: FlowState): String? =
         if (s.phase == FlowPhase.SAYING) s.speaking else s.message?.chosen
 
+    /**
+     * Auto-say may count down for the message on screen: the signer's turn, no text box, no dialog, screen
+     * running, and not a fingerspelled message (it keeps its confirm step). In a guided demo the script owns
+     * the message, so a fingerspelling mode left over from before never blocks it.
+     */
+    fun autoSayAllowed(s: FlowState, editorOpen: Boolean, spellingMessage: Boolean, demoRunning: Boolean,
+                       stopped: Boolean, dialogOpen: Boolean): Boolean =
+        s.phase == FlowPhase.READY && !editorOpen && !stopped && !dialogOpen && (demoRunning || !spellingMessage)
+
     fun primaryAction(s: FlowState): PrimaryAction = when (s.phase) {
         FlowPhase.READY -> if (s.message != null) PrimaryAction.SAY_IT else PrimaryAction.LISTEN
         FlowPhase.SAYING, FlowPhase.LISTENING -> PrimaryAction.STOP
