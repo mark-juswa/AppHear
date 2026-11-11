@@ -1,0 +1,2805 @@
+{
+ "source": "AppHear Question and Answer Bank: University Conversations (team document, 2026-11-11), Part 2. Placeholders filled with Part 3 example values. expected = the answer kind the turn interpreter should expect; null = the question must not switch to fingerspelling (greetings, numbers, dates, yes/no, word-sign answers).",
+ "questions": [
+  {
+   "id": "G01",
+   "question": "Hello.",
+   "expected": null
+  },
+  {
+   "id": "G02",
+   "question": "Good morning.",
+   "expected": null
+  },
+  {
+   "id": "G03",
+   "question": "Good afternoon.",
+   "expected": null
+  },
+  {
+   "id": "G04",
+   "question": "How are you?",
+   "expected": null
+  },
+  {
+   "id": "G05",
+   "question": "Excuse me.",
+   "expected": null
+  },
+  {
+   "id": "G06",
+   "question": "Thank you.",
+   "expected": null
+  },
+  {
+   "id": "G07",
+   "question": "Sorry.",
+   "expected": null
+  },
+  {
+   "id": "G08",
+   "question": "Nice to meet you.",
+   "expected": null
+  },
+  {
+   "id": "G09",
+   "question": "Can you help me?",
+   "expected": null
+  },
+  {
+   "id": "G10",
+   "question": "See you later.",
+   "expected": null
+  },
+  {
+   "id": "G11",
+   "question": "Goodbye.",
+   "expected": null
+  },
+  {
+   "id": "G12",
+   "question": "Is there anything else?",
+   "expected": null
+  },
+  {
+   "id": "G13",
+   "question": "Good evening.",
+   "expected": null
+  },
+  {
+   "id": "G14",
+   "question": "Welcome.",
+   "expected": null
+  },
+  {
+   "id": "G15",
+   "question": "Please come in.",
+   "expected": null
+  },
+  {
+   "id": "G16",
+   "question": "Please have a seat.",
+   "expected": null
+  },
+  {
+   "id": "G17",
+   "question": "Congratulations!",
+   "expected": null
+  },
+  {
+   "id": "G18",
+   "question": "Happy birthday!",
+   "expected": null
+  },
+  {
+   "id": "G19",
+   "question": "Good luck!",
+   "expected": null
+  },
+  {
+   "id": "G20",
+   "question": "Take care.",
+   "expected": null
+  },
+  {
+   "id": "G21",
+   "question": "How was your day?",
+   "expected": null
+  },
+  {
+   "id": "G22",
+   "question": "What's new?",
+   "expected": null
+  },
+  {
+   "id": "G23",
+   "question": "Are you free now?",
+   "expected": null
+  },
+  {
+   "id": "G24",
+   "question": "Do you have a minute?",
+   "expected": null
+  },
+  {
+   "id": "G25",
+   "question": "Please wait here.",
+   "expected": null
+  },
+  {
+   "id": "P01",
+   "question": "What is your name?",
+   "expected": "NAME"
+  },
+  {
+   "id": "P02",
+   "question": "What is your nickname?",
+   "expected": "NAME"
+  },
+  {
+   "id": "P03",
+   "question": "How old are you?",
+   "expected": null
+  },
+  {
+   "id": "P04",
+   "question": "When is your birthday?",
+   "expected": null
+  },
+  {
+   "id": "P05",
+   "question": "Where do you live?",
+   "expected": "PLACE"
+  },
+  {
+   "id": "P06",
+   "question": "Where are you from?",
+   "expected": "PLACE"
+  },
+  {
+   "id": "P07",
+   "question": "Do you live in a boarding house or a dormitory?",
+   "expected": null
+  },
+  {
+   "id": "P08",
+   "question": "How far is your home?",
+   "expected": null
+  },
+  {
+   "id": "P09",
+   "question": "How do you come to school?",
+   "expected": null
+  },
+  {
+   "id": "P10",
+   "question": "What is your student ID number?",
+   "expected": null
+  },
+  {
+   "id": "P11",
+   "question": "What is your contact number?",
+   "expected": null
+  },
+  {
+   "id": "P12",
+   "question": "What is your email?",
+   "expected": null
+  },
+  {
+   "id": "P13",
+   "question": "What are your hobbies?",
+   "expected": null
+  },
+  {
+   "id": "P14",
+   "question": "Do you know FSL?",
+   "expected": null
+  },
+  {
+   "id": "P15",
+   "question": "What is your full name?",
+   "expected": "NAME"
+  },
+  {
+   "id": "P16",
+   "question": "How do you spell your name?",
+   "expected": "SPELLED"
+  },
+  {
+   "id": "P17",
+   "question": "What is your complete address?",
+   "expected": "PLACE"
+  },
+  {
+   "id": "P18",
+   "question": "Who do you live with?",
+   "expected": null
+  },
+  {
+   "id": "P19",
+   "question": "Do you have brothers or sisters?",
+   "expected": null
+  },
+  {
+   "id": "P20",
+   "question": "Are you a working student?",
+   "expected": null
+  },
+  {
+   "id": "P21",
+   "question": "What is your favorite subject?",
+   "expected": "SUBJECT"
+  },
+  {
+   "id": "P22",
+   "question": "What do you want to be in the future?",
+   "expected": null
+  },
+  {
+   "id": "P23",
+   "question": "Do you have a phone?",
+   "expected": null
+  },
+  {
+   "id": "P24",
+   "question": "Can I take your picture?",
+   "expected": null
+  },
+  {
+   "id": "P25",
+   "question": "Are you from here?",
+   "expected": null
+  },
+  {
+   "id": "P26",
+   "question": "Where is your hometown?",
+   "expected": "PLACE"
+  },
+  {
+   "id": "A01",
+   "question": "What is your program?",
+   "expected": "PROGRAM"
+  },
+  {
+   "id": "A02",
+   "question": "What is your course?",
+   "expected": "PROGRAM"
+  },
+  {
+   "id": "A03",
+   "question": "What is your major?",
+   "expected": "PROGRAM"
+  },
+  {
+   "id": "A04",
+   "question": "Which college are you in?",
+   "expected": "COLLEGE"
+  },
+  {
+   "id": "A05",
+   "question": "Which department are you in?",
+   "expected": "COLLEGE"
+  },
+  {
+   "id": "A06",
+   "question": "What year level are you?",
+   "expected": null
+  },
+  {
+   "id": "A07",
+   "question": "What is your section?",
+   "expected": "SECTION"
+  },
+  {
+   "id": "A08",
+   "question": "Are you a new, old, or transferee student?",
+   "expected": null
+  },
+  {
+   "id": "A09",
+   "question": "How many units are you taking?",
+   "expected": null
+  },
+  {
+   "id": "A10",
+   "question": "How many subjects do you have?",
+   "expected": null
+  },
+  {
+   "id": "A11",
+   "question": "Which semester is it now?",
+   "expected": null
+  },
+  {
+   "id": "A12",
+   "question": "What is the school year?",
+   "expected": null
+  },
+  {
+   "id": "A13",
+   "question": "Are you enrolled this semester?",
+   "expected": null
+  },
+  {
+   "id": "A14",
+   "question": "When is enrollment?",
+   "expected": null
+  },
+  {
+   "id": "A15",
+   "question": "Who is your adviser?",
+   "expected": "NAME"
+  },
+  {
+   "id": "A16",
+   "question": "Are you a scholar?",
+   "expected": null
+  },
+  {
+   "id": "A17",
+   "question": "When did you enroll in this program?",
+   "expected": null
+  },
+  {
+   "id": "A18",
+   "question": "How many years is your program?",
+   "expected": null
+  },
+  {
+   "id": "A19",
+   "question": "Are you graduating this year?",
+   "expected": null
+  },
+  {
+   "id": "A20",
+   "question": "What subjects are you taking?",
+   "expected": "SUBJECT"
+  },
+  {
+   "id": "A21",
+   "question": "Which subject is difficult for you?",
+   "expected": "SUBJECT"
+  },
+  {
+   "id": "A22",
+   "question": "Are you on the dean's list?",
+   "expected": null
+  },
+  {
+   "id": "A23",
+   "question": "Do you have a back subject?",
+   "expected": null
+  },
+  {
+   "id": "A24",
+   "question": "Who is your classmate?",
+   "expected": "NAME"
+  },
+  {
+   "id": "A25",
+   "question": "Why did you choose this program?",
+   "expected": null
+  },
+  {
+   "id": "A26",
+   "question": "How many students are in your class?",
+   "expected": null
+  },
+  {
+   "id": "A27",
+   "question": "Where is your department office?",
+   "expected": null
+  },
+  {
+   "id": "A28",
+   "question": "Are you a regular student?",
+   "expected": null
+  },
+  {
+   "id": "C01",
+   "question": "When does the semester start?",
+   "expected": null
+  },
+  {
+   "id": "C02",
+   "question": "When does the semester end?",
+   "expected": null
+  },
+  {
+   "id": "C03",
+   "question": "When is the semester break?",
+   "expected": null
+  },
+  {
+   "id": "C04",
+   "question": "What month is it?",
+   "expected": null
+  },
+  {
+   "id": "C05",
+   "question": "What day is today?",
+   "expected": null
+  },
+  {
+   "id": "C06",
+   "question": "What is the date today?",
+   "expected": null
+  },
+  {
+   "id": "C07",
+   "question": "When is the midterm exam?",
+   "expected": null
+  },
+  {
+   "id": "C08",
+   "question": "When is the final exam?",
+   "expected": null
+  },
+  {
+   "id": "C09",
+   "question": "When is the deadline for ID photo?",
+   "expected": null
+  },
+  {
+   "id": "C10",
+   "question": "Is there class on November 20?",
+   "expected": null
+  },
+  {
+   "id": "C11",
+   "question": "Are classes suspended today?",
+   "expected": null
+  },
+  {
+   "id": "C12",
+   "question": "When is graduation?",
+   "expected": null
+  },
+  {
+   "id": "C13",
+   "question": "When is the thesis defense?",
+   "expected": null
+  },
+  {
+   "id": "C14",
+   "question": "How many weeks are left in the semester?",
+   "expected": null
+  },
+  {
+   "id": "C15",
+   "question": "What time is it?",
+   "expected": null
+  },
+  {
+   "id": "C16",
+   "question": "What week is it now?",
+   "expected": null
+  },
+  {
+   "id": "C17",
+   "question": "When is the next exam?",
+   "expected": null
+  },
+  {
+   "id": "C18",
+   "question": "When is the enrollment deadline?",
+   "expected": null
+  },
+  {
+   "id": "C19",
+   "question": "When is the last day of classes?",
+   "expected": null
+  },
+  {
+   "id": "C20",
+   "question": "When is the university anniversary?",
+   "expected": null
+  },
+  {
+   "id": "C21",
+   "question": "Is tomorrow a holiday?",
+   "expected": null
+  },
+  {
+   "id": "C22",
+   "question": "When is the clearance period?",
+   "expected": null
+  },
+  {
+   "id": "C23",
+   "question": "When will grades be released?",
+   "expected": null
+  },
+  {
+   "id": "C24",
+   "question": "When is the orientation?",
+   "expected": null
+  },
+  {
+   "id": "C25",
+   "question": "How many days before the exam?",
+   "expected": null
+  },
+  {
+   "id": "C26",
+   "question": "What is happening today?",
+   "expected": null
+  },
+  {
+   "id": "C27",
+   "question": "When does the next semester start?",
+   "expected": null
+  },
+  {
+   "id": "C28",
+   "question": "What is the deadline for dropping a subject?",
+   "expected": null
+  },
+  {
+   "id": "S01",
+   "question": "What is your schedule today?",
+   "expected": null
+  },
+  {
+   "id": "S02",
+   "question": "What time is your class?",
+   "expected": null
+  },
+  {
+   "id": "S03",
+   "question": "What time does your class end?",
+   "expected": null
+  },
+  {
+   "id": "S04",
+   "question": "When is our Programming class?",
+   "expected": null
+  },
+  {
+   "id": "S05",
+   "question": "Which room is your class?",
+   "expected": null
+  },
+  {
+   "id": "S06",
+   "question": "Who is your professor in Programming?",
+   "expected": "NAME"
+  },
+  {
+   "id": "S07",
+   "question": "Do we have class today?",
+   "expected": null
+  },
+  {
+   "id": "S08",
+   "question": "Is the professor absent?",
+   "expected": null
+  },
+  {
+   "id": "S09",
+   "question": "What is your next class?",
+   "expected": "SUBJECT"
+  },
+  {
+   "id": "S10",
+   "question": "Do you have a vacant period?",
+   "expected": null
+  },
+  {
+   "id": "S11",
+   "question": "How long is the class?",
+   "expected": null
+  },
+  {
+   "id": "S12",
+   "question": "Why are you late?",
+   "expected": null
+  },
+  {
+   "id": "S13",
+   "question": "Can I sit here?",
+   "expected": null
+  },
+  {
+   "id": "S14",
+   "question": "Can I borrow your notes?",
+   "expected": null
+  },
+  {
+   "id": "S15",
+   "question": "Did you finish the assignment?",
+   "expected": null
+  },
+  {
+   "id": "S16",
+   "question": "What time does your first class start?",
+   "expected": null
+  },
+  {
+   "id": "S17",
+   "question": "Where is your next class?",
+   "expected": null
+  },
+  {
+   "id": "S18",
+   "question": "Is the class online or face-to-face?",
+   "expected": null
+  },
+  {
+   "id": "S19",
+   "question": "Is the room open?",
+   "expected": null
+  },
+  {
+   "id": "S20",
+   "question": "Is the professor here?",
+   "expected": null
+  },
+  {
+   "id": "S21",
+   "question": "Can I come in?",
+   "expected": null
+  },
+  {
+   "id": "S22",
+   "question": "May I go out?",
+   "expected": null
+  },
+  {
+   "id": "S23",
+   "question": "Who is absent today?",
+   "expected": null
+  },
+  {
+   "id": "S24",
+   "question": "Can we change seats?",
+   "expected": null
+  },
+  {
+   "id": "S25",
+   "question": "Where is the Programming laboratory?",
+   "expected": null
+  },
+  {
+   "id": "S26",
+   "question": "What do we need to bring?",
+   "expected": null
+  },
+  {
+   "id": "S27",
+   "question": "Is there homework?",
+   "expected": null
+  },
+  {
+   "id": "S28",
+   "question": "How many students are absent?",
+   "expected": null
+  },
+  {
+   "id": "O01",
+   "question": "What is the name of our university?",
+   "expected": "SCHOOL"
+  },
+  {
+   "id": "O02",
+   "question": "Where is our university located?",
+   "expected": "PLACE"
+  },
+  {
+   "id": "O03",
+   "question": "Who is the current president of our university?",
+   "expected": "NAME"
+  },
+  {
+   "id": "O04",
+   "question": "Who is the current dean of the College of Engineering?",
+   "expected": "NAME"
+  },
+  {
+   "id": "O05",
+   "question": "Who is your dean?",
+   "expected": "NAME"
+  },
+  {
+   "id": "O06",
+   "question": "Who is your department head?",
+   "expected": "NAME"
+  },
+  {
+   "id": "O07",
+   "question": "Who is the registrar?",
+   "expected": "NAME"
+  },
+  {
+   "id": "O08",
+   "question": "Who is the librarian?",
+   "expected": "NAME"
+  },
+  {
+   "id": "O09",
+   "question": "Who is the guidance counselor?",
+   "expected": "NAME"
+  },
+  {
+   "id": "O10",
+   "question": "Who is the school nurse?",
+   "expected": "NAME"
+  },
+  {
+   "id": "O11",
+   "question": "Who is the student council president?",
+   "expected": "NAME"
+  },
+  {
+   "id": "O12",
+   "question": "Who is the current dean?",
+   "expected": "NAME"
+  },
+  {
+   "id": "O13",
+   "question": "Who is the adviser of Student Council?",
+   "expected": null
+  },
+  {
+   "id": "O14",
+   "question": "Where is the office of the dean?",
+   "expected": null
+  },
+  {
+   "id": "O15",
+   "question": "Is the dean in the office?",
+   "expected": null
+  },
+  {
+   "id": "O16",
+   "question": "How can I contact the dean?",
+   "expected": null
+  },
+  {
+   "id": "O17",
+   "question": "Who is the Dean of Student Affairs?",
+   "expected": "NAME"
+  },
+  {
+   "id": "O18",
+   "question": "Who is the head of the IT Department?",
+   "expected": null
+  },
+  {
+   "id": "O19",
+   "question": "Who is your program coordinator?",
+   "expected": "NAME"
+  },
+  {
+   "id": "O20",
+   "question": "Who is the head of the IT office?",
+   "expected": null
+  },
+  {
+   "id": "O21",
+   "question": "Who is the head of security?",
+   "expected": null
+  },
+  {
+   "id": "O22",
+   "question": "Who is the cashier?",
+   "expected": "NAME"
+  },
+  {
+   "id": "O23",
+   "question": "Who is your class adviser?",
+   "expected": "NAME"
+  },
+  {
+   "id": "O24",
+   "question": "Who is your thesis adviser?",
+   "expected": "NAME"
+  },
+  {
+   "id": "O25",
+   "question": "Who is the president of Student Council?",
+   "expected": "NAME"
+  },
+  {
+   "id": "O26",
+   "question": "Where is the president's office?",
+   "expected": null
+  },
+  {
+   "id": "O27",
+   "question": "Can I see the dean?",
+   "expected": null
+  },
+  {
+   "id": "O28",
+   "question": "Do I need an appointment with the dean?",
+   "expected": null
+  },
+  {
+   "id": "O29",
+   "question": "Who signs the Clearance?",
+   "expected": null
+  },
+  {
+   "id": "L01",
+   "question": "Where is the Library?",
+   "expected": null
+  },
+  {
+   "id": "L02",
+   "question": "Which floor?",
+   "expected": null
+  },
+  {
+   "id": "L03",
+   "question": "How do I get to the Library?",
+   "expected": null
+  },
+  {
+   "id": "L04",
+   "question": "Is it far?",
+   "expected": null
+  },
+  {
+   "id": "L05",
+   "question": "Is the Library open?",
+   "expected": null
+  },
+  {
+   "id": "L06",
+   "question": "What time does the Library open?",
+   "expected": null
+  },
+  {
+   "id": "L07",
+   "question": "What time does the Library close?",
+   "expected": null
+  },
+  {
+   "id": "L08",
+   "question": "Where is the comfort room?",
+   "expected": null
+  },
+  {
+   "id": "L09",
+   "question": "Where is the nearest exit?",
+   "expected": null
+  },
+  {
+   "id": "L10",
+   "question": "Where can I park?",
+   "expected": null
+  },
+  {
+   "id": "L11",
+   "question": "Is there an elevator?",
+   "expected": null
+  },
+  {
+   "id": "L12",
+   "question": "I'm lost. Can you help me?",
+   "expected": null
+  },
+  {
+   "id": "L13",
+   "question": "I want to go to the Library.",
+   "expected": null
+  },
+  {
+   "id": "L14",
+   "question": "Where is room 204?",
+   "expected": null
+  },
+  {
+   "id": "L15",
+   "question": "Where is the meeting place?",
+   "expected": "DESTINATION"
+  },
+  {
+   "id": "L16",
+   "question": "Is the Library on this floor?",
+   "expected": null
+  },
+  {
+   "id": "L17",
+   "question": "How many minutes to walk there?",
+   "expected": null
+  },
+  {
+   "id": "L18",
+   "question": "Where is the bulletin board?",
+   "expected": null
+  },
+  {
+   "id": "L19",
+   "question": "Where is the main gate?",
+   "expected": null
+  },
+  {
+   "id": "L20",
+   "question": "Where is the faculty room?",
+   "expected": null
+  },
+  {
+   "id": "L21",
+   "question": "Where are the laboratories?",
+   "expected": null
+  },
+  {
+   "id": "L22",
+   "question": "Where is the auditorium?",
+   "expected": null
+  },
+  {
+   "id": "L23",
+   "question": "Where is the prayer room?",
+   "expected": null
+  },
+  {
+   "id": "L24",
+   "question": "Where is the ATM?",
+   "expected": null
+  },
+  {
+   "id": "L25",
+   "question": "Where is the bookstore?",
+   "expected": null
+  },
+  {
+   "id": "L26",
+   "question": "Where is the printing shop?",
+   "expected": null
+  },
+  {
+   "id": "L27",
+   "question": "Is there a campus map?",
+   "expected": null
+  },
+  {
+   "id": "L28",
+   "question": "Please show me the way.",
+   "expected": null
+  },
+  {
+   "id": "R01",
+   "question": "I need my Clearance.",
+   "expected": null
+  },
+  {
+   "id": "R02",
+   "question": "What requirements do I need?",
+   "expected": null
+  },
+  {
+   "id": "R03",
+   "question": "How much is the Clearance?",
+   "expected": null
+  },
+  {
+   "id": "R04",
+   "question": "How long will it take?",
+   "expected": null
+  },
+  {
+   "id": "R05",
+   "question": "When can I claim it?",
+   "expected": null
+  },
+  {
+   "id": "R06",
+   "question": "Is my Clearance ready?",
+   "expected": null
+  },
+  {
+   "id": "R07",
+   "question": "Where do I submit this?",
+   "expected": null
+  },
+  {
+   "id": "R08",
+   "question": "How do I enroll?",
+   "expected": null
+  },
+  {
+   "id": "R09",
+   "question": "Can I change my subject?",
+   "expected": null
+  },
+  {
+   "id": "R10",
+   "question": "I want to drop a subject.",
+   "expected": null
+  },
+  {
+   "id": "R11",
+   "question": "Do I need a signature?",
+   "expected": null
+  },
+  {
+   "id": "R12",
+   "question": "I forgot my ID.",
+   "expected": null
+  },
+  {
+   "id": "R13",
+   "question": "I lost my ID. What should I do?",
+   "expected": null
+  },
+  {
+   "id": "R14",
+   "question": "Please sign here.",
+   "expected": null
+  },
+  {
+   "id": "R15",
+   "question": "Where can I request a Clearance?",
+   "expected": null
+  },
+  {
+   "id": "R16",
+   "question": "Can someone claim it for me?",
+   "expected": null
+  },
+  {
+   "id": "R17",
+   "question": "Do I need an authorization letter?",
+   "expected": null
+  },
+  {
+   "id": "R18",
+   "question": "How many copies do you need?",
+   "expected": null
+  },
+  {
+   "id": "R19",
+   "question": "My name is spelled wrong.",
+   "expected": null
+  },
+  {
+   "id": "R20",
+   "question": "My grade is not posted.",
+   "expected": null
+  },
+  {
+   "id": "R21",
+   "question": "Can I shift to another program?",
+   "expected": null
+  },
+  {
+   "id": "R22",
+   "question": "I want to transfer to another school.",
+   "expected": null
+  },
+  {
+   "id": "R23",
+   "question": "What is the clearance process?",
+   "expected": null
+  },
+  {
+   "id": "R24",
+   "question": "Is the Registrar open on Monday?",
+   "expected": null
+  },
+  {
+   "id": "R25",
+   "question": "Can I take a leave of absence?",
+   "expected": null
+  },
+  {
+   "id": "R26",
+   "question": "Please get a number and wait.",
+   "expected": null
+  },
+  {
+   "id": "R27",
+   "question": "What number are you?",
+   "expected": null
+  },
+  {
+   "id": "F01",
+   "question": "How much is the tuition?",
+   "expected": null
+  },
+  {
+   "id": "F02",
+   "question": "How much is the fee?",
+   "expected": null
+  },
+  {
+   "id": "F03",
+   "question": "Where do I pay?",
+   "expected": null
+  },
+  {
+   "id": "F04",
+   "question": "Can I pay by GCash?",
+   "expected": null
+  },
+  {
+   "id": "F05",
+   "question": "Can I pay in installments?",
+   "expected": null
+  },
+  {
+   "id": "F06",
+   "question": "What is the payment deadline?",
+   "expected": null
+  },
+  {
+   "id": "F07",
+   "question": "Do I have a balance?",
+   "expected": null
+  },
+  {
+   "id": "F08",
+   "question": "Where can I get a receipt?",
+   "expected": null
+  },
+  {
+   "id": "F09",
+   "question": "Please give me the receipt.",
+   "expected": null
+  },
+  {
+   "id": "F10",
+   "question": "What scholarships are available?",
+   "expected": null
+  },
+  {
+   "id": "F11",
+   "question": "When is the scholarship deadline?",
+   "expected": null
+  },
+  {
+   "id": "F12",
+   "question": "Is there a discount?",
+   "expected": null
+  },
+  {
+   "id": "F13",
+   "question": "How much is the laboratory fee?",
+   "expected": null
+  },
+  {
+   "id": "F14",
+   "question": "How much is the graduation fee?",
+   "expected": null
+  },
+  {
+   "id": "F15",
+   "question": "What is the total amount?",
+   "expected": null
+  },
+  {
+   "id": "F16",
+   "question": "Is my payment posted?",
+   "expected": null
+  },
+  {
+   "id": "F17",
+   "question": "I already paid. Here is the receipt.",
+   "expected": null
+  },
+  {
+   "id": "F18",
+   "question": "Can I pay next week?",
+   "expected": null
+  },
+  {
+   "id": "F19",
+   "question": "Can I get a refund?",
+   "expected": null
+  },
+  {
+   "id": "F20",
+   "question": "What is my scholarship status?",
+   "expected": null
+  },
+  {
+   "id": "F21",
+   "question": "Where do I apply for a scholarship?",
+   "expected": null
+  },
+  {
+   "id": "F22",
+   "question": "What are the requirements for the scholarship?",
+   "expected": null
+  },
+  {
+   "id": "F23",
+   "question": "Is there a student loan?",
+   "expected": null
+  },
+  {
+   "id": "F24",
+   "question": "Do you have change for 500?",
+   "expected": null
+  },
+  {
+   "id": "F25",
+   "question": "Is the Cashier open on Monday?",
+   "expected": null
+  },
+  {
+   "id": "F26",
+   "question": "Is the fee already included?",
+   "expected": null
+  },
+  {
+   "id": "F27",
+   "question": "Can I get a payment slip?",
+   "expected": null
+  },
+  {
+   "id": "B01",
+   "question": "Can I borrow this book?",
+   "expected": null
+  },
+  {
+   "id": "B02",
+   "question": "How many days can I borrow it?",
+   "expected": null
+  },
+  {
+   "id": "B03",
+   "question": "How many books can I borrow?",
+   "expected": null
+  },
+  {
+   "id": "B04",
+   "question": "When is it due?",
+   "expected": null
+  },
+  {
+   "id": "B05",
+   "question": "I want to return this book.",
+   "expected": null
+  },
+  {
+   "id": "B06",
+   "question": "I lost the book.",
+   "expected": null
+  },
+  {
+   "id": "B07",
+   "question": "Where is the Programming book section?",
+   "expected": null
+  },
+  {
+   "id": "B08",
+   "question": "Is the library open?",
+   "expected": null
+  },
+  {
+   "id": "B09",
+   "question": "Is there a computer I can use?",
+   "expected": null
+  },
+  {
+   "id": "B10",
+   "question": "Is there Wi-Fi?",
+   "expected": null
+  },
+  {
+   "id": "B11",
+   "question": "Can I photocopy this?",
+   "expected": null
+  },
+  {
+   "id": "B12",
+   "question": "Is the book available?",
+   "expected": null
+  },
+  {
+   "id": "B13",
+   "question": "Can I reserve a book?",
+   "expected": null
+  },
+  {
+   "id": "B14",
+   "question": "Can I renew this book?",
+   "expected": null
+  },
+  {
+   "id": "B15",
+   "question": "Do I need a library card?",
+   "expected": null
+  },
+  {
+   "id": "B16",
+   "question": "Is there a quiet room for study?",
+   "expected": null
+  },
+  {
+   "id": "B17",
+   "question": "Can I borrow a laptop?",
+   "expected": null
+  },
+  {
+   "id": "B18",
+   "question": "Is there a charger I can use?",
+   "expected": null
+  },
+  {
+   "id": "B19",
+   "question": "Where is the thesis section?",
+   "expected": null
+  },
+  {
+   "id": "B20",
+   "question": "Can I scan a document?",
+   "expected": null
+  },
+  {
+   "id": "B21",
+   "question": "When is the library open?",
+   "expected": null
+  },
+  {
+   "id": "B22",
+   "question": "Is the library open on Monday?",
+   "expected": null
+  },
+  {
+   "id": "B23",
+   "question": "Where do I return the book?",
+   "expected": null
+  },
+  {
+   "id": "B24",
+   "question": "What is the fine for a late return?",
+   "expected": null
+  },
+  {
+   "id": "B25",
+   "question": "Please be quiet.",
+   "expected": null
+  },
+  {
+   "id": "B26",
+   "question": "Can I eat in the library?",
+   "expected": null
+  },
+  {
+   "id": "K01",
+   "question": "What would you like to order?",
+   "expected": null
+  },
+  {
+   "id": "K02",
+   "question": "Anything to drink?",
+   "expected": null
+  },
+  {
+   "id": "K03",
+   "question": "How much is it?",
+   "expected": null
+  },
+  {
+   "id": "K04",
+   "question": "What is on the menu today?",
+   "expected": null
+  },
+  {
+   "id": "K05",
+   "question": "Is rice available?",
+   "expected": null
+  },
+  {
+   "id": "K06",
+   "question": "Take out or dine in?",
+   "expected": null
+  },
+  {
+   "id": "K07",
+   "question": "Do you have change?",
+   "expected": null
+  },
+  {
+   "id": "K08",
+   "question": "Can we sit here?",
+   "expected": null
+  },
+  {
+   "id": "K09",
+   "question": "Where is the water refilling station?",
+   "expected": null
+  },
+  {
+   "id": "K10",
+   "question": "What time is lunch break?",
+   "expected": null
+  },
+  {
+   "id": "K11",
+   "question": "Do you want to eat?",
+   "expected": null
+  },
+  {
+   "id": "K12",
+   "question": "What is the special today?",
+   "expected": null
+  },
+  {
+   "id": "K13",
+   "question": "How many pieces?",
+   "expected": null
+  },
+  {
+   "id": "K14",
+   "question": "Do you want rice?",
+   "expected": null
+  },
+  {
+   "id": "K15",
+   "question": "Can I have extra rice?",
+   "expected": null
+  },
+  {
+   "id": "K16",
+   "question": "I would like to pay.",
+   "expected": null
+  },
+  {
+   "id": "K17",
+   "question": "Where can I wash my hands?",
+   "expected": null
+  },
+  {
+   "id": "K18",
+   "question": "Where is the trash bin?",
+   "expected": null
+  },
+  {
+   "id": "K19",
+   "question": "Where do I line up?",
+   "expected": null
+  },
+  {
+   "id": "K20",
+   "question": "Do you want to share?",
+   "expected": null
+  },
+  {
+   "id": "K21",
+   "question": "Let's eat together.",
+   "expected": null
+  },
+  {
+   "id": "K22",
+   "question": "Are you hungry?",
+   "expected": null
+  },
+  {
+   "id": "K23",
+   "question": "Are you thirsty?",
+   "expected": null
+  },
+  {
+   "id": "K24",
+   "question": "What time does the canteen open?",
+   "expected": null
+  },
+  {
+   "id": "K25",
+   "question": "What time does the canteen close?",
+   "expected": null
+  },
+  {
+   "id": "H01",
+   "question": "Are you okay?",
+   "expected": null
+  },
+  {
+   "id": "H02",
+   "question": "I have a headache.",
+   "expected": null
+  },
+  {
+   "id": "H03",
+   "question": "Is the nurse available?",
+   "expected": null
+  },
+  {
+   "id": "H04",
+   "question": "Do you have medicine for headache?",
+   "expected": null
+  },
+  {
+   "id": "H05",
+   "question": "Can I rest here?",
+   "expected": null
+  },
+  {
+   "id": "H06",
+   "question": "I need a medical certificate.",
+   "expected": null
+  },
+  {
+   "id": "H07",
+   "question": "Do you need help?",
+   "expected": null
+  },
+  {
+   "id": "H08",
+   "question": "Emergency! Please call for help.",
+   "expected": null
+  },
+  {
+   "id": "H09",
+   "question": "Where is the fire exit?",
+   "expected": null
+  },
+  {
+   "id": "H10",
+   "question": "Is there an emergency?",
+   "expected": null
+  },
+  {
+   "id": "H11",
+   "question": "Where does it hurt?",
+   "expected": null
+  },
+  {
+   "id": "H12",
+   "question": "How long have you felt this way?",
+   "expected": null
+  },
+  {
+   "id": "H13",
+   "question": "Do you have a fever?",
+   "expected": null
+  },
+  {
+   "id": "H14",
+   "question": "Do you need to go home?",
+   "expected": null
+  },
+  {
+   "id": "H15",
+   "question": "Please sit down.",
+   "expected": null
+  },
+  {
+   "id": "H16",
+   "question": "Please drink water.",
+   "expected": null
+  },
+  {
+   "id": "H17",
+   "question": "Please take this medicine.",
+   "expected": null
+  },
+  {
+   "id": "H18",
+   "question": "How many times a day?",
+   "expected": null
+  },
+  {
+   "id": "H19",
+   "question": "Should I call your family?",
+   "expected": null
+  },
+  {
+   "id": "H20",
+   "question": "Can you walk?",
+   "expected": null
+  },
+  {
+   "id": "H21",
+   "question": "Where is the first aid kit?",
+   "expected": null
+  },
+  {
+   "id": "H22",
+   "question": "Where is the nearest hospital?",
+   "expected": null
+  },
+  {
+   "id": "H23",
+   "question": "Please call an ambulance.",
+   "expected": null
+  },
+  {
+   "id": "H24",
+   "question": "There is a fire!",
+   "expected": null
+  },
+  {
+   "id": "H25",
+   "question": "There is an earthquake.",
+   "expected": null
+  },
+  {
+   "id": "H26",
+   "question": "Are you hurt?",
+   "expected": null
+  },
+  {
+   "id": "H27",
+   "question": "Are you safe?",
+   "expected": null
+  },
+  {
+   "id": "E01",
+   "question": "When is the exam?",
+   "expected": null
+  },
+  {
+   "id": "E02",
+   "question": "Where is the exam?",
+   "expected": null
+  },
+  {
+   "id": "E03",
+   "question": "What is the exam coverage?",
+   "expected": null
+  },
+  {
+   "id": "E04",
+   "question": "Do we have a quiz?",
+   "expected": null
+  },
+  {
+   "id": "E05",
+   "question": "May I ask about my Programming grade?",
+   "expected": null
+  },
+  {
+   "id": "E06",
+   "question": "What is my grade in Programming?",
+   "expected": null
+  },
+  {
+   "id": "E07",
+   "question": "What is the passing grade?",
+   "expected": null
+  },
+  {
+   "id": "E08",
+   "question": "Did I pass?",
+   "expected": null
+  },
+  {
+   "id": "E09",
+   "question": "Can I retake the exam?",
+   "expected": null
+  },
+  {
+   "id": "E10",
+   "question": "Can I submit late?",
+   "expected": null
+  },
+  {
+   "id": "E11",
+   "question": "Where do I submit my requirement?",
+   "expected": null
+  },
+  {
+   "id": "E12",
+   "question": "What is missing in my requirements?",
+   "expected": null
+  },
+  {
+   "id": "E13",
+   "question": "Please check my work.",
+   "expected": null
+  },
+  {
+   "id": "E14",
+   "question": "Can you explain it again?",
+   "expected": null
+  },
+  {
+   "id": "E15",
+   "question": "What is the exam format?",
+   "expected": null
+  },
+  {
+   "id": "E16",
+   "question": "How long is the exam?",
+   "expected": null
+  },
+  {
+   "id": "E17",
+   "question": "What should I bring to the exam?",
+   "expected": null
+  },
+  {
+   "id": "E18",
+   "question": "May I use a calculator?",
+   "expected": null
+  },
+  {
+   "id": "E19",
+   "question": "Is it open book?",
+   "expected": null
+  },
+  {
+   "id": "E20",
+   "question": "Please do not talk.",
+   "expected": null
+  },
+  {
+   "id": "E21",
+   "question": "Please submit your paper.",
+   "expected": null
+  },
+  {
+   "id": "E22",
+   "question": "Time is up.",
+   "expected": null
+  },
+  {
+   "id": "E23",
+   "question": "Do you have a pen?",
+   "expected": null
+  },
+  {
+   "id": "E24",
+   "question": "When will the results be posted?",
+   "expected": null
+  },
+  {
+   "id": "E25",
+   "question": "What was my score?",
+   "expected": null
+  },
+  {
+   "id": "E26",
+   "question": "Can I see my exam paper?",
+   "expected": null
+  },
+  {
+   "id": "E27",
+   "question": "Can you recheck my paper?",
+   "expected": null
+  },
+  {
+   "id": "E28",
+   "question": "Do I have a missing grade?",
+   "expected": null
+  },
+  {
+   "id": "W01",
+   "question": "Who is in our group?",
+   "expected": "NAME"
+  },
+  {
+   "id": "W02",
+   "question": "Who is our leader?",
+   "expected": "NAME"
+  },
+  {
+   "id": "W03",
+   "question": "What is our project title?",
+   "expected": null
+  },
+  {
+   "id": "W04",
+   "question": "What is my task?",
+   "expected": null
+  },
+  {
+   "id": "W05",
+   "question": "When do we meet?",
+   "expected": null
+  },
+  {
+   "id": "W06",
+   "question": "Where do we meet?",
+   "expected": "DESTINATION"
+  },
+  {
+   "id": "W07",
+   "question": "When is the deadline?",
+   "expected": null
+  },
+  {
+   "id": "W08",
+   "question": "What time is the presentation?",
+   "expected": null
+  },
+  {
+   "id": "W09",
+   "question": "Did you finish your part?",
+   "expected": null
+  },
+  {
+   "id": "W10",
+   "question": "Can you send me the file?",
+   "expected": null
+  },
+  {
+   "id": "W11",
+   "question": "Can you help me with my part?",
+   "expected": null
+  },
+  {
+   "id": "W12",
+   "question": "Do you agree?",
+   "expected": null
+  },
+  {
+   "id": "W13",
+   "question": "What is our topic?",
+   "expected": null
+  },
+  {
+   "id": "W14",
+   "question": "Who will present?",
+   "expected": null
+  },
+  {
+   "id": "W15",
+   "question": "Who will make the slides?",
+   "expected": null
+  },
+  {
+   "id": "W16",
+   "question": "Who will write the report?",
+   "expected": null
+  },
+  {
+   "id": "W17",
+   "question": "Can we meet online?",
+   "expected": null
+  },
+  {
+   "id": "W18",
+   "question": "What time will you arrive?",
+   "expected": null
+  },
+  {
+   "id": "W19",
+   "question": "I'll be late.",
+   "expected": null
+  },
+  {
+   "id": "W20",
+   "question": "Where is our group?",
+   "expected": "DESTINATION"
+  },
+  {
+   "id": "W21",
+   "question": "Please send me the schedule.",
+   "expected": null
+  },
+  {
+   "id": "W22",
+   "question": "How many members are in our group?",
+   "expected": null
+  },
+  {
+   "id": "W23",
+   "question": "Can I change my group?",
+   "expected": null
+  },
+  {
+   "id": "W24",
+   "question": "Is the project done?",
+   "expected": null
+  },
+  {
+   "id": "W25",
+   "question": "Let's practice the presentation.",
+   "expected": null
+  },
+  {
+   "id": "W26",
+   "question": "What is your idea?",
+   "expected": null
+  },
+  {
+   "id": "W27",
+   "question": "Good job!",
+   "expected": null
+  },
+  {
+   "id": "V01",
+   "question": "Are you in an organization?",
+   "expected": null
+  },
+  {
+   "id": "V02",
+   "question": "What is your role?",
+   "expected": null
+  },
+  {
+   "id": "V03",
+   "question": "When is the meeting?",
+   "expected": null
+  },
+  {
+   "id": "V04",
+   "question": "What is the event?",
+   "expected": null
+  },
+  {
+   "id": "V05",
+   "question": "Where is the midterm exam?",
+   "expected": null
+  },
+  {
+   "id": "V06",
+   "question": "What time does it start?",
+   "expected": null
+  },
+  {
+   "id": "V07",
+   "question": "Can I join?",
+   "expected": null
+  },
+  {
+   "id": "V08",
+   "question": "How much is the registration?",
+   "expected": null
+  },
+  {
+   "id": "V09",
+   "question": "Do you want to join basketball?",
+   "expected": null
+  },
+  {
+   "id": "V10",
+   "question": "Is there a competition?",
+   "expected": null
+  },
+  {
+   "id": "V11",
+   "question": "What organization is that?",
+   "expected": null
+  },
+  {
+   "id": "V12",
+   "question": "When is the next meeting?",
+   "expected": null
+  },
+  {
+   "id": "V13",
+   "question": "Who is the president of Student Council?",
+   "expected": "NAME"
+  },
+  {
+   "id": "V14",
+   "question": "How do I join?",
+   "expected": null
+  },
+  {
+   "id": "V15",
+   "question": "Is there a membership fee?",
+   "expected": null
+  },
+  {
+   "id": "V16",
+   "question": "What is the activity?",
+   "expected": null
+  },
+  {
+   "id": "V17",
+   "question": "Is it open to everyone?",
+   "expected": null
+  },
+  {
+   "id": "V18",
+   "question": "Do I need to register?",
+   "expected": null
+  },
+  {
+   "id": "V19",
+   "question": "Can I volunteer?",
+   "expected": null
+  },
+  {
+   "id": "V20",
+   "question": "When does the event end?",
+   "expected": null
+  },
+  {
+   "id": "V21",
+   "question": "What is the theme?",
+   "expected": null
+  },
+  {
+   "id": "V22",
+   "question": "Do we need a uniform?",
+   "expected": null
+  },
+  {
+   "id": "V23",
+   "question": "Are there prizes?",
+   "expected": null
+  },
+  {
+   "id": "V24",
+   "question": "Who won?",
+   "expected": null
+  },
+  {
+   "id": "V25",
+   "question": "Congratulations on your win!",
+   "expected": null
+  },
+  {
+   "id": "M01",
+   "question": "Can you repeat that?",
+   "expected": null
+  },
+  {
+   "id": "M02",
+   "question": "Please slow down.",
+   "expected": null
+  },
+  {
+   "id": "M03",
+   "question": "I don't understand.",
+   "expected": null
+  },
+  {
+   "id": "M04",
+   "question": "Do you understand?",
+   "expected": null
+  },
+  {
+   "id": "M05",
+   "question": "Please write it down.",
+   "expected": null
+  },
+  {
+   "id": "M06",
+   "question": "Please sign slowly.",
+   "expected": null
+  },
+  {
+   "id": "M07",
+   "question": "Please face me when you talk.",
+   "expected": null
+  },
+  {
+   "id": "M08",
+   "question": "Wait a moment.",
+   "expected": null
+  },
+  {
+   "id": "M09",
+   "question": "Is there a sign language interpreter?",
+   "expected": null
+  },
+  {
+   "id": "M10",
+   "question": "Can I have extra time?",
+   "expected": null
+  },
+  {
+   "id": "M11",
+   "question": "Please open the AppHear app.",
+   "expected": null
+  },
+  {
+   "id": "M12",
+   "question": "Where is the accessibility office?",
+   "expected": null
+  },
+  {
+   "id": "M13",
+   "question": "Please look at me.",
+   "expected": null
+  },
+  {
+   "id": "M14",
+   "question": "Please point to it.",
+   "expected": null
+  },
+  {
+   "id": "M15",
+   "question": "Please show me.",
+   "expected": null
+  },
+  {
+   "id": "M16",
+   "question": "Please say it again.",
+   "expected": null
+  },
+  {
+   "id": "M17",
+   "question": "I need a note-taker.",
+   "expected": null
+  },
+  {
+   "id": "M18",
+   "question": "Can I record the lecture?",
+   "expected": null
+  },
+  {
+   "id": "M19",
+   "question": "Can I sit in front?",
+   "expected": null
+  },
+  {
+   "id": "M20",
+   "question": "Can you type it in the app?",
+   "expected": null
+  },
+  {
+   "id": "M21",
+   "question": "What does this sign mean?",
+   "expected": null
+  },
+  {
+   "id": "M22",
+   "question": "Is my sign correct?",
+   "expected": null
+  },
+  {
+   "id": "M23",
+   "question": "Please try again.",
+   "expected": null
+  },
+  {
+   "id": "M24",
+   "question": "Nice sign!",
+   "expected": null
+  },
+  {
+   "id": "M25",
+   "question": "Please teach me this sign.",
+   "expected": null
+  },
+  {
+   "id": "M26",
+   "question": "Is the app working?",
+   "expected": null
+  },
+  {
+   "id": "M27",
+   "question": "I know a little sign language.",
+   "expected": null
+  },
+  {
+   "id": "M28",
+   "question": "Is the signal okay?",
+   "expected": null
+  },
+  {
+   "id": "T01",
+   "question": "How do you go home?",
+   "expected": null
+  },
+  {
+   "id": "T02",
+   "question": "What time is your ride?",
+   "expected": null
+  },
+  {
+   "id": "T03",
+   "question": "Where is the terminal?",
+   "expected": null
+  },
+  {
+   "id": "T04",
+   "question": "How much is the fare?",
+   "expected": null
+  },
+  {
+   "id": "T05",
+   "question": "Do you want to share a ride?",
+   "expected": null
+  },
+  {
+   "id": "T06",
+   "question": "What is the weather today?",
+   "expected": null
+  },
+  {
+   "id": "T07",
+   "question": "Are you going home now?",
+   "expected": null
+  },
+  {
+   "id": "T08",
+   "question": "What time is the last trip?",
+   "expected": null
+  },
+  {
+   "id": "T09",
+   "question": "Where is the jeepney stop?",
+   "expected": null
+  },
+  {
+   "id": "T10",
+   "question": "Which route do you take?",
+   "expected": null
+  },
+  {
+   "id": "T11",
+   "question": "How long is the ride?",
+   "expected": null
+  },
+  {
+   "id": "T12",
+   "question": "Is there a shuttle?",
+   "expected": null
+  },
+  {
+   "id": "T13",
+   "question": "Where do you wait for your ride?",
+   "expected": "DESTINATION"
+  },
+  {
+   "id": "T14",
+   "question": "What time do you leave school?",
+   "expected": null
+  },
+  {
+   "id": "T15",
+   "question": "Who fetches you?",
+   "expected": null
+  },
+  {
+   "id": "T16",
+   "question": "Do you walk home?",
+   "expected": null
+  },
+  {
+   "id": "T17",
+   "question": "Is there traffic?",
+   "expected": null
+  },
+  {
+   "id": "T18",
+   "question": "Do you have an umbrella?",
+   "expected": null
+  },
+  {
+   "id": "T19",
+   "question": "Is it going to rain?",
+   "expected": null
+  },
+  {
+   "id": "T20",
+   "question": "What day is tomorrow?",
+   "expected": null
+  },
+  {
+   "id": "T21",
+   "question": "What are you doing this weekend?",
+   "expected": null
+  },
+  {
+   "id": "X01",
+   "question": "Good morning. Please sit down.",
+   "expected": null
+  },
+  {
+   "id": "X02",
+   "question": "What is your name?",
+   "expected": "NAME"
+  },
+  {
+   "id": "X03",
+   "question": "What is your program and year level?",
+   "expected": "PROGRAM"
+  },
+  {
+   "id": "X04",
+   "question": "How are your studies?",
+   "expected": null
+  },
+  {
+   "id": "X05",
+   "question": "Do you like your program?",
+   "expected": null
+  },
+  {
+   "id": "X06",
+   "question": "Why did you choose BSIT?",
+   "expected": null
+  },
+  {
+   "id": "X07",
+   "question": "What are your plans after graduation?",
+   "expected": null
+  },
+  {
+   "id": "X08",
+   "question": "Do you have any problems in school?",
+   "expected": null
+  },
+  {
+   "id": "X09",
+   "question": "How can the university help you?",
+   "expected": null
+  },
+  {
+   "id": "X10",
+   "question": "What is this app for?",
+   "expected": null
+  },
+  {
+   "id": "X11",
+   "question": "How does it work?",
+   "expected": null
+  },
+  {
+   "id": "X12",
+   "question": "Can you show me?",
+   "expected": null
+  },
+  {
+   "id": "X13",
+   "question": "What is the name of the app?",
+   "expected": null
+  },
+  {
+   "id": "X14",
+   "question": "Who made this app?",
+   "expected": null
+  },
+  {
+   "id": "X15",
+   "question": "Is it easy to use?",
+   "expected": null
+  },
+  {
+   "id": "X16",
+   "question": "What can the app detect?",
+   "expected": null
+  },
+  {
+   "id": "X17",
+   "question": "May I take your picture?",
+   "expected": null
+  },
+  {
+   "id": "X18",
+   "question": "Please introduce yourself to our visitors.",
+   "expected": null
+  },
+  {
+   "id": "X19",
+   "question": "Thank you for showing us.",
+   "expected": null
+  },
+  {
+   "id": "N01",
+   "question": "Are you a new student?",
+   "expected": null
+  },
+  {
+   "id": "N02",
+   "question": "How do I apply?",
+   "expected": null
+  },
+  {
+   "id": "N03",
+   "question": "What are the requirements for admission?",
+   "expected": null
+  },
+  {
+   "id": "N04",
+   "question": "When is the admission test?",
+   "expected": null
+  },
+  {
+   "id": "N05",
+   "question": "Where is the admission test?",
+   "expected": null
+  },
+  {
+   "id": "N06",
+   "question": "When are the results released?",
+   "expected": null
+  },
+  {
+   "id": "N07",
+   "question": "What programs do you offer?",
+   "expected": null
+  },
+  {
+   "id": "N08",
+   "question": "How much is the tuition for BSIT?",
+   "expected": null
+  },
+  {
+   "id": "N09",
+   "question": "Is there a scholarship for new students?",
+   "expected": null
+  },
+  {
+   "id": "N10",
+   "question": "When is the orientation?",
+   "expected": null
+  },
+  {
+   "id": "N11",
+   "question": "Where do I get my ID?",
+   "expected": null
+  },
+  {
+   "id": "N12",
+   "question": "Where do I get my class schedule?",
+   "expected": null
+  },
+  {
+   "id": "N13",
+   "question": "Where is the College of Engineering?",
+   "expected": null
+  },
+  {
+   "id": "N14",
+   "question": "Is there a dormitory?",
+   "expected": null
+  },
+  {
+   "id": "N15",
+   "question": "How much is the dormitory fee?",
+   "expected": null
+  },
+  {
+   "id": "N16",
+   "question": "Do you support students with disabilities?",
+   "expected": null
+  },
+  {
+   "id": "I01",
+   "question": "Is there campus Wi-Fi?",
+   "expected": null
+  },
+  {
+   "id": "I02",
+   "question": "What is the Wi-Fi password?",
+   "expected": null
+  },
+  {
+   "id": "I03",
+   "question": "Where can I charge my phone?",
+   "expected": null
+  },
+  {
+   "id": "I04",
+   "question": "I forgot my password.",
+   "expected": null
+  },
+  {
+   "id": "I05",
+   "question": "How do I log in to the student portal?",
+   "expected": null
+  },
+  {
+   "id": "I06",
+   "question": "Can I check my grades online?",
+   "expected": null
+  },
+  {
+   "id": "I07",
+   "question": "My account is locked.",
+   "expected": null
+  },
+  {
+   "id": "I08",
+   "question": "What is your school email?",
+   "expected": null
+  },
+  {
+   "id": "I09",
+   "question": "Where is the computer laboratory?",
+   "expected": null
+  },
+  {
+   "id": "I10",
+   "question": "Can I use this computer?",
+   "expected": null
+  },
+  {
+   "id": "I11",
+   "question": "Is the printer working?",
+   "expected": null
+  },
+  {
+   "id": "I12",
+   "question": "How much is printing?",
+   "expected": null
+  },
+  {
+   "id": "I13",
+   "question": "Is the internet down?",
+   "expected": null
+  },
+  {
+   "id": "I14",
+   "question": "Can I borrow a projector?",
+   "expected": null
+  },
+  {
+   "id": "I15",
+   "question": "Where do I submit my online requirements?",
+   "expected": null
+  },
+  {
+   "id": "I16",
+   "question": "What platform do we use for class?",
+   "expected": null
+  },
+  {
+   "id": "J01",
+   "question": "Where is your OJT?",
+   "expected": null
+  },
+  {
+   "id": "J02",
+   "question": "How many hours is the OJT?",
+   "expected": null
+  },
+  {
+   "id": "J03",
+   "question": "When does the OJT start?",
+   "expected": null
+  },
+  {
+   "id": "J04",
+   "question": "Who is your OJT coordinator?",
+   "expected": "NAME"
+  },
+  {
+   "id": "J05",
+   "question": "What are the requirements for OJT?",
+   "expected": null
+  },
+  {
+   "id": "J06",
+   "question": "What is your thesis title?",
+   "expected": null
+  },
+  {
+   "id": "J07",
+   "question": "Who is your thesis adviser?",
+   "expected": "NAME"
+  },
+  {
+   "id": "J08",
+   "question": "Who are your thesis members?",
+   "expected": "NAME"
+  },
+  {
+   "id": "J09",
+   "question": "When is the thesis proposal?",
+   "expected": null
+  },
+  {
+   "id": "J10",
+   "question": "When is the final defense?",
+   "expected": null
+  },
+  {
+   "id": "J11",
+   "question": "Where is the defense?",
+   "expected": null
+  },
+  {
+   "id": "J12",
+   "question": "Did you pass the proposal?",
+   "expected": null
+  },
+  {
+   "id": "J13",
+   "question": "What revisions do you need?",
+   "expected": null
+  },
+  {
+   "id": "J14",
+   "question": "How many chapters do you have?",
+   "expected": null
+  },
+  {
+   "id": "J15",
+   "question": "When is the thesis submission?",
+   "expected": null
+  },
+  {
+   "id": "J16",
+   "question": "Where do I submit the final copy?",
+   "expected": null
+  },
+  {
+   "id": "J17",
+   "question": "How many copies do I need?",
+   "expected": null
+  },
+  {
+   "id": "J18",
+   "question": "What is your capstone about?",
+   "expected": null
+  },
+  {
+   "id": "U01",
+   "question": "Please show your ID.",
+   "expected": null
+  },
+  {
+   "id": "U02",
+   "question": "Are you a student here?",
+   "expected": null
+  },
+  {
+   "id": "U03",
+   "question": "Who are you looking for?",
+   "expected": null
+  },
+  {
+   "id": "U04",
+   "question": "What is the purpose of your visit?",
+   "expected": null
+  },
+  {
+   "id": "U05",
+   "question": "Please sign the logbook.",
+   "expected": null
+  },
+  {
+   "id": "U06",
+   "question": "Where is the guard house?",
+   "expected": null
+  },
+  {
+   "id": "U07",
+   "question": "I lost my pen.",
+   "expected": null
+  },
+  {
+   "id": "U08",
+   "question": "I found a pen.",
+   "expected": null
+  },
+  {
+   "id": "U09",
+   "question": "Is this yours?",
+   "expected": null
+  },
+  {
+   "id": "U10",
+   "question": "Where is the lost and found?",
+   "expected": null
+  },
+  {
+   "id": "U11",
+   "question": "What is the dress code?",
+   "expected": null
+  },
+  {
+   "id": "U12",
+   "question": "Do I need to wear a uniform today?",
+   "expected": null
+  },
+  {
+   "id": "U13",
+   "question": "Can I bring a visitor?",
+   "expected": null
+  },
+  {
+   "id": "U14",
+   "question": "What time does the gate close?",
+   "expected": null
+  },
+  {
+   "id": "U15",
+   "question": "Is smoking allowed?",
+   "expected": null
+  },
+  {
+   "id": "U16",
+   "question": "Is food allowed in the room?",
+   "expected": null
+  },
+  {
+   "id": "U17",
+   "question": "What is the rule on late arrival?",
+   "expected": null
+  },
+  {
+   "id": "U18",
+   "question": "Where do I report a problem?",
+   "expected": null
+  },
+  {
+   "id": "U19",
+   "question": "Please follow the rules.",
+   "expected": null
+  },
+  {
+   "id": "Z01",
+   "question": "Do you have friends here?",
+   "expected": null
+  },
+  {
+   "id": "Z02",
+   "question": "Who is your best friend?",
+   "expected": "NAME"
+  },
+  {
+   "id": "Z03",
+   "question": "What do you do on weekends?",
+   "expected": null
+  },
+  {
+   "id": "Z04",
+   "question": "Do you play sports?",
+   "expected": null
+  },
+  {
+   "id": "Z05",
+   "question": "What sport do you like?",
+   "expected": null
+  },
+  {
+   "id": "Z06",
+   "question": "Where is the gym?",
+   "expected": null
+  },
+  {
+   "id": "Z07",
+   "question": "When are the intramurals?",
+   "expected": null
+  },
+  {
+   "id": "Z08",
+   "question": "Which team are you in?",
+   "expected": null
+  },
+  {
+   "id": "Z09",
+   "question": "Do you want to join us?",
+   "expected": null
+  },
+  {
+   "id": "Z10",
+   "question": "Let's play basketball.",
+   "expected": null
+  },
+  {
+   "id": "Z11",
+   "question": "Where do you hang out?",
+   "expected": "DESTINATION"
+  },
+  {
+   "id": "Z12",
+   "question": "Do you want to go home together?",
+   "expected": null
+  },
+  {
+   "id": "Z13",
+   "question": "Let's study together.",
+   "expected": null
+  },
+  {
+   "id": "Z14",
+   "question": "Let's take a picture.",
+   "expected": null
+  },
+  {
+   "id": "Z15",
+   "question": "Let's have lunch.",
+   "expected": null
+  },
+  {
+   "id": "Z16",
+   "question": "Do you like the campus?",
+   "expected": null
+  },
+  {
+   "id": "Z17",
+   "question": "Are you tired?",
+   "expected": null
+  },
+  {
+   "id": "Z18",
+   "question": "Is there a guidance counselor?",
+   "expected": null
+  },
+  {
+   "id": "Z19",
+   "question": "Can I talk to someone?",
+   "expected": null
+  }
+ ]
+}

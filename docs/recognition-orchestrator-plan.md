@@ -303,3 +303,27 @@ Phone checklist addition:
       letters already held stay.
 - [ ] Sign HELLO, GOOD, TIRED, HOT back to back for a minute: no switch to FINGERSPELL.
 - [ ] Tap WORD on the pill, then spell: no automatic switch until the next question.
+
+## 11. The team's Q&A bank (2026-11-11)
+
+Source: "AppHear Question and Answer Bank: University Conversations" (team document; 560 questions in 19 sections, answer
+templates with placeholders, and a dictionary saying which values are fingerspelled F, number-signed N or word-signed W).
+
+How it is used, without changing the design (answers still come only from what the signer signs):
+
+- **Question kinds.** Every question whose answer the dictionary marks as fingerspelled now gets an answer kind:
+  names (nickname, adviser, professor, dean, registrar, classmate, leader, group members), program (+ "and year
+  level"), college/department, section, subjects (taking, difficult, next class), address / hometown / where the
+  university is, the university's name, and meeting places ("Where do we meet?"). 53 of 560 questions; the rules
+  are in `recognition_coordination_policy.json`, so these questions also switch to FINGERSPELL by themselves.
+- **No false switches.** The other 507 questions (greetings, numbers, dates, times, yes/no, word-sign answers) must
+  never switch to fingerspelling: `SpelledAnswersTest.teamQuestionBankKinds` checks all 560
+  (`src/test/resources/interpret/qa_bank_university_v1.json`, questions only, with the dictionary's example values).
+- **Sentence words from the question.** "Who is your adviser?" + spelled ANA -> "My adviser is Ana."; "Who is the
+  registrar?" -> "The registrar is Ana."; "Where do we meet?" + L-I-B -> "At the library.".
+- **Known values.** The dictionary's fingerspelled campus places (main building, faculty room, auditorium, bookstore,
+  printing shop, main gate, guard house, lost and found, bulletin board) and subject examples (Rizal, Programming,
+  Statistics) were added to `school_cn_v1.json`.
+
+Not used: the answer templates are never said for the signer, and N / W slots (numbers, dates, times, word signs
+outside the 236-word vocabulary) are not interpreted; the bank's own testing notes (Part 4) suit the phone checks.

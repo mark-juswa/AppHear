@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "note": "School context for the turn interpreter (turnInterpreter flag). Used only to match what the signer fingerspelled; it never answers for the signer. Programs and colleges: University of Camarines Norte college pages (ucn.edu.ph, read 2026-11-11) and Mabini Colleges course pages (mabinicolleges.edu.ph, read 2026-11-11). Towns: the 12 municipalities of Camarines Norte. Aliases are common student shortenings and may need the group's review. La Consolacion College Daet and Our Lady of Lourdes College Foundation are listed as schools only; their programs were not verified. Campus places are generic.",
+  "note": "School context for the turn interpreter (turnInterpreter flag). Used only to match what the signer fingerspelled; it never answers for the signer. Programs and colleges: University of Camarines Norte college pages (ucn.edu.ph, read 2026-11-11) and Mabini Colleges course pages (mabinicolleges.edu.ph, read 2026-11-11). Towns: the 12 municipalities of Camarines Norte. Aliases are common student shortenings and may need the group's review. La Consolacion College Daet and Our Lady of Lourdes College Foundation are listed as schools only; their programs were not verified. Campus places are generic, plus the places and the subject examples (Rizal, Programming, Statistics) of the team's Q&A bank (AppHear Question and Answer Bank: University Conversations, Part 3).",
   "values": [
     {"kind": "SCHOOL", "name": "University of Camarines Norte", "aliases": ["UCN", "CNSC", "Camarines Norte State College", "Camarines Norte"]},
     {"kind": "SCHOOL", "name": "Mabini Colleges", "aliases": ["Mabini", "MC"]},
@@ -78,6 +78,19 @@
     {"kind": "CAMPUS_PLACE", "name": "dean's office", "aliases": ["Dean"]},
     {"kind": "CAMPUS_PLACE", "name": "computer laboratory", "aliases": ["Comlab", "Lab"]},
     {"kind": "CAMPUS_PLACE", "name": "comfort room", "aliases": ["CR"]},
-    {"kind": "CAMPUS_PLACE", "name": "OSSD office", "aliases": ["OSSD"]}
+    {"kind": "CAMPUS_PLACE", "name": "OSSD office", "aliases": ["OSSD"]},
+
+    {"kind": "CAMPUS_PLACE", "name": "main building", "aliases": ["Main Bldg"]},
+    {"kind": "CAMPUS_PLACE", "name": "faculty room", "aliases": ["Faculty"]},
+    {"kind": "CAMPUS_PLACE", "name": "auditorium"},
+    {"kind": "CAMPUS_PLACE", "name": "bookstore"},
+    {"kind": "CAMPUS_PLACE", "name": "printing shop", "aliases": ["Printing"]},
+    {"kind": "CAMPUS_PLACE", "name": "main gate", "aliases": ["Gate"]},
+    {"kind": "CAMPUS_PLACE", "name": "guard house", "aliases": ["Guard"]},
+    {"kind": "CAMPUS_PLACE", "name": "lost and found"},
+    {"kind": "CAMPUS_PLACE", "name": "bulletin board"},
+    {"kind": "SUBJECT", "name": "Rizal", "aliases": ["Life and Works of Rizal"]},
+    {"kind": "SUBJECT", "name": "Programming", "aliases": ["Prog"]},
+    {"kind": "SUBJECT", "name": "Statistics", "aliases": ["Stat", "Stats"]}
   ]
 }

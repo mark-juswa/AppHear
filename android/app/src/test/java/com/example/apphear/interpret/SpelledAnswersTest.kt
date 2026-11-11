@@ -168,4 +168,33 @@ class SpelledAnswersTest {
         assertFalse(SpellingResolver.acceptsCleaned("CRIMNOLGY", ""))
         assertNotNull(SpellingResolver.rank("CRIMNOLGY", school.forKind(AnswerKind.PROGRAM)).firstOrNull())
     }
+
+    /** Every question of the team's Q&A bank: fingerspelled answers get their kind; everything else never switches. */
+    @Test fun teamQuestionBankKinds() {
+        val bank = JsonParser.parseString(File("src/test/resources/interpret/qa_bank_university_v1.json").readText()).asJsonObject
+        val questions = bank["questions"].asJsonArray.map { it.asJsonObject }
+        assertEquals(560, questions.size)
+        val wrong = questions.mapNotNull { q ->
+            val expected = q["expected"]?.takeIf { !it.isJsonNull }?.asString
+            val got = kind(q["question"].asString)?.name
+            if (got == expected) null else "${q["id"].asString} \"${q["question"].asString}\": expected $expected, got $got"
+        }
+        assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
+    }
+
+    @Test fun framesForTheTeamQuestionBank() {
+        fun say(q: String, value: String, valueKind: String? = null) = SpelledAnswers.sentence(kind(q)!!, q, value, valueKind)
+        assertEquals("Call me Ana.", say("What is your nickname?", "Ana"))
+        assertEquals("My adviser is Ana.", say("Who is your adviser?", "Ana"))
+        assertEquals("My professor in programming is Ana.", say("Who is your professor in Programming?", "Ana"))
+        assertEquals("The registrar is Ana.", say("Who is the registrar?", "Ana"))
+        assertEquals("Our leader is Ana.", say("Who is our leader?", "Ana"))
+        assertEquals("At the library.", say("Where do we meet?", "library", "CAMPUS_PLACE"))
+        assertEquals("In Daet.", say("Where is our university located?", "Daet"))
+        assertEquals("University of Camarines Norte.", say("What is the name of our university?", "University of Camarines Norte"))
+        assertEquals("I'm taking Programming.", say("What subjects are you taking?", "Programming"))
+        assertEquals("I'm taking Information Technology.", say("What is your program and year level?", "Information Technology"))
+        val stats = SpelledAnswers.local("STATISTCS", AnswerKind.SUBJECT, "What subjects are you taking?", school)
+        assertEquals("I'm taking Statistics.", stats.sentence)
+    }
 }

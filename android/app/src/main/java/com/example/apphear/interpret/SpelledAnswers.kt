@@ -32,6 +32,7 @@ class SchoolContext(val values: List<KnownValue>) {
             AnswerKind.SCHOOL -> setOf("SCHOOL")
             AnswerKind.PLACE -> setOf("TOWN", "SCHOOL")
             AnswerKind.DESTINATION -> setOf("CAMPUS_PLACE", "TOWN", "SCHOOL")
+            AnswerKind.SUBJECT -> setOf("SUBJECT")
             else -> emptySet()
         }
         return values.filter { it.kind in kinds }
@@ -59,8 +60,9 @@ object AnswerKinds {
         SpellingIntent.SUBJECT -> AnswerKind.SUBJECT
         SpellingIntent.SPELL -> AnswerKind.SPELLED
         SpellingIntent.PLACE -> when {
+            has(question, "located", "address", "hometown") -> AnswerKind.PLACE
             has(question, "school", "study", "college", "university", "attend") -> AnswerKind.SCHOOL
-            has(question, "going", "headed", "heading", "go") -> AnswerKind.DESTINATION
+            has(question, "going", "headed", "heading", "go", "meet", "meeting", "hang", "wait", "group") -> AnswerKind.DESTINATION
             else -> AnswerKind.PLACE
         }
     }
@@ -185,23 +187,50 @@ object SpelledAnswers {
     /** The answer as a sentence; the frame follows the question, the value is what was spelled. */
     fun sentence(kind: AnswerKind, question: String, value: String, valueKind: String? = null): String {
         val q = question.lowercase()
+        fun asks(pattern: String) = Regex(pattern).containsMatchIn(q)
         return when (kind) {
-            AnswerKind.NAME -> "My name is $value."
+            AnswerKind.NAME -> nameSentence(q, value)
             AnswerKind.PROGRAM -> "I'm taking $value."
             AnswerKind.COLLEGE -> if (value.startsWith("College", true) || value.startsWith("Graduate", true))
                 "I'm in the $value." else "I'm in $value."
-            AnswerKind.SCHOOL -> "I study at $value."
+            AnswerKind.SCHOOL -> if (asks("\\bname\\b")) "$value." else "I study at $value."
             AnswerKind.SECTION -> "My section is ${value.uppercase()}."
-            AnswerKind.DESTINATION -> if (valueKind == "CAMPUS_PLACE") "I'm going to the $value." else "I'm going to $value."
+            AnswerKind.DESTINATION -> {
+                val place = if (valueKind == "CAMPUS_PLACE") "the $value" else value
+                if (asks("\\b(going|go|headed|heading)\\b")) "I'm going to $place." else "At $place."
+            }
             AnswerKind.PLACE -> when {
-                Regex("\\bborn\\b").containsMatchIn(q) -> "I was born in $value."
-                Regex("\\bfrom\\b").containsMatchIn(q) -> "I'm from $value."
-                Regex("\\b(live|living|stay|staying)\\b").containsMatchIn(q) -> "I live in $value."
-                Regex("\\bwork\\b").containsMatchIn(q) -> "I work in $value."
+                asks("\\bborn\\b") -> "I was born in $value."
+                asks("\\bfrom\\b") -> "I'm from $value."
+                asks("\\b(live|living|stay|staying)\\b") -> "I live in $value."
+                asks("\\bwork\\b") -> "I work in $value."
+                asks("\\blocated\\b") -> "In $value."
                 else -> "$value."
             }
-            AnswerKind.SUBJECT, AnswerKind.SPELLED -> "${value.replaceFirstChar(Char::titlecase)}."
+            AnswerKind.SUBJECT -> when {
+                asks("\\btaking\\b") -> "I'm taking $value."
+                asks("\\bfavorite\\b") -> "My favorite subject is $value."
+                asks("\\bnext class\\b") -> "My next class is $value."
+                else -> "${value.replaceFirstChar(Char::titlecase)}."
+            }
+            AnswerKind.SPELLED -> "${value.replaceFirstChar(Char::titlecase)}."
         }
+    }
+
+    /**
+     * A spelled name answers different questions: "What is your name?" -> "My name is Ana.", "Who is your
+     * adviser?" -> "My adviser is Ana.", "Who is the registrar?" -> "The registrar is Ana.". The words around
+     * the name come from the question; only the name comes from the signer.
+     */
+    private fun nameSentence(q: String, value: String): String {
+        val text = q.replace(Regex("[?!.]"), "").trim()
+        if (Regex("\\bnickname\\b").containsMatchIn(text)) return "Call me $value."
+        if (Regex("\\b(name|call you|who are you)\\b").containsMatchIn(text)) return "My name is $value."
+        Regex("\\bwho is (your|our|the) (?:current )?(.+)$").find(text)?.let { m ->
+            val owner = when (m.groupValues[1]) { "your" -> "My"; "our" -> "Our"; else -> "The" }
+            return "$owner ${m.groupValues[2]} is $value."
+        }
+        return "$value."
     }
 
     /**
