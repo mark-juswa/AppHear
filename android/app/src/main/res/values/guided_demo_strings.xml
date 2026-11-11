@@ -25,7 +25,7 @@
     <string name="guided_demo_close">CLOSE</string>
     <!-- turnInterpreter: a topic is a question guide; answers come from recognition, not a script. -->
     <string name="guided_demo_live_overline">LIVE: ANSWERS COME FROM SIGNING</string>
-    <string name="guided_demo_live_body">Ask any of these. The signer answers by signing or fingerspelling; the app shows what it read and what the AI inferred. Questions marked (spell) expect a fingerspelled answer.\n%1$s</string>
+    <string name="guided_demo_live_body">Ask any of these. The signer answers by signing or fingerspelling; the app shows what it read and what the AI inferred. Ask them in any order, or ask your own. Questions marked (spell) expect a fingerspelled answer.</string>
     <string name="guided_demo_live_listen">ASK A QUESTION</string>
     <string name="guided_demo_live_spelled">"  (spell)"</string>
 

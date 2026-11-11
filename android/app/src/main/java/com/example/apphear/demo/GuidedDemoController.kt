@@ -703,6 +703,21 @@ class GuidedDemoController(
         topic = bank
     }
 
+    /**
+     * turnInterpreter: the questions shown for a live topic. Every question of the team's Q&A bank, grouped by
+     * its sections, may be asked in any order (the topic's own questions are in the bank too); "(spell)" marks
+     * answers the bank says are fingerspelled. A guide only: the conversation is live.
+     */
+    private fun liveGuide(topic: DemoTopic): String {
+        val sections = runCatching { settings.questionBank() }.getOrNull()
+        if (sections.isNullOrEmpty()) return topic.questions.joinToString("\n") { "\u2022 " + it.phrasings.first() }
+        return sections.joinToString("\n\n") { section ->
+            section.title.uppercase() + "\n" + section.questions.joinToString("\n") { q ->
+                "\u2022 " + q.phrasings.first() + if (q.spell) context.getString(R.string.guided_demo_live_spelled) else ""
+            }
+        }
+    }
+
     /** turnInterpreter: a fresh conversation with the topic's questions on the card; recognition answers. */
     private fun startLive(bank: DemoTopic) {
         clearRun()
@@ -962,22 +977,25 @@ class GuidedDemoController(
             current == null && live != null -> {
                 card.demoOverline.setText(R.string.guided_demo_live_overline)
                 card.demoTitle.text = live.title
-                card.demoBody.text = context.getString(R.string.guided_demo_live_body,
-                    live.questions.joinToString("\n") { q ->
-                        "\u2022 " + q.phrasings.first() + if (q.spell) context.getString(R.string.guided_demo_live_spelled) else ""
-                    })
+                card.demoBody.setText(R.string.guided_demo_live_body)
                 list.addView(pill(context.getString(R.string.guided_demo_live_listen)) { cardOpen = false; renderCard(); flow.listen() })
                 list.addView(pill(context.getString(R.string.guided_demo_another)) { chooseAnother() })
                 list.addView(pill(context.getString(R.string.guided_demo_stop)) { stopDemo() })
                 list.addView(pill(context.getString(R.string.guided_demo_close)) { cardOpen = false; renderCard() })
+                // The question guide goes under the buttons: it is long (every question of the team's bank).
+                list.addView(TextView(context).apply {
+                    text = liveGuide(live)
+                    setTextColor(card.demoBody.currentTextColor)
+                    setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, card.demoBody.textSize)
+                    typeface = card.demoBody.typeface
+                    setPadding(0, (12 * context.resources.displayMetrics.density).toInt(), 0, 0)
+                })
             }
             current == null -> {
                 card.demoOverline.setText(R.string.guided_demo_pick_overline)
                 card.demoTitle.setText(R.string.guided_demo_pick_title)
                 card.demoBody.setText(R.string.guided_demo_pick_body)
-                // turnInterpreter: the team's Q&A bank sections replace the scripted topics (questions only).
-                val topics = if (BuildConfig.TURN_INTERPRETER_ENABLED) settings.questionBank() else settings.topics()
-                topics.forEach { t -> list.addView(pill(t.title) { start(t) }) }
+                settings.topics().forEach { t -> list.addView(pill(t.title) { start(t) }) }
                 settings.scenarios().forEach { scenario -> list.addView(pill(scenario.title) { start(scenario) }) }
                 addRecordingPills(list)
                 list.addView(pill(context.getString(R.string.guided_demo_close)) { cardOpen = false; renderCard() })
