@@ -22,6 +22,8 @@ class GuidedDemoSettings(context: Context) {
 
     fun scenarios(): List<DemoScenario> = load(app)
     fun topics(): List<DemoTopic> = loadTopics(app)
+    /** turnInterpreter: the team's Q&A bank sections as question guides (questions only, never answers). */
+    fun questionBank(): List<DemoTopic> = loadBank(app)
 
     companion object {
         val available: Boolean get() = BuildConfig.GUIDED_DEMO_ENABLED
@@ -38,6 +40,26 @@ class GuidedDemoSettings(context: Context) {
         }
         private fun strings(list: JSONArray?) = (0 until (list?.length() ?: 0)).map { list!!.getString(it) }
         private fun details(o: JSONObject?) = o?.keys()?.asSequence()?.associateWith { o.getString(it) }.orEmpty()
+
+        private const val BANK_ASSET = "guided_demo/question_bank_v1.json"
+        @Volatile private var cachedBank: List<DemoTopic>? = null
+
+        fun loadBank(context: Context): List<DemoTopic> = cachedBank ?: synchronized(this) {
+            cachedBank ?: run {
+                val root = JSONObject(context.assets.open(BANK_ASSET).bufferedReader().use { it.readText() })
+                check(root.getInt("schemaVersion") == 1) { "question bank: unknown schema" }
+                val sections = root.getJSONArray("sections")
+                (0 until sections.length()).map { i ->
+                    val section = sections.getJSONObject(i)
+                    val questions = section.getJSONArray("questions")
+                    DemoTopic(section.getString("id"), section.getString("title"), (0 until questions.length()).map { j ->
+                        val q = questions.getJSONObject(j)
+                        // No answer: the signer answers; spell marks an answer the bank says is fingerspelled.
+                        DemoQuestion(q.getString("id"), listOf(q.getString("text")), "", "", q.optBoolean("spelled"))
+                    })
+                }
+            }.also { cachedBank = it }
+        }
 
         fun loadTopics(context: Context): List<DemoTopic> = cachedTopics ?: synchronized(this) {
             cachedTopics ?: parseTopics(context.assets.open(TOPICS_ASSET).bufferedReader().use { it.readText() })

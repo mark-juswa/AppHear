@@ -1,0 +1,2944 @@
+{
+ "schemaVersion": 1,
+ "note": "Questions of the team's 'AppHear Question and Answer Bank: University Conversations' (Part 2), grouped by its sections, placeholders filled with its Part 3 example values. Shown as a question guide in the guided demo when turnInterpreter is on; answers always come from recognition. spelled = the bank says the answer is fingerspelled (the app expects a spelled answer).",
+ "sections": [
+  {
+   "id": "s01",
+   "title": "Greetings and courtesy",
+   "questions": [
+    {
+     "id": "G01",
+     "text": "Hello.",
+     "spelled": false
+    },
+    {
+     "id": "G02",
+     "text": "Good morning.",
+     "spelled": false
+    },
+    {
+     "id": "G03",
+     "text": "Good afternoon.",
+     "spelled": false
+    },
+    {
+     "id": "G04",
+     "text": "How are you?",
+     "spelled": false
+    },
+    {
+     "id": "G05",
+     "text": "Excuse me.",
+     "spelled": false
+    },
+    {
+     "id": "G06",
+     "text": "Thank you.",
+     "spelled": false
+    },
+    {
+     "id": "G07",
+     "text": "Sorry.",
+     "spelled": false
+    },
+    {
+     "id": "G08",
+     "text": "Nice to meet you.",
+     "spelled": false
+    },
+    {
+     "id": "G09",
+     "text": "Can you help me?",
+     "spelled": false
+    },
+    {
+     "id": "G10",
+     "text": "See you later.",
+     "spelled": false
+    },
+    {
+     "id": "G11",
+     "text": "Goodbye.",
+     "spelled": false
+    },
+    {
+     "id": "G12",
+     "text": "Is there anything else?",
+     "spelled": false
+    },
+    {
+     "id": "G13",
+     "text": "Good evening.",
+     "spelled": false
+    },
+    {
+     "id": "G14",
+     "text": "Welcome.",
+     "spelled": false
+    },
+    {
+     "id": "G15",
+     "text": "Please come in.",
+     "spelled": false
+    },
+    {
+     "id": "G16",
+     "text": "Please have a seat.",
+     "spelled": false
+    },
+    {
+     "id": "G17",
+     "text": "Congratulations!",
+     "spelled": false
+    },
+    {
+     "id": "G18",
+     "text": "Happy birthday!",
+     "spelled": false
+    },
+    {
+     "id": "G19",
+     "text": "Good luck!",
+     "spelled": false
+    },
+    {
+     "id": "G20",
+     "text": "Take care.",
+     "spelled": false
+    },
+    {
+     "id": "G21",
+     "text": "How was your day?",
+     "spelled": false
+    },
+    {
+     "id": "G22",
+     "text": "What's new?",
+     "spelled": false
+    },
+    {
+     "id": "G23",
+     "text": "Are you free now?",
+     "spelled": false
+    },
+    {
+     "id": "G24",
+     "text": "Do you have a minute?",
+     "spelled": false
+    },
+    {
+     "id": "G25",
+     "text": "Please wait here.",
+     "spelled": false
+    }
+   ]
+  },
+  {
+   "id": "s02",
+   "title": "Personal information",
+   "questions": [
+    {
+     "id": "P01",
+     "text": "What is your name?",
+     "spelled": true
+    },
+    {
+     "id": "P02",
+     "text": "What is your nickname?",
+     "spelled": true
+    },
+    {
+     "id": "P03",
+     "text": "How old are you?",
+     "spelled": false
+    },
+    {
+     "id": "P04",
+     "text": "When is your birthday?",
+     "spelled": false
+    },
+    {
+     "id": "P05",
+     "text": "Where do you live?",
+     "spelled": true
+    },
+    {
+     "id": "P06",
+     "text": "Where are you from?",
+     "spelled": true
+    },
+    {
+     "id": "P07",
+     "text": "Do you live in a boarding house or a dormitory?",
+     "spelled": false
+    },
+    {
+     "id": "P08",
+     "text": "How far is your home?",
+     "spelled": false
+    },
+    {
+     "id": "P09",
+     "text": "How do you come to school?",
+     "spelled": false
+    },
+    {
+     "id": "P10",
+     "text": "What is your student ID number?",
+     "spelled": false
+    },
+    {
+     "id": "P11",
+     "text": "What is your contact number?",
+     "spelled": false
+    },
+    {
+     "id": "P12",
+     "text": "What is your email?",
+     "spelled": false
+    },
+    {
+     "id": "P13",
+     "text": "What are your hobbies?",
+     "spelled": false
+    },
+    {
+     "id": "P14",
+     "text": "Do you know FSL?",
+     "spelled": false
+    },
+    {
+     "id": "P15",
+     "text": "What is your full name?",
+     "spelled": true
+    },
+    {
+     "id": "P16",
+     "text": "How do you spell your name?",
+     "spelled": true
+    },
+    {
+     "id": "P17",
+     "text": "What is your complete address?",
+     "spelled": true
+    },
+    {
+     "id": "P18",
+     "text": "Who do you live with?",
+     "spelled": false
+    },
+    {
+     "id": "P19",
+     "text": "Do you have brothers or sisters?",
+     "spelled": false
+    },
+    {
+     "id": "P20",
+     "text": "Are you a working student?",
+     "spelled": false
+    },
+    {
+     "id": "P21",
+     "text": "What is your favorite subject?",
+     "spelled": true
+    },
+    {
+     "id": "P22",
+     "text": "What do you want to be in the future?",
+     "spelled": false
+    },
+    {
+     "id": "P23",
+     "text": "Do you have a phone?",
+     "spelled": false
+    },
+    {
+     "id": "P24",
+     "text": "Can I take your picture?",
+     "spelled": false
+    },
+    {
+     "id": "P25",
+     "text": "Are you from here?",
+     "spelled": false
+    },
+    {
+     "id": "P26",
+     "text": "Where is your hometown?",
+     "spelled": true
+    }
+   ]
+  },
+  {
+   "id": "s03",
+   "title": "Program and enrollment",
+   "questions": [
+    {
+     "id": "A01",
+     "text": "What is your program?",
+     "spelled": true
+    },
+    {
+     "id": "A02",
+     "text": "What is your course?",
+     "spelled": true
+    },
+    {
+     "id": "A03",
+     "text": "What is your major?",
+     "spelled": true
+    },
+    {
+     "id": "A04",
+     "text": "Which college are you in?",
+     "spelled": true
+    },
+    {
+     "id": "A05",
+     "text": "Which department are you in?",
+     "spelled": true
+    },
+    {
+     "id": "A06",
+     "text": "What year level are you?",
+     "spelled": false
+    },
+    {
+     "id": "A07",
+     "text": "What is your section?",
+     "spelled": true
+    },
+    {
+     "id": "A08",
+     "text": "Are you a new, old, or transferee student?",
+     "spelled": false
+    },
+    {
+     "id": "A09",
+     "text": "How many units are you taking?",
+     "spelled": false
+    },
+    {
+     "id": "A10",
+     "text": "How many subjects do you have?",
+     "spelled": false
+    },
+    {
+     "id": "A11",
+     "text": "Which semester is it now?",
+     "spelled": false
+    },
+    {
+     "id": "A12",
+     "text": "What is the school year?",
+     "spelled": false
+    },
+    {
+     "id": "A13",
+     "text": "Are you enrolled this semester?",
+     "spelled": false
+    },
+    {
+     "id": "A14",
+     "text": "When is enrollment?",
+     "spelled": false
+    },
+    {
+     "id": "A15",
+     "text": "Who is your adviser?",
+     "spelled": true
+    },
+    {
+     "id": "A16",
+     "text": "Are you a scholar?",
+     "spelled": false
+    },
+    {
+     "id": "A17",
+     "text": "When did you enroll in this program?",
+     "spelled": false
+    },
+    {
+     "id": "A18",
+     "text": "How many years is your program?",
+     "spelled": false
+    },
+    {
+     "id": "A19",
+     "text": "Are you graduating this year?",
+     "spelled": false
+    },
+    {
+     "id": "A20",
+     "text": "What subjects are you taking?",
+     "spelled": true
+    },
+    {
+     "id": "A21",
+     "text": "Which subject is difficult for you?",
+     "spelled": true
+    },
+    {
+     "id": "A22",
+     "text": "Are you on the dean's list?",
+     "spelled": false
+    },
+    {
+     "id": "A23",
+     "text": "Do you have a back subject?",
+     "spelled": false
+    },
+    {
+     "id": "A24",
+     "text": "Who is your classmate?",
+     "spelled": true
+    },
+    {
+     "id": "A25",
+     "text": "Why did you choose this program?",
+     "spelled": false
+    },
+    {
+     "id": "A26",
+     "text": "How many students are in your class?",
+     "spelled": false
+    },
+    {
+     "id": "A27",
+     "text": "Where is your department office?",
+     "spelled": false
+    },
+    {
+     "id": "A28",
+     "text": "Are you a regular student?",
+     "spelled": false
+    }
+   ]
+  },
+  {
+   "id": "s04",
+   "title": "Semester and calendar",
+   "questions": [
+    {
+     "id": "C01",
+     "text": "When does the semester start?",
+     "spelled": false
+    },
+    {
+     "id": "C02",
+     "text": "When does the semester end?",
+     "spelled": false
+    },
+    {
+     "id": "C03",
+     "text": "When is the semester break?",
+     "spelled": false
+    },
+    {
+     "id": "C04",
+     "text": "What month is it?",
+     "spelled": false
+    },
+    {
+     "id": "C05",
+     "text": "What day is today?",
+     "spelled": false
+    },
+    {
+     "id": "C06",
+     "text": "What is the date today?",
+     "spelled": false
+    },
+    {
+     "id": "C07",
+     "text": "When is the midterm exam?",
+     "spelled": false
+    },
+    {
+     "id": "C08",
+     "text": "When is the final exam?",
+     "spelled": false
+    },
+    {
+     "id": "C09",
+     "text": "When is the deadline for ID photo?",
+     "spelled": false
+    },
+    {
+     "id": "C10",
+     "text": "Is there class on November 20?",
+     "spelled": false
+    },
+    {
+     "id": "C11",
+     "text": "Are classes suspended today?",
+     "spelled": false
+    },
+    {
+     "id": "C12",
+     "text": "When is graduation?",
+     "spelled": false
+    },
+    {
+     "id": "C13",
+     "text": "When is the thesis defense?",
+     "spelled": false
+    },
+    {
+     "id": "C14",
+     "text": "How many weeks are left in the semester?",
+     "spelled": false
+    },
+    {
+     "id": "C15",
+     "text": "What time is it?",
+     "spelled": false
+    },
+    {
+     "id": "C16",
+     "text": "What week is it now?",
+     "spelled": false
+    },
+    {
+     "id": "C17",
+     "text": "When is the next exam?",
+     "spelled": false
+    },
+    {
+     "id": "C18",
+     "text": "When is the enrollment deadline?",
+     "spelled": false
+    },
+    {
+     "id": "C19",
+     "text": "When is the last day of classes?",
+     "spelled": false
+    },
+    {
+     "id": "C20",
+     "text": "When is the university anniversary?",
+     "spelled": false
+    },
+    {
+     "id": "C21",
+     "text": "Is tomorrow a holiday?",
+     "spelled": false
+    },
+    {
+     "id": "C22",
+     "text": "When is the clearance period?",
+     "spelled": false
+    },
+    {
+     "id": "C23",
+     "text": "When will grades be released?",
+     "spelled": false
+    },
+    {
+     "id": "C24",
+     "text": "When is the orientation?",
+     "spelled": false
+    },
+    {
+     "id": "C25",
+     "text": "How many days before the exam?",
+     "spelled": false
+    },
+    {
+     "id": "C26",
+     "text": "What is happening today?",
+     "spelled": false
+    },
+    {
+     "id": "C27",
+     "text": "When does the next semester start?",
+     "spelled": false
+    },
+    {
+     "id": "C28",
+     "text": "What is the deadline for dropping a subject?",
+     "spelled": false
+    }
+   ]
+  },
+  {
+   "id": "s05",
+   "title": "Class schedule and rooms",
+   "questions": [
+    {
+     "id": "S01",
+     "text": "What is your schedule today?",
+     "spelled": false
+    },
+    {
+     "id": "S02",
+     "text": "What time is your class?",
+     "spelled": false
+    },
+    {
+     "id": "S03",
+     "text": "What time does your class end?",
+     "spelled": false
+    },
+    {
+     "id": "S04",
+     "text": "When is our Programming class?",
+     "spelled": false
+    },
+    {
+     "id": "S05",
+     "text": "Which room is your class?",
+     "spelled": false
+    },
+    {
+     "id": "S06",
+     "text": "Who is your professor in Programming?",
+     "spelled": true
+    },
+    {
+     "id": "S07",
+     "text": "Do we have class today?",
+     "spelled": false
+    },
+    {
+     "id": "S08",
+     "text": "Is the professor absent?",
+     "spelled": false
+    },
+    {
+     "id": "S09",
+     "text": "What is your next class?",
+     "spelled": true
+    },
+    {
+     "id": "S10",
+     "text": "Do you have a vacant period?",
+     "spelled": false
+    },
+    {
+     "id": "S11",
+     "text": "How long is the class?",
+     "spelled": false
+    },
+    {
+     "id": "S12",
+     "text": "Why are you late?",
+     "spelled": false
+    },
+    {
+     "id": "S13",
+     "text": "Can I sit here?",
+     "spelled": false
+    },
+    {
+     "id": "S14",
+     "text": "Can I borrow your notes?",
+     "spelled": false
+    },
+    {
+     "id": "S15",
+     "text": "Did you finish the assignment?",
+     "spelled": false
+    },
+    {
+     "id": "S16",
+     "text": "What time does your first class start?",
+     "spelled": false
+    },
+    {
+     "id": "S17",
+     "text": "Where is your next class?",
+     "spelled": false
+    },
+    {
+     "id": "S18",
+     "text": "Is the class online or face-to-face?",
+     "spelled": false
+    },
+    {
+     "id": "S19",
+     "text": "Is the room open?",
+     "spelled": false
+    },
+    {
+     "id": "S20",
+     "text": "Is the professor here?",
+     "spelled": false
+    },
+    {
+     "id": "S21",
+     "text": "Can I come in?",
+     "spelled": false
+    },
+    {
+     "id": "S22",
+     "text": "May I go out?",
+     "spelled": false
+    },
+    {
+     "id": "S23",
+     "text": "Who is absent today?",
+     "spelled": false
+    },
+    {
+     "id": "S24",
+     "text": "Can we change seats?",
+     "spelled": false
+    },
+    {
+     "id": "S25",
+     "text": "Where is the Programming laboratory?",
+     "spelled": false
+    },
+    {
+     "id": "S26",
+     "text": "What do we need to bring?",
+     "spelled": false
+    },
+    {
+     "id": "S27",
+     "text": "Is there homework?",
+     "spelled": false
+    },
+    {
+     "id": "S28",
+     "text": "How many students are absent?",
+     "spelled": false
+    }
+   ]
+  },
+  {
+   "id": "s06",
+   "title": "University officials and offices",
+   "questions": [
+    {
+     "id": "O01",
+     "text": "What is the name of our university?",
+     "spelled": true
+    },
+    {
+     "id": "O02",
+     "text": "Where is our university located?",
+     "spelled": true
+    },
+    {
+     "id": "O03",
+     "text": "Who is the current president of our university?",
+     "spelled": true
+    },
+    {
+     "id": "O04",
+     "text": "Who is the current dean of the College of Engineering?",
+     "spelled": true
+    },
+    {
+     "id": "O05",
+     "text": "Who is your dean?",
+     "spelled": true
+    },
+    {
+     "id": "O06",
+     "text": "Who is your department head?",
+     "spelled": true
+    },
+    {
+     "id": "O07",
+     "text": "Who is the registrar?",
+     "spelled": true
+    },
+    {
+     "id": "O08",
+     "text": "Who is the librarian?",
+     "spelled": true
+    },
+    {
+     "id": "O09",
+     "text": "Who is the guidance counselor?",
+     "spelled": true
+    },
+    {
+     "id": "O10",
+     "text": "Who is the school nurse?",
+     "spelled": true
+    },
+    {
+     "id": "O11",
+     "text": "Who is the student council president?",
+     "spelled": true
+    },
+    {
+     "id": "O12",
+     "text": "Who is the current dean?",
+     "spelled": true
+    },
+    {
+     "id": "O13",
+     "text": "Who is the adviser of Student Council?",
+     "spelled": false
+    },
+    {
+     "id": "O14",
+     "text": "Where is the office of the dean?",
+     "spelled": false
+    },
+    {
+     "id": "O15",
+     "text": "Is the dean in the office?",
+     "spelled": false
+    },
+    {
+     "id": "O16",
+     "text": "How can I contact the dean?",
+     "spelled": false
+    },
+    {
+     "id": "O17",
+     "text": "Who is the Dean of Student Affairs?",
+     "spelled": true
+    },
+    {
+     "id": "O18",
+     "text": "Who is the head of the IT Department?",
+     "spelled": false
+    },
+    {
+     "id": "O19",
+     "text": "Who is your program coordinator?",
+     "spelled": true
+    },
+    {
+     "id": "O20",
+     "text": "Who is the head of the IT office?",
+     "spelled": false
+    },
+    {
+     "id": "O21",
+     "text": "Who is the head of security?",
+     "spelled": false
+    },
+    {
+     "id": "O22",
+     "text": "Who is the cashier?",
+     "spelled": true
+    },
+    {
+     "id": "O23",
+     "text": "Who is your class adviser?",
+     "spelled": true
+    },
+    {
+     "id": "O24",
+     "text": "Who is your thesis adviser?",
+     "spelled": true
+    },
+    {
+     "id": "O25",
+     "text": "Who is the president of Student Council?",
+     "spelled": true
+    },
+    {
+     "id": "O26",
+     "text": "Where is the president's office?",
+     "spelled": false
+    },
+    {
+     "id": "O27",
+     "text": "Can I see the dean?",
+     "spelled": false
+    },
+    {
+     "id": "O28",
+     "text": "Do I need an appointment with the dean?",
+     "spelled": false
+    },
+    {
+     "id": "O29",
+     "text": "Who signs the Clearance?",
+     "spelled": false
+    }
+   ]
+  },
+  {
+   "id": "s07",
+   "title": "Campus locations and directions",
+   "questions": [
+    {
+     "id": "L01",
+     "text": "Where is the Library?",
+     "spelled": false
+    },
+    {
+     "id": "L02",
+     "text": "Which floor?",
+     "spelled": false
+    },
+    {
+     "id": "L03",
+     "text": "How do I get to the Library?",
+     "spelled": false
+    },
+    {
+     "id": "L04",
+     "text": "Is it far?",
+     "spelled": false
+    },
+    {
+     "id": "L05",
+     "text": "Is the Library open?",
+     "spelled": false
+    },
+    {
+     "id": "L06",
+     "text": "What time does the Library open?",
+     "spelled": false
+    },
+    {
+     "id": "L07",
+     "text": "What time does the Library close?",
+     "spelled": false
+    },
+    {
+     "id": "L08",
+     "text": "Where is the comfort room?",
+     "spelled": false
+    },
+    {
+     "id": "L09",
+     "text": "Where is the nearest exit?",
+     "spelled": false
+    },
+    {
+     "id": "L10",
+     "text": "Where can I park?",
+     "spelled": false
+    },
+    {
+     "id": "L11",
+     "text": "Is there an elevator?",
+     "spelled": false
+    },
+    {
+     "id": "L12",
+     "text": "I'm lost. Can you help me?",
+     "spelled": false
+    },
+    {
+     "id": "L13",
+     "text": "I want to go to the Library.",
+     "spelled": false
+    },
+    {
+     "id": "L14",
+     "text": "Where is room 204?",
+     "spelled": false
+    },
+    {
+     "id": "L15",
+     "text": "Where is the meeting place?",
+     "spelled": true
+    },
+    {
+     "id": "L16",
+     "text": "Is the Library on this floor?",
+     "spelled": false
+    },
+    {
+     "id": "L17",
+     "text": "How many minutes to walk there?",
+     "spelled": false
+    },
+    {
+     "id": "L18",
+     "text": "Where is the bulletin board?",
+     "spelled": false
+    },
+    {
+     "id": "L19",
+     "text": "Where is the main gate?",
+     "spelled": false
+    },
+    {
+     "id": "L20",
+     "text": "Where is the faculty room?",
+     "spelled": false
+    },
+    {
+     "id": "L21",
+     "text": "Where are the laboratories?",
+     "spelled": false
+    },
+    {
+     "id": "L22",
+     "text": "Where is the auditorium?",
+     "spelled": false
+    },
+    {
+     "id": "L23",
+     "text": "Where is the prayer room?",
+     "spelled": false
+    },
+    {
+     "id": "L24",
+     "text": "Where is the ATM?",
+     "spelled": false
+    },
+    {
+     "id": "L25",
+     "text": "Where is the bookstore?",
+     "spelled": false
+    },
+    {
+     "id": "L26",
+     "text": "Where is the printing shop?",
+     "spelled": false
+    },
+    {
+     "id": "L27",
+     "text": "Is there a campus map?",
+     "spelled": false
+    },
+    {
+     "id": "L28",
+     "text": "Please show me the way.",
+     "spelled": false
+    }
+   ]
+  },
+  {
+   "id": "s08",
+   "title": "Registrar and documents",
+   "questions": [
+    {
+     "id": "R01",
+     "text": "I need my Clearance.",
+     "spelled": false
+    },
+    {
+     "id": "R02",
+     "text": "What requirements do I need?",
+     "spelled": false
+    },
+    {
+     "id": "R03",
+     "text": "How much is the Clearance?",
+     "spelled": false
+    },
+    {
+     "id": "R04",
+     "text": "How long will it take?",
+     "spelled": false
+    },
+    {
+     "id": "R05",
+     "text": "When can I claim it?",
+     "spelled": false
+    },
+    {
+     "id": "R06",
+     "text": "Is my Clearance ready?",
+     "spelled": false
+    },
+    {
+     "id": "R07",
+     "text": "Where do I submit this?",
+     "spelled": false
+    },
+    {
+     "id": "R08",
+     "text": "How do I enroll?",
+     "spelled": false
+    },
+    {
+     "id": "R09",
+     "text": "Can I change my subject?",
+     "spelled": false
+    },
+    {
+     "id": "R10",
+     "text": "I want to drop a subject.",
+     "spelled": false
+    },
+    {
+     "id": "R11",
+     "text": "Do I need a signature?",
+     "spelled": false
+    },
+    {
+     "id": "R12",
+     "text": "I forgot my ID.",
+     "spelled": false
+    },
+    {
+     "id": "R13",
+     "text": "I lost my ID. What should I do?",
+     "spelled": false
+    },
+    {
+     "id": "R14",
+     "text": "Please sign here.",
+     "spelled": false
+    },
+    {
+     "id": "R15",
+     "text": "Where can I request a Clearance?",
+     "spelled": false
+    },
+    {
+     "id": "R16",
+     "text": "Can someone claim it for me?",
+     "spelled": false
+    },
+    {
+     "id": "R17",
+     "text": "Do I need an authorization letter?",
+     "spelled": false
+    },
+    {
+     "id": "R18",
+     "text": "How many copies do you need?",
+     "spelled": false
+    },
+    {
+     "id": "R19",
+     "text": "My name is spelled wrong.",
+     "spelled": false
+    },
+    {
+     "id": "R20",
+     "text": "My grade is not posted.",
+     "spelled": false
+    },
+    {
+     "id": "R21",
+     "text": "Can I shift to another program?",
+     "spelled": false
+    },
+    {
+     "id": "R22",
+     "text": "I want to transfer to another school.",
+     "spelled": false
+    },
+    {
+     "id": "R23",
+     "text": "What is the clearance process?",
+     "spelled": false
+    },
+    {
+     "id": "R24",
+     "text": "Is the Registrar open on Monday?",
+     "spelled": false
+    },
+    {
+     "id": "R25",
+     "text": "Can I take a leave of absence?",
+     "spelled": false
+    },
+    {
+     "id": "R26",
+     "text": "Please get a number and wait.",
+     "spelled": false
+    },
+    {
+     "id": "R27",
+     "text": "What number are you?",
+     "spelled": false
+    }
+   ]
+  },
+  {
+   "id": "s09",
+   "title": "Cashier, fees and scholarships",
+   "questions": [
+    {
+     "id": "F01",
+     "text": "How much is the tuition?",
+     "spelled": false
+    },
+    {
+     "id": "F02",
+     "text": "How much is the fee?",
+     "spelled": false
+    },
+    {
+     "id": "F03",
+     "text": "Where do I pay?",
+     "spelled": false
+    },
+    {
+     "id": "F04",
+     "text": "Can I pay by GCash?",
+     "spelled": false
+    },
+    {
+     "id": "F05",
+     "text": "Can I pay in installments?",
+     "spelled": false
+    },
+    {
+     "id": "F06",
+     "text": "What is the payment deadline?",
+     "spelled": false
+    },
+    {
+     "id": "F07",
+     "text": "Do I have a balance?",
+     "spelled": false
+    },
+    {
+     "id": "F08",
+     "text": "Where can I get a receipt?",
+     "spelled": false
+    },
+    {
+     "id": "F09",
+     "text": "Please give me the receipt.",
+     "spelled": false
+    },
+    {
+     "id": "F10",
+     "text": "What scholarships are available?",
+     "spelled": false
+    },
+    {
+     "id": "F11",
+     "text": "When is the scholarship deadline?",
+     "spelled": false
+    },
+    {
+     "id": "F12",
+     "text": "Is there a discount?",
+     "spelled": false
+    },
+    {
+     "id": "F13",
+     "text": "How much is the laboratory fee?",
+     "spelled": false
+    },
+    {
+     "id": "F14",
+     "text": "How much is the graduation fee?",
+     "spelled": false
+    },
+    {
+     "id": "F15",
+     "text": "What is the total amount?",
+     "spelled": false
+    },
+    {
+     "id": "F16",
+     "text": "Is my payment posted?",
+     "spelled": false
+    },
+    {
+     "id": "F17",
+     "text": "I already paid. Here is the receipt.",
+     "spelled": false
+    },
+    {
+     "id": "F18",
+     "text": "Can I pay next week?",
+     "spelled": false
+    },
+    {
+     "id": "F19",
+     "text": "Can I get a refund?",
+     "spelled": false
+    },
+    {
+     "id": "F20",
+     "text": "What is my scholarship status?",
+     "spelled": false
+    },
+    {
+     "id": "F21",
+     "text": "Where do I apply for a scholarship?",
+     "spelled": false
+    },
+    {
+     "id": "F22",
+     "text": "What are the requirements for the scholarship?",
+     "spelled": false
+    },
+    {
+     "id": "F23",
+     "text": "Is there a student loan?",
+     "spelled": false
+    },
+    {
+     "id": "F24",
+     "text": "Do you have change for 500?",
+     "spelled": false
+    },
+    {
+     "id": "F25",
+     "text": "Is the Cashier open on Monday?",
+     "spelled": false
+    },
+    {
+     "id": "F26",
+     "text": "Is the fee already included?",
+     "spelled": false
+    },
+    {
+     "id": "F27",
+     "text": "Can I get a payment slip?",
+     "spelled": false
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "title": "Library",
+   "questions": [
+    {
+     "id": "B01",
+     "text": "Can I borrow this book?",
+     "spelled": false
+    },
+    {
+     "id": "B02",
+     "text": "How many days can I borrow it?",
+     "spelled": false
+    },
+    {
+     "id": "B03",
+     "text": "How many books can I borrow?",
+     "spelled": false
+    },
+    {
+     "id": "B04",
+     "text": "When is it due?",
+     "spelled": false
+    },
+    {
+     "id": "B05",
+     "text": "I want to return this book.",
+     "spelled": false
+    },
+    {
+     "id": "B06",
+     "text": "I lost the book.",
+     "spelled": false
+    },
+    {
+     "id": "B07",
+     "text": "Where is the Programming book section?",
+     "spelled": false
+    },
+    {
+     "id": "B08",
+     "text": "Is the library open?",
+     "spelled": false
+    },
+    {
+     "id": "B09",
+     "text": "Is there a computer I can use?",
+     "spelled": false
+    },
+    {
+     "id": "B10",
+     "text": "Is there Wi-Fi?",
+     "spelled": false
+    },
+    {
+     "id": "B11",
+     "text": "Can I photocopy this?",
+     "spelled": false
+    },
+    {
+     "id": "B12",
+     "text": "Is the book available?",
+     "spelled": false
+    },
+    {
+     "id": "B13",
+     "text": "Can I reserve a book?",
+     "spelled": false
+    },
+    {
+     "id": "B14",
+     "text": "Can I renew this book?",
+     "spelled": false
+    },
+    {
+     "id": "B15",
+     "text": "Do I need a library card?",
+     "spelled": false
+    },
+    {
+     "id": "B16",
+     "text": "Is there a quiet room for study?",
+     "spelled": false
+    },
+    {
+     "id": "B17",
+     "text": "Can I borrow a laptop?",
+     "spelled": false
+    },
+    {
+     "id": "B18",
+     "text": "Is there a charger I can use?",
+     "spelled": false
+    },
+    {
+     "id": "B19",
+     "text": "Where is the thesis section?",
+     "spelled": false
+    },
+    {
+     "id": "B20",
+     "text": "Can I scan a document?",
+     "spelled": false
+    },
+    {
+     "id": "B21",
+     "text": "When is the library open?",
+     "spelled": false
+    },
+    {
+     "id": "B22",
+     "text": "Is the library open on Monday?",
+     "spelled": false
+    },
+    {
+     "id": "B23",
+     "text": "Where do I return the book?",
+     "spelled": false
+    },
+    {
+     "id": "B24",
+     "text": "What is the fine for a late return?",
+     "spelled": false
+    },
+    {
+     "id": "B25",
+     "text": "Please be quiet.",
+     "spelled": false
+    },
+    {
+     "id": "B26",
+     "text": "Can I eat in the library?",
+     "spelled": false
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "title": "Canteen and food",
+   "questions": [
+    {
+     "id": "K01",
+     "text": "What would you like to order?",
+     "spelled": false
+    },
+    {
+     "id": "K02",
+     "text": "Anything to drink?",
+     "spelled": false
+    },
+    {
+     "id": "K03",
+     "text": "How much is it?",
+     "spelled": false
+    },
+    {
+     "id": "K04",
+     "text": "What is on the menu today?",
+     "spelled": false
+    },
+    {
+     "id": "K05",
+     "text": "Is rice available?",
+     "spelled": false
+    },
+    {
+     "id": "K06",
+     "text": "Take out or dine in?",
+     "spelled": false
+    },
+    {
+     "id": "K07",
+     "text": "Do you have change?",
+     "spelled": false
+    },
+    {
+     "id": "K08",
+     "text": "Can we sit here?",
+     "spelled": false
+    },
+    {
+     "id": "K09",
+     "text": "Where is the water refilling station?",
+     "spelled": false
+    },
+    {
+     "id": "K10",
+     "text": "What time is lunch break?",
+     "spelled": false
+    },
+    {
+     "id": "K11",
+     "text": "Do you want to eat?",
+     "spelled": false
+    },
+    {
+     "id": "K12",
+     "text": "What is the special today?",
+     "spelled": false
+    },
+    {
+     "id": "K13",
+     "text": "How many pieces?",
+     "spelled": false
+    },
+    {
+     "id": "K14",
+     "text": "Do you want rice?",
+     "spelled": false
+    },
+    {
+     "id": "K15",
+     "text": "Can I have extra rice?",
+     "spelled": false
+    },
+    {
+     "id": "K16",
+     "text": "I would like to pay.",
+     "spelled": false
+    },
+    {
+     "id": "K17",
+     "text": "Where can I wash my hands?",
+     "spelled": false
+    },
+    {
+     "id": "K18",
+     "text": "Where is the trash bin?",
+     "spelled": false
+    },
+    {
+     "id": "K19",
+     "text": "Where do I line up?",
+     "spelled": false
+    },
+    {
+     "id": "K20",
+     "text": "Do you want to share?",
+     "spelled": false
+    },
+    {
+     "id": "K21",
+     "text": "Let's eat together.",
+     "spelled": false
+    },
+    {
+     "id": "K22",
+     "text": "Are you hungry?",
+     "spelled": false
+    },
+    {
+     "id": "K23",
+     "text": "Are you thirsty?",
+     "spelled": false
+    },
+    {
+     "id": "K24",
+     "text": "What time does the canteen open?",
+     "spelled": false
+    },
+    {
+     "id": "K25",
+     "text": "What time does the canteen close?",
+     "spelled": false
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "title": "Clinic, health and emergency",
+   "questions": [
+    {
+     "id": "H01",
+     "text": "Are you okay?",
+     "spelled": false
+    },
+    {
+     "id": "H02",
+     "text": "I have a headache.",
+     "spelled": false
+    },
+    {
+     "id": "H03",
+     "text": "Is the nurse available?",
+     "spelled": false
+    },
+    {
+     "id": "H04",
+     "text": "Do you have medicine for headache?",
+     "spelled": false
+    },
+    {
+     "id": "H05",
+     "text": "Can I rest here?",
+     "spelled": false
+    },
+    {
+     "id": "H06",
+     "text": "I need a medical certificate.",
+     "spelled": false
+    },
+    {
+     "id": "H07",
+     "text": "Do you need help?",
+     "spelled": false
+    },
+    {
+     "id": "H08",
+     "text": "Emergency! Please call for help.",
+     "spelled": false
+    },
+    {
+     "id": "H09",
+     "text": "Where is the fire exit?",
+     "spelled": false
+    },
+    {
+     "id": "H10",
+     "text": "Is there an emergency?",
+     "spelled": false
+    },
+    {
+     "id": "H11",
+     "text": "Where does it hurt?",
+     "spelled": false
+    },
+    {
+     "id": "H12",
+     "text": "How long have you felt this way?",
+     "spelled": false
+    },
+    {
+     "id": "H13",
+     "text": "Do you have a fever?",
+     "spelled": false
+    },
+    {
+     "id": "H14",
+     "text": "Do you need to go home?",
+     "spelled": false
+    },
+    {
+     "id": "H15",
+     "text": "Please sit down.",
+     "spelled": false
+    },
+    {
+     "id": "H16",
+     "text": "Please drink water.",
+     "spelled": false
+    },
+    {
+     "id": "H17",
+     "text": "Please take this medicine.",
+     "spelled": false
+    },
+    {
+     "id": "H18",
+     "text": "How many times a day?",
+     "spelled": false
+    },
+    {
+     "id": "H19",
+     "text": "Should I call your family?",
+     "spelled": false
+    },
+    {
+     "id": "H20",
+     "text": "Can you walk?",
+     "spelled": false
+    },
+    {
+     "id": "H21",
+     "text": "Where is the first aid kit?",
+     "spelled": false
+    },
+    {
+     "id": "H22",
+     "text": "Where is the nearest hospital?",
+     "spelled": false
+    },
+    {
+     "id": "H23",
+     "text": "Please call an ambulance.",
+     "spelled": false
+    },
+    {
+     "id": "H24",
+     "text": "There is a fire!",
+     "spelled": false
+    },
+    {
+     "id": "H25",
+     "text": "There is an earthquake.",
+     "spelled": false
+    },
+    {
+     "id": "H26",
+     "text": "Are you hurt?",
+     "spelled": false
+    },
+    {
+     "id": "H27",
+     "text": "Are you safe?",
+     "spelled": false
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "title": "Exams, grades and requirements",
+   "questions": [
+    {
+     "id": "E01",
+     "text": "When is the exam?",
+     "spelled": false
+    },
+    {
+     "id": "E02",
+     "text": "Where is the exam?",
+     "spelled": false
+    },
+    {
+     "id": "E03",
+     "text": "What is the exam coverage?",
+     "spelled": false
+    },
+    {
+     "id": "E04",
+     "text": "Do we have a quiz?",
+     "spelled": false
+    },
+    {
+     "id": "E05",
+     "text": "May I ask about my Programming grade?",
+     "spelled": false
+    },
+    {
+     "id": "E06",
+     "text": "What is my grade in Programming?",
+     "spelled": false
+    },
+    {
+     "id": "E07",
+     "text": "What is the passing grade?",
+     "spelled": false
+    },
+    {
+     "id": "E08",
+     "text": "Did I pass?",
+     "spelled": false
+    },
+    {
+     "id": "E09",
+     "text": "Can I retake the exam?",
+     "spelled": false
+    },
+    {
+     "id": "E10",
+     "text": "Can I submit late?",
+     "spelled": false
+    },
+    {
+     "id": "E11",
+     "text": "Where do I submit my requirement?",
+     "spelled": false
+    },
+    {
+     "id": "E12",
+     "text": "What is missing in my requirements?",
+     "spelled": false
+    },
+    {
+     "id": "E13",
+     "text": "Please check my work.",
+     "spelled": false
+    },
+    {
+     "id": "E14",
+     "text": "Can you explain it again?",
+     "spelled": false
+    },
+    {
+     "id": "E15",
+     "text": "What is the exam format?",
+     "spelled": false
+    },
+    {
+     "id": "E16",
+     "text": "How long is the exam?",
+     "spelled": false
+    },
+    {
+     "id": "E17",
+     "text": "What should I bring to the exam?",
+     "spelled": false
+    },
+    {
+     "id": "E18",
+     "text": "May I use a calculator?",
+     "spelled": false
+    },
+    {
+     "id": "E19",
+     "text": "Is it open book?",
+     "spelled": false
+    },
+    {
+     "id": "E20",
+     "text": "Please do not talk.",
+     "spelled": false
+    },
+    {
+     "id": "E21",
+     "text": "Please submit your paper.",
+     "spelled": false
+    },
+    {
+     "id": "E22",
+     "text": "Time is up.",
+     "spelled": false
+    },
+    {
+     "id": "E23",
+     "text": "Do you have a pen?",
+     "spelled": false
+    },
+    {
+     "id": "E24",
+     "text": "When will the results be posted?",
+     "spelled": false
+    },
+    {
+     "id": "E25",
+     "text": "What was my score?",
+     "spelled": false
+    },
+    {
+     "id": "E26",
+     "text": "Can I see my exam paper?",
+     "spelled": false
+    },
+    {
+     "id": "E27",
+     "text": "Can you recheck my paper?",
+     "spelled": false
+    },
+    {
+     "id": "E28",
+     "text": "Do I have a missing grade?",
+     "spelled": false
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "title": "Group work and projects",
+   "questions": [
+    {
+     "id": "W01",
+     "text": "Who is in our group?",
+     "spelled": true
+    },
+    {
+     "id": "W02",
+     "text": "Who is our leader?",
+     "spelled": true
+    },
+    {
+     "id": "W03",
+     "text": "What is our project title?",
+     "spelled": false
+    },
+    {
+     "id": "W04",
+     "text": "What is my task?",
+     "spelled": false
+    },
+    {
+     "id": "W05",
+     "text": "When do we meet?",
+     "spelled": false
+    },
+    {
+     "id": "W06",
+     "text": "Where do we meet?",
+     "spelled": true
+    },
+    {
+     "id": "W07",
+     "text": "When is the deadline?",
+     "spelled": false
+    },
+    {
+     "id": "W08",
+     "text": "What time is the presentation?",
+     "spelled": false
+    },
+    {
+     "id": "W09",
+     "text": "Did you finish your part?",
+     "spelled": false
+    },
+    {
+     "id": "W10",
+     "text": "Can you send me the file?",
+     "spelled": false
+    },
+    {
+     "id": "W11",
+     "text": "Can you help me with my part?",
+     "spelled": false
+    },
+    {
+     "id": "W12",
+     "text": "Do you agree?",
+     "spelled": false
+    },
+    {
+     "id": "W13",
+     "text": "What is our topic?",
+     "spelled": false
+    },
+    {
+     "id": "W14",
+     "text": "Who will present?",
+     "spelled": false
+    },
+    {
+     "id": "W15",
+     "text": "Who will make the slides?",
+     "spelled": false
+    },
+    {
+     "id": "W16",
+     "text": "Who will write the report?",
+     "spelled": false
+    },
+    {
+     "id": "W17",
+     "text": "Can we meet online?",
+     "spelled": false
+    },
+    {
+     "id": "W18",
+     "text": "What time will you arrive?",
+     "spelled": false
+    },
+    {
+     "id": "W19",
+     "text": "I'll be late.",
+     "spelled": false
+    },
+    {
+     "id": "W20",
+     "text": "Where is our group?",
+     "spelled": true
+    },
+    {
+     "id": "W21",
+     "text": "Please send me the schedule.",
+     "spelled": false
+    },
+    {
+     "id": "W22",
+     "text": "How many members are in our group?",
+     "spelled": false
+    },
+    {
+     "id": "W23",
+     "text": "Can I change my group?",
+     "spelled": false
+    },
+    {
+     "id": "W24",
+     "text": "Is the project done?",
+     "spelled": false
+    },
+    {
+     "id": "W25",
+     "text": "Let's practice the presentation.",
+     "spelled": false
+    },
+    {
+     "id": "W26",
+     "text": "What is your idea?",
+     "spelled": false
+    },
+    {
+     "id": "W27",
+     "text": "Good job!",
+     "spelled": false
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "title": "Organizations and events",
+   "questions": [
+    {
+     "id": "V01",
+     "text": "Are you in an organization?",
+     "spelled": false
+    },
+    {
+     "id": "V02",
+     "text": "What is your role?",
+     "spelled": false
+    },
+    {
+     "id": "V03",
+     "text": "When is the meeting?",
+     "spelled": false
+    },
+    {
+     "id": "V04",
+     "text": "What is the event?",
+     "spelled": false
+    },
+    {
+     "id": "V05",
+     "text": "Where is the midterm exam?",
+     "spelled": false
+    },
+    {
+     "id": "V06",
+     "text": "What time does it start?",
+     "spelled": false
+    },
+    {
+     "id": "V07",
+     "text": "Can I join?",
+     "spelled": false
+    },
+    {
+     "id": "V08",
+     "text": "How much is the registration?",
+     "spelled": false
+    },
+    {
+     "id": "V09",
+     "text": "Do you want to join basketball?",
+     "spelled": false
+    },
+    {
+     "id": "V10",
+     "text": "Is there a competition?",
+     "spelled": false
+    },
+    {
+     "id": "V11",
+     "text": "What organization is that?",
+     "spelled": false
+    },
+    {
+     "id": "V12",
+     "text": "When is the next meeting?",
+     "spelled": false
+    },
+    {
+     "id": "V13",
+     "text": "Who is the president of Student Council?",
+     "spelled": true
+    },
+    {
+     "id": "V14",
+     "text": "How do I join?",
+     "spelled": false
+    },
+    {
+     "id": "V15",
+     "text": "Is there a membership fee?",
+     "spelled": false
+    },
+    {
+     "id": "V16",
+     "text": "What is the activity?",
+     "spelled": false
+    },
+    {
+     "id": "V17",
+     "text": "Is it open to everyone?",
+     "spelled": false
+    },
+    {
+     "id": "V18",
+     "text": "Do I need to register?",
+     "spelled": false
+    },
+    {
+     "id": "V19",
+     "text": "Can I volunteer?",
+     "spelled": false
+    },
+    {
+     "id": "V20",
+     "text": "When does the event end?",
+     "spelled": false
+    },
+    {
+     "id": "V21",
+     "text": "What is the theme?",
+     "spelled": false
+    },
+    {
+     "id": "V22",
+     "text": "Do we need a uniform?",
+     "spelled": false
+    },
+    {
+     "id": "V23",
+     "text": "Are there prizes?",
+     "spelled": false
+    },
+    {
+     "id": "V24",
+     "text": "Who won?",
+     "spelled": false
+    },
+    {
+     "id": "V25",
+     "text": "Congratulations on your win!",
+     "spelled": false
+    }
+   ]
+  },
+  {
+   "id": "s16",
+   "title": "Communication and accessibility",
+   "questions": [
+    {
+     "id": "M01",
+     "text": "Can you repeat that?",
+     "spelled": false
+    },
+    {
+     "id": "M02",
+     "text": "Please slow down.",
+     "spelled": false
+    },
+    {
+     "id": "M03",
+     "text": "I don't understand.",
+     "spelled": false
+    },
+    {
+     "id": "M04",
+     "text": "Do you understand?",
+     "spelled": false
+    },
+    {
+     "id": "M05",
+     "text": "Please write it down.",
+     "spelled": false
+    },
+    {
+     "id": "M06",
+     "text": "Please sign slowly.",
+     "spelled": false
+    },
+    {
+     "id": "M07",
+     "text": "Please face me when you talk.",
+     "spelled": false
+    },
+    {
+     "id": "M08",
+     "text": "Wait a moment.",
+     "spelled": false
+    },
+    {
+     "id": "M09",
+     "text": "Is there a sign language interpreter?",
+     "spelled": false
+    },
+    {
+     "id": "M10",
+     "text": "Can I have extra time?",
+     "spelled": false
+    },
+    {
+     "id": "M11",
+     "text": "Please open the AppHear app.",
+     "spelled": false
+    },
+    {
+     "id": "M12",
+     "text": "Where is the accessibility office?",
+     "spelled": false
+    },
+    {
+     "id": "M13",
+     "text": "Please look at me.",
+     "spelled": false
+    },
+    {
+     "id": "M14",
+     "text": "Please point to it.",
+     "spelled": false
+    },
+    {
+     "id": "M15",
+     "text": "Please show me.",
+     "spelled": false
+    },
+    {
+     "id": "M16",
+     "text": "Please say it again.",
+     "spelled": false
+    },
+    {
+     "id": "M17",
+     "text": "I need a note-taker.",
+     "spelled": false
+    },
+    {
+     "id": "M18",
+     "text": "Can I record the lecture?",
+     "spelled": false
+    },
+    {
+     "id": "M19",
+     "text": "Can I sit in front?",
+     "spelled": false
+    },
+    {
+     "id": "M20",
+     "text": "Can you type it in the app?",
+     "spelled": false
+    },
+    {
+     "id": "M21",
+     "text": "What does this sign mean?",
+     "spelled": false
+    },
+    {
+     "id": "M22",
+     "text": "Is my sign correct?",
+     "spelled": false
+    },
+    {
+     "id": "M23",
+     "text": "Please try again.",
+     "spelled": false
+    },
+    {
+     "id": "M24",
+     "text": "Nice sign!",
+     "spelled": false
+    },
+    {
+     "id": "M25",
+     "text": "Please teach me this sign.",
+     "spelled": false
+    },
+    {
+     "id": "M26",
+     "text": "Is the app working?",
+     "spelled": false
+    },
+    {
+     "id": "M27",
+     "text": "I know a little sign language.",
+     "spelled": false
+    },
+    {
+     "id": "M28",
+     "text": "Is the signal okay?",
+     "spelled": false
+    }
+   ]
+  },
+  {
+   "id": "s17",
+   "title": "Transportation and daily life",
+   "questions": [
+    {
+     "id": "T01",
+     "text": "How do you go home?",
+     "spelled": false
+    },
+    {
+     "id": "T02",
+     "text": "What time is your ride?",
+     "spelled": false
+    },
+    {
+     "id": "T03",
+     "text": "Where is the terminal?",
+     "spelled": false
+    },
+    {
+     "id": "T04",
+     "text": "How much is the fare?",
+     "spelled": false
+    },
+    {
+     "id": "T05",
+     "text": "Do you want to share a ride?",
+     "spelled": false
+    },
+    {
+     "id": "T06",
+     "text": "What is the weather today?",
+     "spelled": false
+    },
+    {
+     "id": "T07",
+     "text": "Are you going home now?",
+     "spelled": false
+    },
+    {
+     "id": "T08",
+     "text": "What time is the last trip?",
+     "spelled": false
+    },
+    {
+     "id": "T09",
+     "text": "Where is the jeepney stop?",
+     "spelled": false
+    },
+    {
+     "id": "T10",
+     "text": "Which route do you take?",
+     "spelled": false
+    },
+    {
+     "id": "T11",
+     "text": "How long is the ride?",
+     "spelled": false
+    },
+    {
+     "id": "T12",
+     "text": "Is there a shuttle?",
+     "spelled": false
+    },
+    {
+     "id": "T13",
+     "text": "Where do you wait for your ride?",
+     "spelled": true
+    },
+    {
+     "id": "T14",
+     "text": "What time do you leave school?",
+     "spelled": false
+    },
+    {
+     "id": "T15",
+     "text": "Who fetches you?",
+     "spelled": false
+    },
+    {
+     "id": "T16",
+     "text": "Do you walk home?",
+     "spelled": false
+    },
+    {
+     "id": "T17",
+     "text": "Is there traffic?",
+     "spelled": false
+    },
+    {
+     "id": "T18",
+     "text": "Do you have an umbrella?",
+     "spelled": false
+    },
+    {
+     "id": "T19",
+     "text": "Is it going to rain?",
+     "spelled": false
+    },
+    {
+     "id": "T20",
+     "text": "What day is tomorrow?",
+     "spelled": false
+    },
+    {
+     "id": "T21",
+     "text": "What are you doing this weekend?",
+     "spelled": false
+    }
+   ]
+  },
+  {
+   "id": "s18",
+   "title": "Formal conversations with officials and visitors",
+   "questions": [
+    {
+     "id": "X01",
+     "text": "Good morning. Please sit down.",
+     "spelled": false
+    },
+    {
+     "id": "X02",
+     "text": "What is your name?",
+     "spelled": true
+    },
+    {
+     "id": "X03",
+     "text": "What is your program and year level?",
+     "spelled": true
+    },
+    {
+     "id": "X04",
+     "text": "How are your studies?",
+     "spelled": false
+    },
+    {
+     "id": "X05",
+     "text": "Do you like your program?",
+     "spelled": false
+    },
+    {
+     "id": "X06",
+     "text": "Why did you choose BSIT?",
+     "spelled": false
+    },
+    {
+     "id": "X07",
+     "text": "What are your plans after graduation?",
+     "spelled": false
+    },
+    {
+     "id": "X08",
+     "text": "Do you have any problems in school?",
+     "spelled": false
+    },
+    {
+     "id": "X09",
+     "text": "How can the university help you?",
+     "spelled": false
+    },
+    {
+     "id": "X10",
+     "text": "What is this app for?",
+     "spelled": false
+    },
+    {
+     "id": "X11",
+     "text": "How does it work?",
+     "spelled": false
+    },
+    {
+     "id": "X12",
+     "text": "Can you show me?",
+     "spelled": false
+    },
+    {
+     "id": "X13",
+     "text": "What is the name of the app?",
+     "spelled": false
+    },
+    {
+     "id": "X14",
+     "text": "Who made this app?",
+     "spelled": false
+    },
+    {
+     "id": "X15",
+     "text": "Is it easy to use?",
+     "spelled": false
+    },
+    {
+     "id": "X16",
+     "text": "What can the app detect?",
+     "spelled": false
+    },
+    {
+     "id": "X17",
+     "text": "May I take your picture?",
+     "spelled": false
+    },
+    {
+     "id": "X18",
+     "text": "Please introduce yourself to our visitors.",
+     "spelled": false
+    },
+    {
+     "id": "X19",
+     "text": "Thank you for showing us.",
+     "spelled": false
+    }
+   ]
+  },
+  {
+   "id": "s19",
+   "title": "Admission and new students",
+   "questions": [
+    {
+     "id": "N01",
+     "text": "Are you a new student?",
+     "spelled": false
+    },
+    {
+     "id": "N02",
+     "text": "How do I apply?",
+     "spelled": false
+    },
+    {
+     "id": "N03",
+     "text": "What are the requirements for admission?",
+     "spelled": false
+    },
+    {
+     "id": "N04",
+     "text": "When is the admission test?",
+     "spelled": false
+    },
+    {
+     "id": "N05",
+     "text": "Where is the admission test?",
+     "spelled": false
+    },
+    {
+     "id": "N06",
+     "text": "When are the results released?",
+     "spelled": false
+    },
+    {
+     "id": "N07",
+     "text": "What programs do you offer?",
+     "spelled": false
+    },
+    {
+     "id": "N08",
+     "text": "How much is the tuition for BSIT?",
+     "spelled": false
+    },
+    {
+     "id": "N09",
+     "text": "Is there a scholarship for new students?",
+     "spelled": false
+    },
+    {
+     "id": "N10",
+     "text": "When is the orientation?",
+     "spelled": false
+    },
+    {
+     "id": "N11",
+     "text": "Where do I get my ID?",
+     "spelled": false
+    },
+    {
+     "id": "N12",
+     "text": "Where do I get my class schedule?",
+     "spelled": false
+    },
+    {
+     "id": "N13",
+     "text": "Where is the College of Engineering?",
+     "spelled": false
+    },
+    {
+     "id": "N14",
+     "text": "Is there a dormitory?",
+     "spelled": false
+    },
+    {
+     "id": "N15",
+     "text": "How much is the dormitory fee?",
+     "spelled": false
+    },
+    {
+     "id": "N16",
+     "text": "Do you support students with disabilities?",
+     "spelled": false
+    }
+   ]
+  },
+  {
+   "id": "s20",
+   "title": "IT services, portal and Wi-Fi",
+   "questions": [
+    {
+     "id": "I01",
+     "text": "Is there campus Wi-Fi?",
+     "spelled": false
+    },
+    {
+     "id": "I02",
+     "text": "What is the Wi-Fi password?",
+     "spelled": false
+    },
+    {
+     "id": "I03",
+     "text": "Where can I charge my phone?",
+     "spelled": false
+    },
+    {
+     "id": "I04",
+     "text": "I forgot my password.",
+     "spelled": false
+    },
+    {
+     "id": "I05",
+     "text": "How do I log in to the student portal?",
+     "spelled": false
+    },
+    {
+     "id": "I06",
+     "text": "Can I check my grades online?",
+     "spelled": false
+    },
+    {
+     "id": "I07",
+     "text": "My account is locked.",
+     "spelled": false
+    },
+    {
+     "id": "I08",
+     "text": "What is your school email?",
+     "spelled": false
+    },
+    {
+     "id": "I09",
+     "text": "Where is the computer laboratory?",
+     "spelled": false
+    },
+    {
+     "id": "I10",
+     "text": "Can I use this computer?",
+     "spelled": false
+    },
+    {
+     "id": "I11",
+     "text": "Is the printer working?",
+     "spelled": false
+    },
+    {
+     "id": "I12",
+     "text": "How much is printing?",
+     "spelled": false
+    },
+    {
+     "id": "I13",
+     "text": "Is the internet down?",
+     "spelled": false
+    },
+    {
+     "id": "I14",
+     "text": "Can I borrow a projector?",
+     "spelled": false
+    },
+    {
+     "id": "I15",
+     "text": "Where do I submit my online requirements?",
+     "spelled": false
+    },
+    {
+     "id": "I16",
+     "text": "What platform do we use for class?",
+     "spelled": false
+    }
+   ]
+  },
+  {
+   "id": "s21",
+   "title": "Internship, OJT and thesis",
+   "questions": [
+    {
+     "id": "J01",
+     "text": "Where is your OJT?",
+     "spelled": false
+    },
+    {
+     "id": "J02",
+     "text": "How many hours is the OJT?",
+     "spelled": false
+    },
+    {
+     "id": "J03",
+     "text": "When does the OJT start?",
+     "spelled": false
+    },
+    {
+     "id": "J04",
+     "text": "Who is your OJT coordinator?",
+     "spelled": true
+    },
+    {
+     "id": "J05",
+     "text": "What are the requirements for OJT?",
+     "spelled": false
+    },
+    {
+     "id": "J06",
+     "text": "What is your thesis title?",
+     "spelled": false
+    },
+    {
+     "id": "J07",
+     "text": "Who is your thesis adviser?",
+     "spelled": true
+    },
+    {
+     "id": "J08",
+     "text": "Who are your thesis members?",
+     "spelled": true
+    },
+    {
+     "id": "J09",
+     "text": "When is the thesis proposal?",
+     "spelled": false
+    },
+    {
+     "id": "J10",
+     "text": "When is the final defense?",
+     "spelled": false
+    },
+    {
+     "id": "J11",
+     "text": "Where is the defense?",
+     "spelled": false
+    },
+    {
+     "id": "J12",
+     "text": "Did you pass the proposal?",
+     "spelled": false
+    },
+    {
+     "id": "J13",
+     "text": "What revisions do you need?",
+     "spelled": false
+    },
+    {
+     "id": "J14",
+     "text": "How many chapters do you have?",
+     "spelled": false
+    },
+    {
+     "id": "J15",
+     "text": "When is the thesis submission?",
+     "spelled": false
+    },
+    {
+     "id": "J16",
+     "text": "Where do I submit the final copy?",
+     "spelled": false
+    },
+    {
+     "id": "J17",
+     "text": "How many copies do I need?",
+     "spelled": false
+    },
+    {
+     "id": "J18",
+     "text": "What is your capstone about?",
+     "spelled": false
+    }
+   ]
+  },
+  {
+   "id": "s22",
+   "title": "Campus rules, security and lost items",
+   "questions": [
+    {
+     "id": "U01",
+     "text": "Please show your ID.",
+     "spelled": false
+    },
+    {
+     "id": "U02",
+     "text": "Are you a student here?",
+     "spelled": false
+    },
+    {
+     "id": "U03",
+     "text": "Who are you looking for?",
+     "spelled": false
+    },
+    {
+     "id": "U04",
+     "text": "What is the purpose of your visit?",
+     "spelled": false
+    },
+    {
+     "id": "U05",
+     "text": "Please sign the logbook.",
+     "spelled": false
+    },
+    {
+     "id": "U06",
+     "text": "Where is the guard house?",
+     "spelled": false
+    },
+    {
+     "id": "U07",
+     "text": "I lost my pen.",
+     "spelled": false
+    },
+    {
+     "id": "U08",
+     "text": "I found a pen.",
+     "spelled": false
+    },
+    {
+     "id": "U09",
+     "text": "Is this yours?",
+     "spelled": false
+    },
+    {
+     "id": "U10",
+     "text": "Where is the lost and found?",
+     "spelled": false
+    },
+    {
+     "id": "U11",
+     "text": "What is the dress code?",
+     "spelled": false
+    },
+    {
+     "id": "U12",
+     "text": "Do I need to wear a uniform today?",
+     "spelled": false
+    },
+    {
+     "id": "U13",
+     "text": "Can I bring a visitor?",
+     "spelled": false
+    },
+    {
+     "id": "U14",
+     "text": "What time does the gate close?",
+     "spelled": false
+    },
+    {
+     "id": "U15",
+     "text": "Is smoking allowed?",
+     "spelled": false
+    },
+    {
+     "id": "U16",
+     "text": "Is food allowed in the room?",
+     "spelled": false
+    },
+    {
+     "id": "U17",
+     "text": "What is the rule on late arrival?",
+     "spelled": false
+    },
+    {
+     "id": "U18",
+     "text": "Where do I report a problem?",
+     "spelled": false
+    },
+    {
+     "id": "U19",
+     "text": "Please follow the rules.",
+     "spelled": false
+    }
+   ]
+  },
+  {
+   "id": "s23",
+   "title": "Social life, sports and wellness",
+   "questions": [
+    {
+     "id": "Z01",
+     "text": "Do you have friends here?",
+     "spelled": false
+    },
+    {
+     "id": "Z02",
+     "text": "Who is your best friend?",
+     "spelled": true
+    },
+    {
+     "id": "Z03",
+     "text": "What do you do on weekends?",
+     "spelled": false
+    },
+    {
+     "id": "Z04",
+     "text": "Do you play sports?",
+     "spelled": false
+    },
+    {
+     "id": "Z05",
+     "text": "What sport do you like?",
+     "spelled": false
+    },
+    {
+     "id": "Z06",
+     "text": "Where is the gym?",
+     "spelled": false
+    },
+    {
+     "id": "Z07",
+     "text": "When are the intramurals?",
+     "spelled": false
+    },
+    {
+     "id": "Z08",
+     "text": "Which team are you in?",
+     "spelled": false
+    },
+    {
+     "id": "Z09",
+     "text": "Do you want to join us?",
+     "spelled": false
+    },
+    {
+     "id": "Z10",
+     "text": "Let's play basketball.",
+     "spelled": false
+    },
+    {
+     "id": "Z11",
+     "text": "Where do you hang out?",
+     "spelled": true
+    },
+    {
+     "id": "Z12",
+     "text": "Do you want to go home together?",
+     "spelled": false
+    },
+    {
+     "id": "Z13",
+     "text": "Let's study together.",
+     "spelled": false
+    },
+    {
+     "id": "Z14",
+     "text": "Let's take a picture.",
+     "spelled": false
+    },
+    {
+     "id": "Z15",
+     "text": "Let's have lunch.",
+     "spelled": false
+    },
+    {
+     "id": "Z16",
+     "text": "Do you like the campus?",
+     "spelled": false
+    },
+    {
+     "id": "Z17",
+     "text": "Are you tired?",
+     "spelled": false
+    },
+    {
+     "id": "Z18",
+     "text": "Is there a guidance counselor?",
+     "spelled": false
+    },
+    {
+     "id": "Z19",
+     "text": "Can I talk to someone?",
+     "spelled": false
+    }
+   ]
+  }
+ ]
+}

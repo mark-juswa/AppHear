@@ -216,4 +216,16 @@ class SpelledAnswersTest {
         // A name spelled over two parts still matches as a whole ("SAN VICENTE").
         assertEquals("San Vicente", SpelledAnswers.local("SAN VICENTE", AnswerKind.PLACE, "Where are you from?", school).value)
     }
+
+    /** The demo's question guide (Q&A bank sections) marks exactly the questions the interpreter expects to be spelled. */
+    @Test fun demoQuestionGuideMatchesTheBank() {
+        val guide = JsonParser.parseString(File("src/main/assets/guided_demo/question_bank_v1.json").readText()).asJsonObject
+        val questions = guide["sections"].asJsonArray.flatMap { it.asJsonObject["questions"].asJsonArray.map { q -> q.asJsonObject } }
+        assertEquals(560, questions.size)
+        for (q in questions) {
+            val text = q["text"].asString
+            assertEquals(text, q["spelled"].asBoolean, kind(text) != null)
+            assertFalse(text, '{' in text)
+        }
+    }
 }

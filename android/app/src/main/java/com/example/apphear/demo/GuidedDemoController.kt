@@ -963,7 +963,9 @@ class GuidedDemoController(
                 card.demoOverline.setText(R.string.guided_demo_live_overline)
                 card.demoTitle.text = live.title
                 card.demoBody.text = context.getString(R.string.guided_demo_live_body,
-                    live.questions.joinToString("\n") { "\u2022 " + it.phrasings.first() })
+                    live.questions.joinToString("\n") { q ->
+                        "\u2022 " + q.phrasings.first() + if (q.spell) context.getString(R.string.guided_demo_live_spelled) else ""
+                    })
                 list.addView(pill(context.getString(R.string.guided_demo_live_listen)) { cardOpen = false; renderCard(); flow.listen() })
                 list.addView(pill(context.getString(R.string.guided_demo_another)) { chooseAnother() })
                 list.addView(pill(context.getString(R.string.guided_demo_stop)) { stopDemo() })
@@ -973,7 +975,9 @@ class GuidedDemoController(
                 card.demoOverline.setText(R.string.guided_demo_pick_overline)
                 card.demoTitle.setText(R.string.guided_demo_pick_title)
                 card.demoBody.setText(R.string.guided_demo_pick_body)
-                settings.topics().forEach { t -> list.addView(pill(t.title) { start(t) }) }
+                // turnInterpreter: the team's Q&A bank sections replace the scripted topics (questions only).
+                val topics = if (BuildConfig.TURN_INTERPRETER_ENABLED) settings.questionBank() else settings.topics()
+                topics.forEach { t -> list.addView(pill(t.title) { start(t) }) }
                 settings.scenarios().forEach { scenario -> list.addView(pill(scenario.title) { start(scenario) }) }
                 addRecordingPills(list)
                 list.addView(pill(context.getString(R.string.guided_demo_close)) { cardOpen = false; renderCard() })
