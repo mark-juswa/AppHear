@@ -23,6 +23,10 @@
     <string name="guided_demo_another">CHOOSE ANOTHER</string>
     <string name="guided_demo_stop">BACK TO NORMAL RECOGNITION</string>
     <string name="guided_demo_close">CLOSE</string>
+    <!-- turnInterpreter: a topic is a question guide; answers come from recognition, not a script. -->
+    <string name="guided_demo_live_overline">LIVE: ANSWERS COME FROM SIGNING</string>
+    <string name="guided_demo_live_body">Ask any of these. The signer answers by signing or fingerspelling; the app shows what it read and what the AI inferred.\n%1$s</string>
+    <string name="guided_demo_live_listen">ASK A QUESTION</string>
 
     <string name="guided_demo_settings_title">Guided conversation demo</string>
     <string name="guided_demo_settings_body">Adds a scenarios button to the sign recognition screen; a chosen scenario follows its script. Tap On/Off to switch it, or tap here for the demo options.</string>

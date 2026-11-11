@@ -9,6 +9,7 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.core.view.isVisible
+import com.example.apphear.BuildConfig
 import com.example.apphear.R
 import com.example.apphear.conversation.ConversationTimeline
 import com.example.apphear.conversation.flow2.FlowPhase
@@ -111,6 +112,11 @@ class GuidedDemoController(
 
     /** Question-based demo: the topic whose questions may be asked in any order (null for a sequential scenario). */
     private var topic: DemoTopic? = null
+    /**
+     * turnInterpreter: a topic shown as a question guide only. Nothing is scripted: the real conversation runs
+     * ([active] stays false), so answers come from what the signer signs or fingerspells.
+     */
+    private var liveTopic: DemoTopic? = null
     private var answered = 0
     /** Shown in the sheet while it matters: "not in this conversation", "matching...". */
     var notice: String? = null
@@ -678,6 +684,7 @@ class GuidedDemoController(
 
     private fun start(scenario: DemoScenario) {
         clearRun()
+        liveTopic = null
         history.clear()
         avatarFor.clear()
         flow.reset()
@@ -691,8 +698,22 @@ class GuidedDemoController(
 
     /** Question-based topic: open-ended; each answer is followed by another open question. */
     private fun start(bank: DemoTopic) {
+        if (BuildConfig.TURN_INTERPRETER_ENABLED) return startLive(bank)
         start(DemoScenario(bank.id, bank.title, "topic", listOf(OPEN_QUESTION)))
         topic = bank
+    }
+
+    /** turnInterpreter: a fresh conversation with the topic's questions on the card; recognition answers. */
+    private fun startLive(bank: DemoTopic) {
+        clearRun()
+        run = null
+        history.clear()
+        avatarFor.clear()
+        flow.reset()
+        liveTopic = bank
+        cardOpen = true
+        ConversationTimeline.mark("demo_live_topic", "id" to bank.id)
+        renderAll()
     }
 
     /** Forgets the current run's matching, spelling mode and notices. */
@@ -707,6 +728,7 @@ class GuidedDemoController(
 
     private fun chooseAnother() {
         clearRun()
+        liveTopic = null
         run = null
         flow.reset()
         renderAll()
@@ -714,6 +736,7 @@ class GuidedDemoController(
 
     private fun stopDemo() {
         clearRun()
+        liveTopic = null
         run = null
         cardOpen = false
         flow.reset()
@@ -934,7 +957,18 @@ class GuidedDemoController(
         val bank = topic
         val list = card.demoScenarioList
         list.removeAllViews()
+        val live = liveTopic
         when {
+            current == null && live != null -> {
+                card.demoOverline.setText(R.string.guided_demo_live_overline)
+                card.demoTitle.text = live.title
+                card.demoBody.text = context.getString(R.string.guided_demo_live_body,
+                    live.questions.joinToString("\n") { "\u2022 " + it.phrasings.first() })
+                list.addView(pill(context.getString(R.string.guided_demo_live_listen)) { cardOpen = false; renderCard(); flow.listen() })
+                list.addView(pill(context.getString(R.string.guided_demo_another)) { chooseAnother() })
+                list.addView(pill(context.getString(R.string.guided_demo_stop)) { stopDemo() })
+                list.addView(pill(context.getString(R.string.guided_demo_close)) { cardOpen = false; renderCard() })
+            }
             current == null -> {
                 card.demoOverline.setText(R.string.guided_demo_pick_overline)
                 card.demoTitle.setText(R.string.guided_demo_pick_title)
