@@ -197,4 +197,13 @@ class SpelledAnswersTest {
         val stats = SpelledAnswers.local("STATISTCS", AnswerKind.SUBJECT, "What subjects are you taking?", school)
         assertEquals("I'm taking Statistics.", stats.sentence)
     }
+
+    /** Auto-say: a spelled answer is said by itself only when there is nothing to choose. */
+    @Test fun onlyAnswersWithOneReadingAreSaidAutomatically() {
+        assertFalse(SpelledAnswers.local("CRIMNOLGY", AnswerKind.PROGRAM, "What is your course?", school).needsChoice)
+        assertFalse(SpelledAnswers.local("LES", AnswerKind.NAME, "Who is your adviser?", school).needsChoice)
+        assertFalse(SpelledAnswers.local("ZYXWQ", AnswerKind.PROGRAM, "What is your course?", school).needsChoice)
+        assertTrue(SpelledAnswers.local("IT", AnswerKind.PROGRAM, "What is your course?", school).needsChoice)
+        assertTrue(SpelledAnswers.local("BSIT", AnswerKind.PROGRAM, "What is your course?", school).needsChoice)
+    }
 }

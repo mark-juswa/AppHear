@@ -173,7 +173,10 @@ data class SpelledInterpretation(
     val unsure: Boolean,
     /** Choices for the confirm step: the suggestion first, other matches, then the letters as signed. */
     val options: List<SpelledOption>,
-)
+) {
+    /** The signer must pick at SAY IT (other readings fit); otherwise it may be said automatically. */
+    val needsChoice: Boolean get() = unsure && options.size > 1
+}
 
 object SpelledAnswers {
     /** "CRIMNOLGY" -> "Crimnolgy"; "SAN VICENTE" -> "San Vicente". */

@@ -55,7 +55,7 @@ class RecognitionToolsBar(context: Context, private val binding: ActivityRecogni
         val anything = trayButtons.any { it.visibility == View.VISIBLE }
         if (binding.btnToolsExpand.isVisible != anything) binding.btnToolsExpand.isVisible = anything
         val showTray = anything && expanded
-        if (binding.recognitionToolsMore.isVisible != showTray) binding.recognitionToolsMore.isVisible = showTray
+        SmoothCollapse.set(binding.recognitionToolsMore, showTray)
     }
 
     private companion object {

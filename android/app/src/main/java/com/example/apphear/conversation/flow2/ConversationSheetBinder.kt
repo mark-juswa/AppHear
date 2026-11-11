@@ -41,13 +41,26 @@ class ConversationSheetBinder(
 
     private val context = binding.root.context
     private var shownHistory: List<Exchange>? = null
+    /**
+     * The signed words whose details (the "Signed:" line and the use-signed chip) are open. Hidden by default
+     * so the sentence stands alone; tapping the sentence shows what was actually signed, tapping again hides it.
+     */
+    private var detailsFor: String? = null
+    private var redraw: (() -> Unit)? = null
 
     init {
         // History can make the expanded sheet tall; keep it to 40% of the screen and scroll inside.
         binding.expandableContent.getChildAt(0).addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
             if (bottom - top != oldBottom - oldTop) binding.expandableContent.post(::boundExpandedHeight)
         }
+        binding.sentenceText.setOnClickListener {
+            val words = shownWords ?: return@setOnClickListener
+            detailsFor = if (detailsFor == words) null else words
+            redraw?.invoke()
+        }
     }
+    /** The signed words of the message whose sentence is on screen (null when none can show details). */
+    private var shownWords: String? = null
     private val wave: Drawable? = ContextCompat.getDrawable(context, R.drawable.soundwaves)?.mutate()?.apply {
         val size = (28 * context.resources.displayMetrics.density).toInt()
         setBounds(0, 0, size, size)
@@ -60,6 +73,7 @@ class ConversationSheetBinder(
      */
     fun render(s: FlowState, editorOpen: Boolean, avatarNote: String? = null, autoSaySeconds: Int? = null,
                detectionHeld: Boolean = false, spelling: Boolean = false, demo: Demo? = null) {
+        redraw = { render(s, editorOpen, avatarNote, autoSaySeconds, detectionHeld, spelling, demo) }
         val countdown = autoSaySeconds?.takeIf { !editorOpen && s.phase == FlowPhase.READY && s.message != null }
         val action = if (demo?.sayItPill == true && !editorOpen) PrimaryAction.SAY_IT else ConversationFlow.primaryAction(s)
         renderOverline(s, editorOpen)
@@ -178,6 +192,7 @@ class ConversationSheetBinder(
         val message = s.message
         // Demo: the scripted sentence sits under a neutral heading (it was not recognized), with no glosses.
         binding.recognizedLabel.setText(if (demo) R.string.guided_demo_message_label else R.string.recognized_label)
+        shownWords = null
         if (demo) {
             chip.visibility = View.GONE
             signed.visibility = View.GONE
@@ -200,8 +215,10 @@ class ConversationSheetBinder(
                 signed.text = note
                 signed.movementMethod = null
             }
-            signed.visibility = View.VISIBLE
-            chip.visibility = View.VISIBLE
+            shownWords = message.signedWords
+            val open = detailsFor == message.signedWords
+            signed.visibility = if (open) View.VISIBLE else View.GONE
+            chip.visibility = if (open) View.VISIBLE else View.GONE
             chip.setText(if (message.preferSigned) R.string.conversation_v2_use_sentence else R.string.conversation_v2_use_signed)
             chip.setBackgroundResource(R.drawable.recognition_reply_chip)
             chip.setTextColor(0xFFD9F5ED.toInt())
@@ -245,8 +262,10 @@ class ConversationSheetBinder(
             signed.text = line
             signed.movementMethod = if (editable) LinkMovementMethod.getInstance() else null
         }
-        signed.visibility = View.VISIBLE
-        chip.visibility = if (message.suggestion != null) View.VISIBLE else View.GONE
+        shownWords = message.signedWords
+        val open = detailsFor == message.signedWords
+        signed.visibility = if (open) View.VISIBLE else View.GONE
+        chip.visibility = if (open && message.suggestion != null) View.VISIBLE else View.GONE
         chip.setText(if (message.preferSigned) R.string.conversation_v2_use_sentence else R.string.conversation_v2_use_signed)
         chip.setBackgroundResource(R.drawable.recognition_reply_chip)
         chip.setTextColor(0xFFD9F5ED.toInt())

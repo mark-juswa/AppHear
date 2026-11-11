@@ -196,8 +196,8 @@ class RecognitionActivity : AppCompatActivity() {
             finish()
         }
         binding.dragHandleWrapper.setOnClickListener {
-            binding.expandableContent.visibility =
-                if (binding.expandableContent.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+            com.example.apphear.ui.recognition.SmoothCollapse.set(binding.expandableContent,
+                !com.example.apphear.ui.recognition.SmoothCollapse.isOpen(binding.expandableContent), slideUp = false)
         }
         cameraExecutor = Executors.newSingleThreadExecutor()
         if(BuildConfig.RECOGNITION_COORDINATION_ENABLED) {
@@ -317,6 +317,9 @@ class RecognitionActivity : AppCompatActivity() {
         val flow = com.example.apphear.conversation.flow2.ConversationFlowController(this, binding,
             object : com.example.apphear.conversation.flow2.ConversationFlowController.Host {
                 override fun sayIt() = speakRecognizedSentence()
+                override fun saySpelling(sentence: String) {
+                    if (coordination?.confirmAndSay(sentence) != true) speakRecognizedSentence()
+                }
                 override fun speak(text: String, onDone: () -> Unit) = speechPlayer.speak(text, onDone)
                 override fun stopSpeaking() = speechPlayer.stop()
                 override fun clearSignedWords() = clearRecognized()
@@ -1310,7 +1313,7 @@ class RecognitionActivity : AppCompatActivity() {
     private fun installModeToolbar() {
         binding.modeToolsToggle.visibility = View.VISIBLE
         binding.modeToolsToggle.setOnClickListener {
-            val open = binding.modeToolsGroup.visibility != View.VISIBLE
+            val open = !com.example.apphear.ui.recognition.SmoothCollapse.isOpen(binding.modeToolsGroup)
             ConversationTimeline.tap("recognition", if (open) "mode_tools_open" else "mode_tools_close")
             setModeToolbarOpen(open)
         }
@@ -1322,7 +1325,7 @@ class RecognitionActivity : AppCompatActivity() {
     }
 
     private fun setModeToolbarOpen(open: Boolean) {
-        binding.modeToolsGroup.visibility = if (open) View.VISIBLE else View.GONE
+        com.example.apphear.ui.recognition.SmoothCollapse.set(binding.modeToolsGroup, open)
         binding.modeToolsToggle.setBackgroundResource(if (open) R.drawable.circle_btn_selected else R.drawable.circle_btn_white)
         binding.modeToolsToggle.contentDescription =
             getString(if (open) R.string.mode_toolbar_hide else R.string.mode_toolbar_show)
@@ -1468,6 +1471,8 @@ class RecognitionActivity : AppCompatActivity() {
             (binding.glossText.parent as View).visibility = View.VISIBLE
             if (active) {
                 binding.glossText.text = s.currentLetter.ifBlank { getString(R.string.gloss_placeholder) }
+                // A hand forming letters is still spelling: auto-say waits until it stops.
+                if (s.currentLetter.isNotBlank()) conversationFlow?.signingActivity()
                 binding.altText.visibility = View.GONE
                 val spelling = s.confirmed + s.preview
                 conversationFlow?.signedWordsChanged(spelling.trim(), spelling = true)

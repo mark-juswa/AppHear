@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- SmoothCollapse: the open/closed state a section is animating to. -->
+    <item name="smoothCollapseTarget" type="id" />
+</resources>

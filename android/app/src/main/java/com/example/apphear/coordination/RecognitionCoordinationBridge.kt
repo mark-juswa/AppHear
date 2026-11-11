@@ -136,30 +136,9 @@ internal class RecognitionCoordinationBridge(
         if(choices.isEmpty()) dialog.setMessage(text)
         else dialog.setSingleChoiceItems(choices.map { it.first }.toTypedArray(),0) { _,which -> picked=which }
         dialog.setPositiveButton(if(withSpeech) "Confirm and hear" else "Confirm") { _,_ ->
-                dispatch {
-                    val engine=runtime() ?: return@dispatch
-                    val now=engine.snapshot
-                    if(!active || ticket!=generation || now.mode!=RecognitionMode.FINGERSPELL ||
-                        now.preview!=before.preview || now.confirmed!=before.confirmed) {
-                        main { Toast.makeText(context,"Spelling changed. Review it again.",Toast.LENGTH_SHORT).show() }
-                        return@dispatch
-                    }
-                    val bound=policy.state.boundHearingTurnId
-                    if(now.preview.isNotBlank()) engine.confirm()
-                    val raw=engine.snapshot.confirmed
-                    policy.complete(raw); apply(RecognitionMode.WORD)
-                    main {
-                        if(active && ticket==generation) {
-                            val recorded=ConversationPhraseAssist.recordConfirmedSpelling(raw,bound)
-                            if(!recorded && ConversationPhraseAssist.enabled)
-                                Toast.makeText(context,"Spelling kept; the newer question was left unchanged.",Toast.LENGTH_SHORT).show()
-                            val said=choices.getOrNull(picked)?.second
-                            if(choices.isNotEmpty()) ConversationTimeline.mark("spelled_answer_said","option" to picked,
-                                "of" to choices.size)
-                            if(withSpeech) speak(said ?: raw)
-                        }
-                    }
-                }
+                val said=choices.getOrNull(picked)?.second
+                if(choices.isNotEmpty()) ConversationTimeline.mark("spelled_answer_said","option" to picked,"of" to choices.size)
+                finish(before,ticket,said,withSpeech)
             }
             .setNegativeButton(android.R.string.cancel,null)
         if(offerDiscard) dialog.setNeutralButton("Discard draft") { _,_ ->
@@ -172,6 +151,40 @@ internal class RecognitionCoordinationBridge(
             }
         }
         dialog.show()
+    }
+
+    /** turnInterpreter auto-say: confirms the spelling on screen and says [sentence]; false when not spelling. */
+    fun confirmAndSay(sentence: String): Boolean {
+        val before=runtime()?.snapshot ?: return false
+        if(!active || before.mode!=RecognitionMode.FINGERSPELL || (before.confirmed+before.preview).isBlank()) return false
+        ConversationTimeline.mark("spelled_answer_said","option" to "auto")
+        finish(before,generation,sentence,withSpeech=true)
+        return true
+    }
+
+    /** Confirm the spelling [before] showed, return to WORD, record it for Context Assist and say [said] (else the letters). */
+    private fun finish(before: com.example.apphear.fingerspelling.FingerspellSnapshot, ticket: Int, said: String?, withSpeech: Boolean) {
+        dispatch {
+            val engine=runtime() ?: return@dispatch
+            val now=engine.snapshot
+            if(!active || ticket!=generation || now.mode!=RecognitionMode.FINGERSPELL ||
+                now.preview!=before.preview || now.confirmed!=before.confirmed) {
+                main { Toast.makeText(context,"Spelling changed. Review it again.",Toast.LENGTH_SHORT).show() }
+                return@dispatch
+            }
+            val bound=policy.state.boundHearingTurnId
+            if(now.preview.isNotBlank()) engine.confirm()
+            val raw=engine.snapshot.confirmed
+            policy.complete(raw); apply(RecognitionMode.WORD)
+            main {
+                if(active && ticket==generation) {
+                    val recorded=ConversationPhraseAssist.recordConfirmedSpelling(raw,bound)
+                    if(!recorded && ConversationPhraseAssist.enabled)
+                        Toast.makeText(context,"Spelling kept; the newer question was left unchanged.",Toast.LENGTH_SHORT).show()
+                    if(withSpeech) speak(said ?: raw)
+                }
+            }
+        }
     }
 
     private fun render() {

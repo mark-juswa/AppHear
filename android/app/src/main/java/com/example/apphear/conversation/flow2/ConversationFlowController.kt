@@ -43,6 +43,8 @@ class ConversationFlowController(
     interface Host {
         /** Runs the existing Hear path, which ends in [sayText] with the final wording. */
         fun sayIt()
+        /** turnInterpreter auto-say: confirms the spelling on screen and says [sentence] (no review dialog). */
+        fun saySpelling(sentence: String)
         fun speak(text: String, onDone: () -> Unit)
         fun stopSpeaking()
         fun clearSignedWords()
@@ -536,8 +538,8 @@ class ConversationFlowController(
     }
 
     private fun render() {
-        val canSay = ConversationFlow.autoSayAllowed(state, editorOpen, messageIsSpelling, demo?.active == true,
-            stopped, removalDialog != null)
+        val canSay = ConversationFlow.autoSayAllowed(state, editorOpen, messageIsSpelling && !spellingSayable(),
+            demo?.active == true, stopped, removalDialog != null)
         val ready = state.message?.let { !it.building || it.preferSigned } != false
         autoSay?.update(state.message?.signedWords, canSay = canSay, ready = ready)
         val armState = listOf(canSay, ready, state.message != null, autoSay?.holding == true)
@@ -568,8 +570,22 @@ class ConversationFlowController(
     /** The auto-say countdown ran out: the same path as tapping SAY IT. */
     private fun autoSayNow() {
         if (state.phase != FlowPhase.READY || state.message == null || editorOpen || stopped) return
-        ConversationTimeline.mark("auto_say")
-        if (demo?.active == true) ConversationFlow.displayedMessage(state)?.let(::sayText) else host.sayIt()
+        ConversationTimeline.mark("auto_say", "spelling" to messageIsSpelling)
+        when {
+            demo?.active == true -> ConversationFlow.displayedMessage(state)?.let(::sayText)
+            messageIsSpelling -> ConversationFlow.displayedMessage(state)?.let(host::saySpelling)
+            else -> host.sayIt()
+        }
+    }
+
+    /**
+     * turnInterpreter: a spelled answer may be said automatically once its sentence is on screen and nothing
+     * is left to choose (one reading fits). Otherwise SAY IT opens the choice, as before.
+     */
+    private fun spellingSayable(): Boolean {
+        val message = state.message ?: return false
+        if (message.suggestion == null || message.building) return false
+        return interpreter?.interpretationFor(message.signedWords)?.needsChoice == false
     }
 
     private fun micPermitted() = ContextCompat.checkSelfPermission(activity, Manifest.permission.RECORD_AUDIO) ==
