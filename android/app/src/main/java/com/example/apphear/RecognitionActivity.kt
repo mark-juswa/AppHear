@@ -755,7 +755,13 @@ class RecognitionActivity : AppCompatActivity() {
                                     true
                                 } else {
                                     if (spelling == null && selectedRecognitionMode == RecognitionMode.FINGERSPELL) true
-                                    else { spelling?.recordWordCadence(observation); false }
+                                    else {
+                                        spelling?.recordWordCadence(observation)
+                                        // turnInterpreter: held letters in WORD mode switch to FINGERSPELL by themselves.
+                                        if (BuildConfig.TURN_INTERPRETER_ENABLED && conversationFlow?.demoActive != true &&
+                                            spelling?.watch(observation) == true) coordination?.spellingSeen()
+                                        false
+                                    }
                                 }
                             } else null,
                         ) { failure ->

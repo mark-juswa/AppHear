@@ -5761,3 +5761,14 @@ programs n=925 top-1 99 %, wrong-and-sure 0.0 %; abbreviations n=450 top-3 95 %,
 Unit tests 486/493: the 7 failures are the pre-existing avatar GLB tests. Private APK
 I:/AppHear-Orchestrator/apks/apphear-livelab-interpreter-private-v1.apk (com.example.apphear.livelab); not yet on
 the phone. Not done: spelled words joining a WORD sentence (step 2), guided demo unchanged.
+
+## Recognition orchestrator step 2 part 1 + auto-say fix - 2026-11-11
+
+Same branch. Auto-say: the 3-second countdown never appeared in a guided demo started while fingerspelling was on
+(phone log: auto_say_state can=false spelling=true); the rule is now one tested function (commit 716afee5).
+Offline study (tools/orchestrator/arbitration_study.py, held-out signers, other half of fit): letters held in place
++ changing hand shape finds 99 % of held-letter phrases (median 2.4 s) with false alarms on 0.4-0.6 % of word signs;
+natural-speed spelling is not found. Built as SpellingSpotter: in WORD mode the Live fingerspelling runtime watches
+and the coordinator switches to FINGERSPELL by itself, keeping the letters read (details:
+docs/recognition-orchestrator-plan.md section 10). Unit tests 495/502 (7 = pre-existing avatar GLB tests). APK
+I:/AppHear-Orchestrator/apks/apphear-livelab-interpreter-private-v2.apk; not on the phone yet.

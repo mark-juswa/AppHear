@@ -109,4 +109,14 @@ class RecognitionCoordinatorTest {
         val q=policy(RecognitionMode.FINGERSPELL); q.context(null,""); q.context(10,"What is your name?")
         assertNull(q.state.boundHearingTurnId) // A later question cannot claim an already-open capture.
     }
+    @Test fun noticedSpellingSwitchesUnlessTheSignerChoseAModeThisTurn() {
+        val p=policy(); p.context(1,"How are you?")
+        assertEquals(RecognitionMode.FINGERSPELL,p.spellingSeen()); assertTrue(p.state.automatic)
+        assertNull(p.spellingSeen()) // already spelling
+        p.complete("LIB"); assertEquals(RecognitionMode.WORD,p.state.mode)
+        p.manual(RecognitionMode.WORD)
+        assertNull(p.spellingSeen()) // the signer chose WORD by hand this turn
+        p.context(2,"Where are you going?")
+        assertEquals(RecognitionMode.FINGERSPELL,p.spellingSeen())
+    }
 }

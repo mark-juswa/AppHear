@@ -40,6 +40,8 @@ class RecognitionCoordinator(rules: List<ContextModeRule>, initial: RecognitionM
     private var started = false
     private var automatic = false
     private var lastConfirmed = ""
+    /** The signer picked a mode by hand during this hearing turn: nothing switches by itself until the next. */
+    private var manualThisTurn = false
     @Volatile var state = snapshot(); private set
 
     fun classify(text: String): SpellingIntent? {
@@ -56,7 +58,7 @@ class RecognitionCoordinator(rules: List<ContextModeRule>, initial: RecognitionM
         }
         if (id < highestTurn || id <= closedThrough) return
         if (id != turnId) {
-            highestTurn = id; turnId = id; hint = classify(text)
+            highestTurn = id; turnId = id; hint = classify(text); manualThisTurn = false
             started = mode == RecognitionMode.FINGERSPELL
         }
         if (bindInitialContext) { boundTurn = id; bindInitialContext = false }
@@ -83,10 +85,21 @@ class RecognitionCoordinator(rules: List<ContextModeRule>, initial: RecognitionM
     /** Explicit override wins for the entire current turn, including delayed provider updates. */
     fun manual(next: RecognitionMode): RecognitionMode? {
         turnId?.let { consumedThrough = maxOf(consumedThrough, it) }
-        bindInitialContext = false; automatic = false
+        bindInitialContext = false; automatic = false; manualThisTurn = true
         if (next == mode) { publish(); return null }
         mode = next; boundTurn = if (next == RecognitionMode.FINGERSPELL) turnId else null
         started = true; readySeen = false; publish(); return next
+    }
+
+    /**
+     * turnInterpreter: the hands show fingerspelling while in WORD (letters held in place, see SpellingSpotter).
+     * Switches unless the signer chose a mode by hand during this turn.
+     */
+    fun spellingSeen(): RecognitionMode? {
+        if (mode != RecognitionMode.WORD || manualThisTurn) return null
+        mode = RecognitionMode.FINGERSPELL; automatic = true; started = true; boundTurn = turnId
+        turnId?.let { consumedThrough = maxOf(consumedThrough, it) }
+        publish(); return mode
     }
 
     fun complete(actualConfirmedText: String): RecognitionMode {

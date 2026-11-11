@@ -18,6 +18,11 @@ internal interface FingerspellOwner : AutoCloseable {
     fun consume(observation: PhoneRawObservation, image: ImageProxy)
     /** WORD frame seen while fingerspelling is available (V3 cadence diagnostics). */
     fun recordWordCadence(observation: PhoneRawObservation) {}
+    /**
+     * WORD frame (turnInterpreter): watches for fingerspelling; true when the signer is clearly spelling, and
+     * the letters already read are kept for the switch to FINGERSPELL. False when not supported.
+     */
+    fun watch(observation: PhoneRawObservation): Boolean = false
     /** Single-attempt capture (V3 non-continuous mode only). */
     fun start() {}
     fun finish() {}

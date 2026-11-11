@@ -9,6 +9,8 @@ import com.example.apphear.fingerspelling.RecognitionMode
 import com.example.apphear.fingerspelling.RecognitionModeController
 import com.example.apphear.live.core.LandmarkFrame
 import com.example.apphear.live.fingerspell.FingerspellEngine
+import com.example.apphear.live.fingerspell.FingerspellEvent
+import com.example.apphear.live.fingerspell.SpellingSpotter
 import com.example.apphear.live.fingerspell.FingerspellModels
 import com.example.apphear.live.fingerspell.FingerspellOutput
 import com.example.apphear.live.fingerspell.FingerspellText
@@ -39,6 +41,9 @@ internal class LiveFingerspellRuntime(
     private var frames = 0
     private var active = false
     private var closed = false
+    /** WORD mode: notices fingerspelling (turnInterpreter); [seed] = its letters, kept for the switch. */
+    private val spotter = SpellingSpotter()
+    private var seed: String? = null
 
     @Volatile override var snapshot = FingerspellSnapshot(RecognitionMode.WORD, FingerspellPhase.CAPTURING, "", "", 0, MESSAGE_WORD)
         private set
@@ -47,14 +52,34 @@ internal class LiveFingerspellRuntime(
     @Synchronized override fun select(mode: RecognitionMode) {
         owner.select(mode)
         // Like V3 continuous fingerspelling: a mode switch drops the spelling in progress, keeps confirmed text.
+        // A switch because fingerspelling was noticed keeps the letters already read.
         restart(clearText = true)
+        if (mode == RecognitionMode.FINGERSPELL) applySeed() else seed = null
+        spotter.reset()
         active = fingerspellOwnsFrames && !closed
         log("fingerspell mode=$mode")
         emit(force = true)
     }
 
+    @Synchronized override fun watch(observation: PhoneRawObservation): Boolean {
+        if (fingerspellOwnsFrames || closed) return false
+        val frame = frameOf(observation)
+        val out = engine.onFrame(frame)
+        if (out.events.isNotEmpty()) text.apply(out.events)
+        val letters = out.events.count { it is FingerspellEvent.Letter || it is FingerspellEvent.ReplaceLast }
+        val spelling = spotter.onFrame(frame.tMs, frame.hands, letters)
+        // Letters read during word signs are noise: forget them once no letter came for a while.
+        if (!spotter.lettersRecent && text.text.isNotEmpty()) text.clear()
+        if (!spelling) return false
+        seed = text.text.filter { it in 'A'..'Z' }
+        log("fingerspelling noticed in WORD mode letters=${seed?.length}")
+        spotter.reset()
+        return true
+    }
+
     @Synchronized override fun consume(observation: PhoneRawObservation, image: ImageProxy) {
         if (!fingerspellOwnsFrames || !active || closed) return
+        seed = null
         val out = engine.onFrame(frameOf(observation))
         frames++
         if (out.events.isNotEmpty()) {
@@ -86,6 +111,7 @@ internal class LiveFingerspellRuntime(
     @Synchronized override fun clear() {
         confirmed = ""
         restart(clearText = true)
+        applySeed() // the switch that noticed spelling clears first: keep its letters
         emit(force = true)
     }
 
@@ -102,6 +128,12 @@ internal class LiveFingerspellRuntime(
         closed = true
         active = false
         onClose()
+    }
+
+    private fun applySeed() {
+        seed?.takeIf { it.isNotEmpty() && fingerspellOwnsFrames }?.let { letters ->
+            text.apply(letters.map { FingerspellEvent.Letter(it.toString()) })
+        }
     }
 
     private fun restart(clearText: Boolean) {

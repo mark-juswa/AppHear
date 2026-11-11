@@ -105,4 +105,20 @@ class LiveFingerspellRuntimeTest {
         assertTrue("published ${published.size}", published.size <= 4)
         assertEquals(runtime.snapshot, published.last())
     }
+
+    @Test
+    fun watchingInWordModeNeverShowsLettersAndAStillHandIsNotSpelling() {
+        runtime.select(RecognitionMode.WORD)
+        val before = published.size
+        var noticed = false
+        while (t < 3000) {
+            noticed = runtime.watch(LiveObservations.of(TestFrames.frame(t, right = TestFrames.hand(300f, 250f)), 0)) || noticed
+            t += 66
+        }
+        assertEquals(false, noticed) // letters, but the hand shape never changes: not spelling
+        assertEquals(before, published.size)
+        assertEquals("", runtime.snapshot.preview)
+        runtime.select(RecognitionMode.FINGERSPELL)
+        assertEquals("", runtime.snapshot.preview) // nothing carried over without a noticed spelling
+    }
 }

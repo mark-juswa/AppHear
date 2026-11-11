@@ -271,3 +271,35 @@ Phone checklist (Live Lab APK, demo off, mic on):
 - [ ] "What is your name?" -> the letters as signed, no AI call (logcat `AppHearInterpret`).
 - [ ] Airplane mode: the phone match still appears; no crash.
 - [ ] Use-signed chip -> SAY IT says the letters as before.
+
+## 10. Step 2 (part 1): the app notices fingerspelling by itself (2026-11-11)
+
+Offline study first (`tools/orchestrator/arbitration_study.py`, result
+`I:/AppHear-Orchestrator/evidence/arbitration_study.json`). Held-out signers only; thresholds fitted on one half of
+the signers, numbers below from the other half (172 FSboard DEV phrases, 477 word signs from the 236-word DEV clips;
+FSboard has no body pose, so the word model itself was not run on spelling):
+
+| Detector | Held-letter spelling found | Natural-speed spelling found | False alarms on word signs |
+|---|---|---|---|
+| letter engine commits 2+ letters in 3 s | 100 % (median 2.2 s) | 8 % | 6.5 % natural / 18 % back-to-back |
+| hand stays in place (wrist <= 0.6 hand sizes in 1 s) while its shape changes | 100 % (1.8 s) | 99 % (0.6 s) | 11 % / 8 % |
+| **both** (used) | **99 % (2.4 s)** | 6 % | **0.4 % / 0.6 %** (0.2-0.4 per minute) |
+
+The letter engine also commits 8-12 junk letters per minute while words are signed, so its letters are used only as
+a signal in WORD mode, never shown.
+
+Built (flag `turnInterpreter`): `live/fingerspell/SpellingSpotter` (Kotlin twin of the "both" detector). In WORD
+mode the Live fingerspelling runtime watches every frame (`FingerspellOwner.watch`, no snapshots published); when
+spelling is noticed the coordinator switches to FINGERSPELL (`RecognitionCoordinator.spellingSeen`, timeline
+`mode_spelling_noticed`) and the letters already read are kept. A mode chosen by hand blocks it for the rest of that
+hearing turn; it never runs during a guided demo. Step 1's interpretation then applies as before.
+
+Not yet: switching back to WORD by itself (SAY IT or the pill do it), spelled words joining a WORD sentence, and a
+"hold each letter" hint when the hand looks like natural-speed spelling (the hand-only detector finds 99 % of it).
+No Python/Kotlin parity fixture for the spotter yet (logic mirrored by hand, unit-tested).
+
+Phone checklist addition:
+- [ ] Demo off, WORD mode, no question: hold L, I, B in one place -> FINGERSPELL by itself within about 3 s, the
+      letters already held stay.
+- [ ] Sign HELLO, GOOD, TIRED, HOT back to back for a minute: no switch to FINGERSPELL.
+- [ ] Tap WORD on the pill, then spell: no automatic switch until the next question.

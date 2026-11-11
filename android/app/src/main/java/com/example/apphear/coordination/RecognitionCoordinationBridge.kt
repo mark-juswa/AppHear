@@ -93,6 +93,14 @@ internal class RecognitionCoordinationBridge(
         policy.observation(wordIdle,usableHand)?.let(::apply)
         render()
     }
+    /** Camera executor: the hands show fingerspelling in WORD mode (turnInterpreter). */
+    fun spellingSeen() {
+        if(!active || runtime()?.snapshot?.mode!=RecognitionMode.WORD) return
+        policy.spellingSeen()?.let {
+            ConversationTimeline.mark("mode_spelling_noticed","hearing_turn" to policy.state.hearingTurnId)
+            apply(it)
+        }
+    }
     fun wordActivity(committed: Boolean = false) { dispatch { if(active) { policy.wordActivity(committed); render() } } }
     fun recognitionChanged() { render() }
 
