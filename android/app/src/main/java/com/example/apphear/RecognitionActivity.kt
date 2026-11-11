@@ -218,7 +218,8 @@ class RecognitionActivity : AppCompatActivity() {
                                     getString(R.string.signing),getString(R.string.sentence_placeholder)))
                             }
                         }
-                    }, speak={ text -> conversationFlow?.sayText(text) ?: speechPlayer.speak(text) }, initial=selectedRecognitionMode)
+                    }, speak={ text -> conversationFlow?.sayText(text) ?: speechPlayer.speak(text) }, initial=selectedRecognitionMode,
+                    options={ raw -> conversationFlow?.spellingOptions(raw).orEmpty() })
             }.onFailure { Log.w(TAG,"Context routing unavailable; existing manual recognition preserved",it) }.getOrNull()
         }
         if (BuildConfig.RECOGNITION_MODE_TOOLBAR_ENABLED && recognitionSettings.selectionAvailable) installModeToolbar()
@@ -1470,7 +1471,8 @@ class RecognitionActivity : AppCompatActivity() {
                         ?: spelling.trim().ifBlank { s.currentLetter }.ifBlank { getString(R.string.gloss_placeholder) }
                     return
                 }
-                binding.sentenceText.text = spelling.ifBlank { getString(R.string.sentence_placeholder) }
+                binding.sentenceText.text = conversationFlow?.spellingShown(spelling)
+                    ?: spelling.ifBlank { getString(R.string.sentence_placeholder) }
                 binding.sentenceText.contentDescription = if (s.preview.isNotEmpty())
                     "Detected spelling: $spelling. Tap Hear to review and confirm." else spelling.ifBlank { "Waiting for letters" }
                 // This empty FINGERSPELL card remains visible; WORD still uses its original visibility rule.

@@ -229,3 +229,45 @@ at the end of the signer turn). Today sentence assist can call several times per
 2. Fingerspelled words join the WORD sentence (recommended: yes, needed for mixed answers).
 3. Who checks the school file (UCN section names, other schools' programs)?
 4. Keep the scripted demo as a Settings fallback for the evaluation (recommended: yes).
+
+## 9. Step 1 implemented (2026-11-11, branch `claude/recognition-orchestrator-step1`)
+
+Branch from `claude/recognition-live-deploy-4c4232` @ 8155646d (Live words + Live fingerspelling). Flag
+`-PturnInterpreter=true` (needs `conversationFlowV2`); off = no change.
+
+What a spelled answer does now:
+
+1. The hearing person's question is classified by the coordination rules, extended with PROGRAM, COLLEGE,
+   SECTION and SUBJECT (`recognition_coordination_policy.json`); these questions switch to FINGERSPELL like
+   NAME and PLACE do. PLACE questions are refined to SCHOOL / DESTINATION / PLACE by their words.
+2. The letters settle (0.9 s) -> `SpellingResolver` compares them with `assets/interpret/school_cn_v1.json`
+   (UCN and Mabini Colleges programs, UCN colleges, CN schools, the 12 towns, campus places). Costs follow the
+   Live engine's held-out errors (I/J swaps, a stray first letter, missed letters).
+3. Clear match -> shown at once, no AI call. Unclear -> the closest match is shown marked "check at SAY IT", and
+   one Gemini call (llmFallback hedge) picks among the matches, keeps the letters, or gives a cleaned spelling
+   that must stay within the same letter budget (`SpelledAnswerCheck`). Names and section letters never go to
+   the AI.
+4. RECOGNIZED shows the sentence ("I'm taking Criminology."), the line under it what was signed and what was
+   inferred ("Signed: C-R-I-M-N-O-L-G-Y · matched: Criminology · BS Criminology · Mabini Colleges"), and the
+   existing use-signed chip.
+5. SAY IT opens the existing spelling confirm dialog, now as a choice: the suggestion, other matches, or the
+   letters as signed. The chosen sentence is said and stays in the conversation.
+
+Changed from the plan: spelled words do not yet join a WORD sentence (that needs both engines running at once,
+step 2), and the guided demo is unchanged. To show this, run the conversation with the demo off.
+
+Offline gate (`SpelledAnswersTest`, synthetic errors slightly worse than the measured held-letter CER):
+program names n=925: right first 99 %, in top 3 99 %, sure 91 %, wrong and sure 0.0 %; abbreviations n=450:
+in top 3 95 %, wrong and sure 0.2 %. Limits: synthetic errors only; the engine reads natural (unheld)
+fingerspelling at about 98 % letter errors, so the signer must hold each letter.
+
+Phone checklist (Live Lab APK, demo off, mic on):
+
+- [ ] "What course are you taking?" -> FINGERSPELL by itself; spell CRIMINOLOGY (one letter missed is fine)
+      -> "I'm taking Criminology." with the Signed line; SAY IT lists it first; it is said.
+- [ ] Same question, spell IT -> "check at SAY IT"; SAY IT offers Information Technology, Information Systems, I-T.
+- [ ] Spell a course not in the file -> letters kept (or an AI spelling marked check); nothing else invented.
+- [ ] "Which college are you in?" -> CCMS; "Where are you going?" -> L-I-B -> library.
+- [ ] "What is your name?" -> the letters as signed, no AI call (logcat `AppHearInterpret`).
+- [ ] Airplane mode: the phone match still appears; no crash.
+- [ ] Use-signed chip -> SAY IT says the letters as before.

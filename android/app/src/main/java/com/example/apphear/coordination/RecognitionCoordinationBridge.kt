@@ -13,7 +13,6 @@ import com.example.apphear.contextassist.PhraseAssistUiState
 import com.example.apphear.conversation.ConversationTimeline
 import com.example.apphear.fingerspelling.FingerspellOwner
 import com.example.apphear.fingerspelling.RecognitionMode
-import org.json.JSONObject
 
 /** UI/lifecycle adapter around the pure policy and EXISTING exclusive recognition owner. */
 internal class RecognitionCoordinationBridge(
@@ -24,6 +23,8 @@ internal class RecognitionCoordinationBridge(
     private val selected: (RecognitionMode) -> Unit,
     private val speak: (String) -> Unit,
     initial: RecognitionMode,
+    /** turnInterpreter: ways to say a spelling (label, sentence), the suggestion first; empty = say the letters. */
+    private val options: (String) -> List<Pair<String, String>> = { emptyList() },
 ) {
     private val policy: RecognitionCoordinator
     @Volatile private var active = false
@@ -35,16 +36,8 @@ internal class RecognitionCoordinationBridge(
         typeface=context.resources.getFont(R.font.inter_semibold)
     }
     init {
-        val config = context.assets.open("recognition_coordination_policy.json").bufferedReader().use { JSONObject(it.readText()) }
-        require(config.getString("schema_version")=="apphear.recognition.coordination.v2")
-        require(config.getString("matching")=="WHOLE_QUESTION_WITH_FILLERS")
-        require(config.getString("automatic_entry")=="IDLE_BEFORE_RESPONSE_WITHOUT_USABLE_HAND")
-        require(config.getString("completion")=="EXPLICIT_CONFIRMATION")
-        val rules=config.getJSONArray("rules")
-        policy=RecognitionCoordinator((0 until rules.length()).map {
-            val r=rules.getJSONObject(it); ContextModeRule(SpellingIntent.valueOf(r.getString("kind")),Regex(r.getString("pattern")))
-        },initial,QuestionFillers(strings(config.getJSONArray("leading_fillers")),
-            strings(config.getJSONArray("trailing_fillers"))))
+        val (rules, fillers) = CoordinationPolicyFile.read(context)
+        policy=RecognitionCoordinator(rules,initial,fillers)
         val density=context.resources.displayMetrics.density
         fun dp(n:Int)=(n*density).toInt()
         val panel=LinearLayout(context).apply {
@@ -75,8 +68,6 @@ internal class RecognitionCoordinationBridge(
     val automaticSwitch: Boolean get() = policy.state.automatic
     /** The question kind behind the current automatic switch (NAME, PLACE or SPELL). */
     val switchReason: String? get() = policy.state.hint?.name
-
-    private fun strings(array: org.json.JSONArray) = (0 until array.length()).map { array.getString(it) }
 
     fun stopped() { generation++; active=false; lastContext=null; dispatch { policy.pause() } }
     fun context(state: PhraseAssistUiState) {
@@ -130,9 +121,13 @@ internal class RecognitionCoordinationBridge(
         val text=before.confirmed+before.preview
         if(text.isBlank()) { Toast.makeText(context,"No spelling to confirm",Toast.LENGTH_SHORT).show(); return }
         val ticket=generation
-        val dialog=AlertDialog.Builder(context).setTitle("Confirm spelling and return to WORD")
-            .setMessage(text)
-            .setPositiveButton(if(withSpeech) "Confirm and hear" else "Confirm") { _,_ ->
+        // turnInterpreter: the signer picks what is said (the suggestion, another match, or the letters as signed).
+        val choices=options(text.trim())
+        var picked=0
+        val dialog=AlertDialog.Builder(context).setTitle(if(choices.isEmpty()) "Confirm spelling and return to WORD" else "Say which one?")
+        if(choices.isEmpty()) dialog.setMessage(text)
+        else dialog.setSingleChoiceItems(choices.map { it.first }.toTypedArray(),0) { _,which -> picked=which }
+        dialog.setPositiveButton(if(withSpeech) "Confirm and hear" else "Confirm") { _,_ ->
                 dispatch {
                     val engine=runtime() ?: return@dispatch
                     val now=engine.snapshot
@@ -150,7 +145,10 @@ internal class RecognitionCoordinationBridge(
                             val recorded=ConversationPhraseAssist.recordConfirmedSpelling(raw,bound)
                             if(!recorded && ConversationPhraseAssist.enabled)
                                 Toast.makeText(context,"Spelling kept; the newer question was left unchanged.",Toast.LENGTH_SHORT).show()
-                            if(withSpeech) speak(raw)
+                            val said=choices.getOrNull(picked)?.second
+                            if(choices.isNotEmpty()) ConversationTimeline.mark("spelled_answer_said","option" to picked,
+                                "of" to choices.size)
+                            if(withSpeech) speak(said ?: raw)
                         }
                     }
                 }

@@ -39,6 +39,8 @@ data class SignedMessage(
     val preferSigned: Boolean = false,
     /** A sentence for these words is still being built. */
     val building: Boolean = false,
+    /** turnInterpreter: where the sentence came from ("Signed: C-R-I-M... · AI read it as ..."). */
+    val note: String? = null,
 ) {
     val chosen: String get() = if (!preferSigned && suggestion != null) suggestion else plain ?: signedWords
 }
@@ -121,12 +123,13 @@ object ConversationFlow {
      */
     fun suggestionReady(
         s: FlowState, forWords: String, suggestion: String?, plain: String? = null, building: Boolean = false,
+        note: String? = null,
     ): Transition {
         val message = s.message ?: return Transition(s)
         if (message.signedWords != forWords.trim()) return Transition(s)
         val clean = suggestion?.trim()?.takeIf { it.isNotEmpty() && it != message.signedWords }
         val next = message.copy(suggestion = clean, plain = plain?.trim()?.takeIf { it.isNotEmpty() },
-            building = building)
+            building = building, note = note?.takeIf { clean != null })
         return if (next == message) Transition(s) else Transition(s.copy(message = next))
     }
 

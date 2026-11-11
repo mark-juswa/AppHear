@@ -133,6 +133,9 @@ android {
     // Guided demo v2 content (needs guidedDemo): university scenarios and topic files v2 with placeholders, and
     // Gemini-written answers / placeholder values (validated on the phone; offline the files' defaults are used).
     val guidedDemoLlm = guidedDemo && providers.gradleProperty("guidedDemoLlm").map { it.equals("true", ignoreCase=true) }.getOrElse(false)
+    // Recognition orchestrator step 1 (needs conversationFlowV2): a spelled answer is matched to known school values
+    // (assets/interpret) and, when unclear, Gemini picks among the matches; SAY IT confirms what is said.
+    val turnInterpreter = conversationFlowV2 && providers.gradleProperty("turnInterpreter").map { it.equals("true", ignoreCase=true) }.getOrElse(false)
     if (conversationFlowV2 || remoteConversation) {
         // In-app listening needs the microphone, and Android 11+ hides the speech service unless the app
         // declares it; phone-to-phone conversations need Bluetooth / Wi-Fi Direct. Added to the debug
@@ -248,6 +251,7 @@ android {
             buildConfigField("boolean", "REMOTE_CONVERSATION_ENABLED", remoteConversation.toString())
             buildConfigField("boolean", "GUIDED_DEMO_ENABLED", guidedDemo.toString())
             buildConfigField("boolean", "GUIDED_DEMO_LLM_ENABLED", guidedDemoLlm.toString())
+            buildConfigField("boolean", "TURN_INTERPRETER_ENABLED", turnInterpreter.toString())
             manifestPlaceholders["remoteConversationEnabled"] = remoteConversation.toString()
             buildConfigField("String", "DEFAULT_RECOGNITION_ENGINE", "\"$defaultRecognitionEngine\"")
             if (conversationLab) {
@@ -313,6 +317,7 @@ android {
             buildConfigField("boolean", "REMOTE_CONVERSATION_ENABLED", "false")
             buildConfigField("boolean", "GUIDED_DEMO_ENABLED", "false")
             buildConfigField("boolean", "GUIDED_DEMO_LLM_ENABLED", "false")
+            buildConfigField("boolean", "TURN_INTERPRETER_ENABLED", "false")
             buildConfigField("String", "DEFAULT_RECOGNITION_ENGINE", "\"STABLE\"")
             buildConfigField("String", "LLM_FALLBACK_API_KEY", "\"\"")
             buildConfigField("String", "LLM_FALLBACK_BASE_URL", "\"\"")

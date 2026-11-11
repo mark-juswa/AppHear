@@ -188,6 +188,30 @@ class ConversationSheetBinder(
             }
             return
         }
+        // turnInterpreter: a spelled answer with a suggested sentence shows what was signed and what was inferred.
+        if (spelling && !editorOpen && message?.suggestion != null && message.note != null &&
+            s.phase in setOf(FlowPhase.READY, FlowPhase.SAYING, FlowPhase.NOT_HEARD)) {
+            binding.sentenceText.alpha = 1f
+            binding.sentenceText.text = ConversationFlow.displayedMessage(s)
+            val note = if (message.building && !message.preferSigned)
+                context.getString(R.string.sentence_assist_improving) + " · " + message.note else message.note
+            if (signed.tag != note) {
+                signed.tag = note
+                signed.text = note
+                signed.movementMethod = null
+            }
+            signed.visibility = View.VISIBLE
+            chip.visibility = View.VISIBLE
+            chip.setText(if (message.preferSigned) R.string.conversation_v2_use_sentence else R.string.conversation_v2_use_signed)
+            chip.setBackgroundResource(R.drawable.recognition_reply_chip)
+            chip.setTextColor(0xFFD9F5ED.toInt())
+            chip.contentDescription = if (message.preferSigned)
+                context.getString(R.string.conversation_v2_use_sentence_description, message.suggestion)
+                else context.getString(R.string.conversation_v2_use_signed_description)
+            chip.isEnabled = s.phase != FlowPhase.SAYING
+            binding.sentenceCard.visibility = View.VISIBLE
+            return
+        }
         if (spelling || editorOpen || message == null ||
             s.phase !in setOf(FlowPhase.READY, FlowPhase.SAYING, FlowPhase.NOT_HEARD)) {
             chip.visibility = View.GONE

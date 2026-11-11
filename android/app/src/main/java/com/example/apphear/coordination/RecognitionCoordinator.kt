@@ -3,7 +3,8 @@ package com.example.apphear.coordination
 import com.example.apphear.fingerspelling.RecognitionMode
 import java.util.Locale
 
-enum class SpellingIntent { NAME, PLACE, SPELL }
+/** The kind of answer a hearing question asks for; each one is usually fingerspelled. */
+enum class SpellingIntent { NAME, PLACE, SPELL, PROGRAM, COLLEGE, SECTION, SUBJECT }
 data class ContextModeRule(val kind: SpellingIntent, val pattern: Regex)
 
 /**

@@ -5747,3 +5747,17 @@ Unit tests 476/483: the 7 failures are the pre-existing avatar GLB tests; all 40
 fingerspelling Python/Kotlin parity. Installed as AppHear Live Lab on the Redmi Note 10 beside the untouched demo
 app: both on-device golden checks passed, fingerspelling committed letters and spaces, the guided demo ran on Live
 (signing + strokes). Free WORD signing with the demo off is not yet checked on the phone. No accuracy claim.
+
+## Recognition orchestrator step 1: spelled answers read against the question - 2026-11-11
+
+Branch `claude/recognition-orchestrator-step1` (from the Live Lab branch @ 8155646d; design and details:
+docs/recognition-orchestrator-plan.md sections 1-9). Flag `-PturnInterpreter=true`. A fingerspelled answer is
+compared with known school values (`assets/interpret/school_cn_v1.json`: UCN and Mabini Colleges programs, UCN
+colleges, CN schools and towns, campus places) using the Live engine's measured error pattern; Gemini is asked only
+when the match is unclear and may only pick a listed match, keep the letters, or give a close spelling (checked on
+the phone). RECOGNIZED shows the sentence plus what was signed and what was inferred; SAY IT lets the signer choose.
+Coordination rules gain PROGRAM, COLLEGE, SECTION, SUBJECT questions. Offline gate (synthetic held-letter errors):
+programs n=925 top-1 99 %, wrong-and-sure 0.0 %; abbreviations n=450 top-3 95 %, wrong-and-sure 0.2 %.
+Unit tests 486/493: the 7 failures are the pre-existing avatar GLB tests. Private APK
+I:/AppHear-Orchestrator/apks/apphear-livelab-interpreter-private-v1.apk (com.example.apphear.livelab); not yet on
+the phone. Not done: spelled words joining a WORD sentence (step 2), guided demo unchanged.

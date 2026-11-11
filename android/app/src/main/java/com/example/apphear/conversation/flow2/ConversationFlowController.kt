@@ -17,6 +17,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.appcompat.app.AlertDialog
+import androidx.lifecycle.lifecycleScope
 import com.example.apphear.sentenceassist.ConversationLine
 import com.example.apphear.BuildConfig
 import com.example.apphear.R
@@ -24,6 +25,8 @@ import com.example.apphear.contextassist.ConversationPhraseAssist
 import com.example.apphear.contextassist.ConversationSource
 import com.example.apphear.conversation.ConversationTimeline
 import com.example.apphear.databinding.ActivityRecognitionBinding
+import com.example.apphear.interpret.SpelledAnswerSession
+import com.example.apphear.interpret.SpelledAnswers
 import com.example.apphear.ui.speech.SpeechInputHelper
 
 /**
@@ -69,8 +72,17 @@ class ConversationFlowController(
     /** The current message came from fingerspelling, which keeps its confirm step (never auto-said). */
     private var messageIsSpelling = false
     /** Latest suggestion from sentence assist, kept so it survives arriving before its words do. */
-    private data class SentenceState(val words: String, val suggestion: String?, val plain: String?, val building: Boolean)
+    private data class SentenceState(val words: String, val suggestion: String?, val plain: String?, val building: Boolean,
+                                     val note: String? = null)
     private var lastSuggestion: SentenceState? = null
+    /** turnInterpreter: reads each fingerspelled answer against the question it answers; null when the flag is off. */
+    private val interpreter: SpelledAnswerSession? = if (!BuildConfig.TURN_INTERPRETER_ENABLED) null else
+        SpelledAnswerSession.create(activity.lifecycleScope, activity) { words, reading, aiPending ->
+            if (demo?.active == true) return@create
+            val next = SentenceState(words, reading.sentence, null, aiPending, SpelledAnswers.note(reading))
+            lastSuggestion = next
+            apply(ConversationFlow.suggestionReady(state, next.words, next.suggestion, null, next.building, next.note))
+        }
     private var removalDialog: AlertDialog? = null
     private var permissionTicket: Long? = null
     private var systemDialogTicket: Long? = null
@@ -218,8 +230,33 @@ class ConversationFlowController(
         lastWords = words
         apply(ConversationFlow.signedWordsChanged(state, words))
         lastSuggestion?.takeIf { it.words == words.trim() }?.let {
-            apply(ConversationFlow.suggestionReady(state, it.words, it.suggestion, it.plain, it.building))
+            apply(ConversationFlow.suggestionReady(state, it.words, it.suggestion, it.plain, it.building, it.note))
         }
+        if (spelling) interpreter?.spellingChanged(words, lastQuestion(), conversationLines().map {
+            (if (it.fromSigner) "Signer: " else "Hearing: ") + it.text
+        }) else interpreter?.clear()
+    }
+
+    /** turnInterpreter: the sentence suggested for the spelling [words], or null (show the letters). */
+    fun spellingShown(words: String): String? = state.message
+        ?.takeIf { it.signedWords == words.trim() && it.suggestion != null && it.note != null }
+        ?.let { ConversationFlow.displayedMessage(state) }
+
+    /** The hearing person's latest question or reply, which a spelled answer answers. */
+    private fun lastQuestion(): String? = state.reply ?: state.history.lastOrNull { it.reply != null }?.reply
+
+    /**
+     * turnInterpreter: what SAY IT may say for the spelling [words] (label, sentence), the one on screen first;
+     * empty when nothing was interpreted or the signer chose their letters (the letters are said as before).
+     */
+    fun spellingOptions(words: String): List<Pair<String, String>> {
+        val reading = interpreter?.interpretationFor(words) ?: return emptyList()
+        // "Use signed" was chosen: say the letters, as without the interpreter.
+        if (state.message?.preferSigned == true) return emptyList()
+        val options = reading.options.map { it.label to it.sentence }
+        val shown = ConversationFlow.displayedMessage(state)
+        val first = options.indexOfFirst { it.second == shown }
+        return if (first <= 0) options else listOf(options[first]) + options.filterIndexed { i, _ -> i != first }
     }
 
     /** An accepted sentence-assist rendering for [words], or null; called every frame, so cheap. */
