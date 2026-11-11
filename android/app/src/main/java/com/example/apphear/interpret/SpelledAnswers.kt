@@ -69,7 +69,10 @@ object AnswerKinds {
 }
 
 /** A known value that fits the letters read, with its match cost (0 = exact, lower is closer). */
-data class Candidate(val value: KnownValue, val matched: String, val cost: Double)
+data class Candidate(val value: KnownValue, val matched: String, val cost: Double, val read: String = matched) {
+    /** Cost per letter of [read] (the part of the reading this match uses) against [matched]. */
+    val perLetter: Double get() = SpellingResolver.perLetter(cost, read, matched)
+}
 
 /**
  * Compares the letters read with known values. Costs follow the Live fingerspelling engine's held-letter
@@ -120,25 +123,36 @@ object SpellingResolver {
     fun perLetter(cost: Double, read: String, target: String): Double =
         cost / maxOf(letters(read).length, letters(target).length, 1)
 
-    /** Known values that fit [reading], best first (one entry per value, its closest name or alias). */
+    /**
+     * The parts of a reading worth matching: the whole reading and, when the hand dropped between parts
+     * (a space), each part of 3+ letters on its own. On the phone (2026-11-11) a re-spelled or stray part
+     * after a pause ("DSES ER") made the whole reading match nothing.
+     */
+    fun parts(reading: String): List<String> {
+        val words = reading.trim().split(Regex("\\s+")).filter { letters(it).isNotEmpty() }
+        val single = if (words.size > 1) words.filter { letters(it).length >= 3 } else emptyList()
+        return (listOf(reading.trim()) + single).distinctBy(::letters)
+    }
+
+    /** Known values that fit [reading] or one of its [parts], best first (one entry per value). */
     fun rank(reading: String, values: List<KnownValue>, limit: Int = 3): List<Candidate> {
         if (letters(reading).length < 2) return emptyList()
+        val reads = parts(reading)
         return values.mapNotNull { value ->
             (listOf(value.name) + listOfNotNull(value.full) + value.aliases)
                 .filter { letters(it).isNotEmpty() }
-                .map { Candidate(value, it, cost(reading, it)) }
-                .minByOrNull { perLetter(it.cost, reading, it.matched) }
-                ?.takeIf { perLetter(it.cost, reading, it.matched) <= MAX_COST_PER_LETTER }
-        }.sortedBy { perLetter(it.cost, reading, it.matched) }.take(limit)
+                .flatMap { name -> reads.map { read -> Candidate(value, name, cost(read, name), read) } }
+                .minByOrNull { it.perLetter }
+                ?.takeIf { it.perLetter <= MAX_COST_PER_LETTER }
+        }.sortedBy { it.perLetter }.take(limit)
     }
 
     /** True when the best candidate is clear enough to show without asking the AI. */
     fun sure(reading: String, ranked: List<Candidate>): Boolean {
         val best = ranked.firstOrNull() ?: return false
         if (letters(best.matched).length < SURE_MIN_LETTERS) return false
-        val bestCost = perLetter(best.cost, reading, best.matched)
-        val next = ranked.getOrNull(1)?.let { perLetter(it.cost, reading, it.matched) } ?: Double.MAX_VALUE
-        return bestCost <= SURE_COST_PER_LETTER && next - bestCost >= SURE_LEAD
+        val next = ranked.getOrNull(1)?.perLetter ?: Double.MAX_VALUE
+        return best.perLetter <= SURE_COST_PER_LETTER && next - best.perLetter >= SURE_LEAD
     }
 
     /**

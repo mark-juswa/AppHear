@@ -48,6 +48,12 @@ object SpelledAnswerCheck {
 object SpelledAnswerAi {
     private const val TAG = "AppHearInterpret"
     private const val TIMEOUT_MS = 4_000
+    /**
+     * The signer is waiting for this answer: the backup model joins after 1 s, not the shared 2.5 s. On the
+     * phone (2026-11-11) Gemini was overloaded (503 / 10-15 s) and every answer came from the backup.
+     */
+    private const val HEDGE_AFTER_MS = 1_000L
+    private val hedge by lazy { HedgedCall(HEDGE_AFTER_MS, android.os.SystemClock::elapsedRealtime) }
 
     val available: Boolean get() = BuildConfig.CONTEXT_PHRASE_ASSIST_GEMINI_API_KEY.isNotBlank() || LlmFallback.enabled
 
@@ -99,7 +105,7 @@ object SpelledAnswerAi {
                             ?.let { parse(JSONObject(it)) }
                     }
                 }
-                val answer = LlmFallback.hedge.run(gemini, backup) ?: return@withContext null
+                val answer = hedge.run(gemini, backup) ?: return@withContext null
                 val checked = SpelledAnswerCheck.apply(answer.value, reading, kind, question, ranked)
                 Log.i(TAG, "spelled kind=$kind candidates=${ranked.size} choice=${answer.value.choice} " +
                     "confirm=${answer.value.confirm} accepted=${checked != null} source=${answer.source} ms=${answer.latencyMs}")

@@ -206,4 +206,14 @@ class SpelledAnswersTest {
         assertTrue(SpelledAnswers.local("IT", AnswerKind.PROGRAM, "What is your course?", school).needsChoice)
         assertTrue(SpelledAnswers.local("BSIT", AnswerKind.PROGRAM, "What is your course?", school).needsChoice)
     }
+
+    /** Phone, 2026-11-11: a stray part after a pause ("DSES ER") made the whole reading match nothing. */
+    @Test fun aPartAfterAPauseDoesNotSpoilTheMatch() {
+        assertEquals("Criminology", SpelledAnswers.local("CRIMINOLOGY ER", AnswerKind.PROGRAM, "What is your course?", school).value)
+        assertEquals("Criminology", SpelledAnswers.local("CRM CRIMNOLOGY", AnswerKind.PROGRAM, "What is your course?", school).value)
+        val dses = SpellingResolver.rank("DSES ER", school.forKind(AnswerKind.PROGRAM))
+        assertTrue(dses.any { it.value.name == "Environmental Science" })
+        // A name spelled over two parts still matches as a whole ("SAN VICENTE").
+        assertEquals("San Vicente", SpelledAnswers.local("SAN VICENTE", AnswerKind.PLACE, "Where are you from?", school).value)
+    }
 }

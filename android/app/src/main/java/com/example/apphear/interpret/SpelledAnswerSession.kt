@@ -79,7 +79,9 @@ class SpelledAnswerSession private constructor(
             val askAi = local.unsure && SpelledAnswerAi.available && SpelledAnswerCheck.asksAi(kind, reading)
             latest = reading to local
             onResult(reading, local, askAi)
+            // The letters read help tune the matching; names (personal) are never logged.
             ConversationTimeline.mark("spelled_answer", "kind" to kind.name, "letters" to SpellingResolver.letters(reading).length,
+                "read" to reading.takeIf { kind != AnswerKind.NAME }, "value" to local.value.takeIf { kind != AnswerKind.NAME },
                 "source" to local.source.name, "options" to local.options.size, "ai" to askAi)
             if (!askAi) return@launch
             val started = System.currentTimeMillis()
