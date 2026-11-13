@@ -782,7 +782,12 @@ class RecognitionActivity : AppCompatActivity() {
                                 runCatching {
                                     com.example.apphear.live.LiveFingerspellRuntime.of(
                                         com.example.apphear.live.fingerspell.FingerspellModels.load(applicationContext),
-                                        { backend.resetTemporalSession() }, ::onFingerspell)
+                                        { backend.resetTemporalSession() }, ::onFingerspell,
+                                        // Debug builds keep FINGERSPELL landmarks for offline replay (files/fingerspell_capture).
+                                        recorder = if (BuildConfig.DEBUG) com.example.apphear.live.fingerspell.FingerspellRecorder(
+                                            java.io.File(filesDir, "fingerspell_capture")) else null,
+                                        streamConfig = if (BuildConfig.FINGERSPELL_DECODER_V2)
+                                            com.example.apphear.live.fingerspell.StreamConfig() else null)
                                 }.onFailure { Log.e(TAG, "AppHear Live fingerspelling unavailable; V3 fingerspelling used", it) }
                                     .getOrNull()
                             } else null

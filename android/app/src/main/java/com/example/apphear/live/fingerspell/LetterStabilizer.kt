@@ -111,6 +111,7 @@ class LetterStabilizer(
             is FingerspellEvent.Letter -> Committed(event.label, tMs, isStatic)
             is FingerspellEvent.ReplaceLast -> Committed(event.label, tMs, isStatic)
             FingerspellEvent.Space -> null
+            is FingerspellEvent.Undo -> null
         }
         return event
     }

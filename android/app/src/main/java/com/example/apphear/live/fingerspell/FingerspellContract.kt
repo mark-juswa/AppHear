@@ -81,6 +81,8 @@ sealed class FingerspellEvent {
     data class Letter(val label: String) : FingerspellEvent()
     /** A motion letter (J, Z) replacing the static start letter just committed (I, D). */
     data class ReplaceLast(val label: String) : FingerspellEvent()
+    /** Take back the last [count] characters (letters read while a J / Z movement was going on). */
+    data class Undo(val count: Int) : FingerspellEvent()
     object Space : FingerspellEvent() {
         override fun toString() = "Space"
     }

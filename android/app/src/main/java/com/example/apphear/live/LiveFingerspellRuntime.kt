@@ -13,6 +13,7 @@ import com.example.apphear.live.fingerspell.FingerspellEvent
 import com.example.apphear.live.fingerspell.SpellingSpotter
 import com.example.apphear.live.fingerspell.FingerspellModels
 import com.example.apphear.live.fingerspell.FingerspellOutput
+import com.example.apphear.live.fingerspell.FingerspellRecorder
 import com.example.apphear.live.fingerspell.FingerspellText
 import com.example.apphear.perceptionvnext.PhoneRawObservation
 
@@ -33,6 +34,8 @@ internal class LiveFingerspellRuntime(
     private val publish: (FingerspellSnapshot) -> Unit,
     private val onClose: () -> Unit = {},
     private val log: (String) -> Unit = { Log.i(TAG, it) },
+    /** Debug builds: FINGERSPELL-mode landmarks to files for offline replay (null = off). */
+    private val recorder: FingerspellRecorder? = null,
 ) : FingerspellOwner {
     private val owner = RecognitionModeController(resetWord)
     private val text = FingerspellText(engine)
@@ -57,6 +60,7 @@ internal class LiveFingerspellRuntime(
         if (mode == RecognitionMode.FINGERSPELL) applySeed() else seed = null
         spotter.reset()
         active = fingerspellOwnsFrames && !closed
+        if (active) recorder?.start() else recorder?.stop()
         log("fingerspell mode=$mode")
         emit(force = true)
     }
@@ -80,7 +84,9 @@ internal class LiveFingerspellRuntime(
     @Synchronized override fun consume(observation: PhoneRawObservation, image: ImageProxy) {
         if (!fingerspellOwnsFrames || !active || closed) return
         seed = null
-        val out = engine.onFrame(frameOf(observation))
+        val frame = frameOf(observation)
+        recorder?.frame(frame)
+        val out = engine.onFrame(frame)
         frames++
         if (out.events.isNotEmpty()) {
             text.apply(out.events)
@@ -127,6 +133,7 @@ internal class LiveFingerspellRuntime(
         if (closed) return
         closed = true
         active = false
+        recorder?.stop()
         onClose()
     }
 
@@ -169,10 +176,13 @@ internal class LiveFingerspellRuntime(
         private const val MESSAGE_PAUSED = "Recognition paused"
 
         /** [models]: loaded and verified off the main thread with [FingerspellModels.load]; closed with the runtime. */
-        fun of(models: FingerspellModels, resetWord: () -> Unit, publish: (FingerspellSnapshot) -> Unit) =
+        fun of(models: FingerspellModels, resetWord: () -> Unit, publish: (FingerspellSnapshot) -> Unit,
+               recorder: FingerspellRecorder? = null,
+               /** Non-null: streaming decoder v2 (natural + held spelling) instead of hold-vote. */
+               streamConfig: com.example.apphear.live.fingerspell.StreamConfig? = null) =
             LiveFingerspellRuntime(
-                FingerspellEngine(models.static, models.motion, models.motionConfig, models.stabilizerConfig),
-                resetWord, publish, onClose = models::close)
+                FingerspellEngine(models.static, models.motion, models.motionConfig, models.stabilizerConfig, streamConfig),
+                resetWord, publish, onClose = models::close, recorder = recorder)
 
         /** The Live word backend's observation as AppHear Live's frame (hands copied unchanged, see [LiveObservations]). */
         fun frameOf(o: PhoneRawObservation): LandmarkFrame = LandmarkFrame(
