@@ -179,9 +179,12 @@ internal class LiveFingerspellRuntime(
         fun of(models: FingerspellModels, resetWord: () -> Unit, publish: (FingerspellSnapshot) -> Unit,
                recorder: FingerspellRecorder? = null,
                /** Non-null: streaming decoder v2 (natural + held spelling) instead of hold-vote. */
-               streamConfig: com.example.apphear.live.fingerspell.StreamConfig? = null) =
+               streamConfig: com.example.apphear.live.fingerspell.StreamConfig? = null,
+               /** Precision-first hold rules ([com.example.apphear.live.fingerspell.StabilizerConfig.precise]). */
+               precise: Boolean = false) =
             LiveFingerspellRuntime(
-                FingerspellEngine(models.static, models.motion, models.motionConfig, models.stabilizerConfig, streamConfig),
+                FingerspellEngine(models.static, models.motion, models.motionConfig,
+                    if (precise) models.stabilizerConfig.precise() else models.stabilizerConfig, streamConfig),
                 resetWord, publish, onClose = models::close, recorder = recorder)
 
         /** The Live word backend's observation as AppHear Live's frame (hands copied unchanged, see [LiveObservations]). */

@@ -61,19 +61,36 @@ data class MotionConfig(
 
 /** Hold-vote settings, time based so they work at the phone's 8-12 fps. Defaults tuned on VAL signers (held-letter simulation). */
 data class StabilizerConfig(
-    /** A frame votes only when the static model is at least this sure. */
-    val minConfidence: Float = 0.3f,
+    /** A frame votes only when the static model is at least this sure (Double: same comparison as Python). */
+    val minConfidence: Double = 0.3,
     /** Votes are counted over this much recent still-hand time. */
     val windowMs: Long = 700,
     /** At least this many agreeing frames ... */
     val minVotes: Int = 3,
     /** ... and at least this share of the frames in the window. */
-    val voteRatio: Float = 0.6f,
+    val voteRatio: Double = 0.6,
     /** A hand missing at least this long ends the letter (the same letter may follow again). */
     val gapMs: Long = 300,
     /** A hand missing at least this long adds a space. */
     val spaceAfterMs: Long = 1000,
-)
+    // Precision options (off by default = the original hold-vote rules); Python twin `core.StabilizerConfig`.
+    /** A frame votes only when the smoothed hand speed (hand sizes per second) is below this. */
+    val stillSpeed: Double = Double.POSITIVE_INFINITY,
+    /** The winning letter's votes must span at least this long. */
+    val minHoldMs: Long = 0,
+    /** After a letter, the next one needs the hand to move or drop first (no flip between look-alikes). */
+    val onePerHold: Boolean = false,
+    /** J / Z only replace a just-held I / D; a movement alone never adds a letter. */
+    val motionReplaceOnly: Boolean = false,
+) {
+    /**
+     * Precision-first (AppHear V3 Live Lab, flag fingerspellPrecise): a letter only for a still (< 0.3 hand sizes/s),
+     * confident (>= 0.5) hold of at least 0.2 s, one letter per hold, J / Z only from a held I / D. Chosen on VAL
+     * signers; held-out DEV, held letters: CER 0.114 -> 0.125, insertions 3.0 % -> 0.2 %; letters produced during
+     * word signing 6.1 -> 0.1 per minute.
+     */
+    fun precise() = copy(minConfidence = 0.5, stillSpeed = 0.3, minHoldMs = 200, onePerHold = true, motionReplaceOnly = true)
+}
 
 data class LetterGuess(val label: String, val confidence: Float)
 

@@ -46,6 +46,8 @@ class FingerspellEngine(
     private var decoder = streamConfig?.let { StreamDecoder(it) }
     /** Stream path: static letters committed since the last space / motion letter. */
     private val recent = ArrayList<StreamDecoder.Letter>()
+    /** Last signing-hand side (precision mode: a side switch drops the votes). */
+    private var prevSide: Int? = null
     private var stabilizer = LetterStabilizer(stabilizerConfig, motionConfig)
     private var segmenter = MotionSegmenter(motionConfig)
 
@@ -57,6 +59,8 @@ class FingerspellEngine(
             return FingerspellOutput(frame.tMs, side, null, 0f, FingerspellOutput.Status.NO_MODEL, false, 0f, null, null, emptyList())
         }
         decoder?.let { return@synchronized streamFrame(frame, side, hand, static, it) }
+        if (side != null && prevSide != null && side != prevSide && stabilizerConfig.onePerHold) stabilizer.clearVotes()
+        if (side != null) prevSide = side
         val guess = hand?.let { best(static.probabilities(it), FingerspellContract.STATIC_LABELS) }
         val motion = motionModel
         val seg = if (motion != null) segmenter.onFrame(frame.tMs, hand) else MotionSegmenter.Output(false, null)
@@ -65,7 +69,7 @@ class FingerspellEngine(
         if (seg.segment != null && motionGuess != null) {
             stabilizer.onMotion(frame.tMs, seg.segment.startMs, motionGuess)?.let { events += it }
         }
-        stabilizer.onFrame(frame.tMs, guess, handPresent = hand != null, moving = seg.moving)?.let { events += it }
+        stabilizer.onFrame(frame.tMs, guess, handPresent = hand != null, moving = seg.moving, speed = segmenter.lastSpeed)?.let { events += it }
         val status = when {
             hand == null -> FingerspellOutput.Status.NO_HAND
             seg.moving -> FingerspellOutput.Status.MOVING
@@ -153,6 +157,7 @@ class FingerspellEngine(
         segmenter = MotionSegmenter(motionConfig)
         decoder = streamConfig?.let { StreamDecoder(it) }
         recent.clear()
+        prevSide = null
     }
 
     companion object {

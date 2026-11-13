@@ -127,10 +127,10 @@ class FingerspellModels private constructor(
         }
 
         fun stabilizerConfig(j: JSONObject) = StabilizerConfig(
-            minConfidence = j.getDouble("min_confidence").toFloat(),
+            minConfidence = j.getDouble("min_confidence"),
             windowMs = j.getLong("window_ms"),
             minVotes = j.getInt("min_votes"),
-            voteRatio = j.getDouble("vote_ratio").toFloat(),
+            voteRatio = j.getDouble("vote_ratio"),
             gapMs = j.getLong("gap_ms"),
             spaceAfterMs = j.getLong("space_after_ms"),
         )
