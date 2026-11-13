@@ -5772,3 +5772,18 @@ natural-speed spelling is not found. Built as SpellingSpotter: in WORD mode the 
 and the coordinator switches to FINGERSPELL by itself, keeping the letters read (details:
 docs/recognition-orchestrator-plan.md section 10). Unit tests 495/502 (7 = pre-existing avatar GLB tests). APK
 I:/AppHear-Orchestrator/apks/apphear-livelab-interpreter-private-v2.apk; not on the phone yet.
+
+## Live fingerspelling reliability (precision-first hold rules) - 2026-11-13
+
+Branch `claude/fingerspell-accuracy` (from the installed Live Lab, `claude/recognition-orchestrator-step1` @ a19b9268).
+Analysis: the static letter model is strong on held-out FSboard signers (94.6-96.9 % per frame); the hold-vote
+decoder misses natural-speed spelling (DEV CER 0.98) and lets low-confidence frames and look-alike flips commit.
+Decoder v2 (streaming Viterbi, `-PfingerspellDecoderV2`) read natural spelling (DEV CER 0.98 -> 0.31) but on the
+phone it turned hand movement into many false letters: rejected by the user, kept off. Shipped instead: precision
+options on the hold-vote stabilizer (`-PfingerspellPrecise`, StabilizerConfig.precise(): still hand, confidence
+>= 0.5, hold >= 0.2 s, one letter per hold, side switch drops votes, J/Z only replace a held I/D). Chosen on VAL;
+DEV held letters CER 0.114 -> 0.125 with insertions 3.0 % -> 0.2 %; ASL Citizen DEV word signing 6.1 -> 0.1 letters
+per minute. Kotlin = Python (PreciseParityTest, StreamParityTest). Debug builds record FINGERSPELL landmarks
+(files/fingerspell_capture) for `ml/fingerspell/replay.py`. Phone (Redmi Note 10, user): "better", no letters
+while moving; remaining error is this signer's R read as U (model, 2D landmarks). Personal calibration declined.
+Same-signer phone observations only; no cross-signer phone accuracy claim.
