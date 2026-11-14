@@ -170,6 +170,16 @@ object ConversationFlow {
             listOf(FlowEffect.Speak(clean, ticket)))
     }
 
+    /**
+     * Two-device: says a reply the Deaf user typed on the other phone, like SAY IT. The words being signed
+     * here were not said, so the hearing person's reply never clears them.
+     */
+    fun sayTyped(s: FlowState, text: String): Transition {
+        val said = sayText(s, text)
+        if (said.state === s || said.state.phase != FlowPhase.SAYING) return said
+        return Transition(said.state.copy(speakingSignedWords = null), said.effects)
+    }
+
     /** Speech output finished: the message is in the conversation; listen for the reply. */
     fun sayingDone(s: FlowState, ticket: Long): Transition {
         if (ticket != s.ticket || s.phase != FlowPhase.SAYING) return Transition(s)

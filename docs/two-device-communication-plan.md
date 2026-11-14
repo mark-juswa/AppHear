@@ -238,3 +238,26 @@ presentation that offline needs both phones on the same network.
 5. **npm:** approve `npm install @gltf-transform/core @gltf-transform/functions` (dev tool, used once to
    build the pack).
 6. **Supabase dashboard:** you run the SQL and turn on anonymous sign-ins (phase 0). Only you can do it.
+
+## 10. Build status (phase 0 and 1, 2026-11-14)
+
+Approved: "Approve, start 0–1". Decisions 2–5 are still open. The page is not published anywhere yet, and
+the anon key stays in a git-ignored `web/receiver/config.js`.
+
+| Part | Where |
+|---|---|
+| Server v2: message `kind` (`signed`/`hearing`/`typed`), `plan` column, the viewer may send `typed` | `supabase/migrations/20261114_two_device_conversation.sql` (run after the 20261102 file) |
+| Flag `-PtwoDeviceConversation=true` (needs `remoteConversation` and `conversationFlowV2`) and `-PtwoDeviceReceiverUrl=<page>` | `android/app/build.gradle.kts`, debug only, release hard-off |
+| Message kinds, typed replies picked up once (also after the app is reopened) | `remote/RemoteState.kt`, `RemoteBackend.kt`, `RemoteSession.kt` |
+| Host bridge: what is said aloud goes out as `signed`, and replies typed on the receiver are said aloud like SAY IT (`ConversationFlow.sayTyped`; listening that has heard nothing gives way, and the signed words on screen are never cleared by it) | `remote/TwoDeviceBridge.kt`, hooks in `ConversationFlowController.kt` |
+| QR holds `<receiver page>#c=CODE&s=SECRET`; server only, so no Bluetooth permissions | `remote/RemoteConnectCard.kt`, `RemoteConversations.host(serverOnly)` |
+| Web receiver (text only): guest sign-in, join, history of both sides, live updates, presence, reply queue with retry, END | `web/receiver/` (`config.example.js` shows the config; `config.js` is git-ignored) |
+
+Testing on the local network before anything is published:
+1. Run both SQL files and turn on anonymous sign-ins (Supabase dashboard).
+2. Copy `web/receiver/config.example.js` to `config.js` and fill it in, then serve the folder:
+   `python -m http.server 8000 --bind 0.0.0.0 --directory web/receiver`.
+3. Build Device 1 with the Lab flags plus `-PremoteConversation=true -PtwoDeviceConversation=true
+   -PtwoDeviceReceiverUrl=http://<PC address>:8000/`.
+4. Device 2 must be on the same Wi-Fi as the PC. On the Recognition screen, open the tool tray, tap Connect a
+   device, then SHOW MY CODE, and scan the code with Device 2's camera.

@@ -21,12 +21,27 @@ sealed interface RemotePhase {
     data class Failed(val issue: RemoteIssue) : RemotePhase
 }
 
+/** Who a message came from, as the server stores it (`kind`). */
+enum class RemoteKind(val wire: String) {
+    /** The Deaf user's signed message, said aloud by the host phone. */
+    SIGNED("signed"),
+    /** The hearing person's spoken or typed reply (host). Older clients only send this. */
+    HEARING("hearing"),
+    /** Typed by the Deaf user on the receiver phone (viewer). */
+    TYPED("typed");
+
+    companion object {
+        fun of(wire: String?): RemoteKind = entries.firstOrNull { it.wire == wire } ?: HEARING
+    }
+}
+
 data class RemoteMessage(
     val id: String,
     val text: String,
     val seq: Long?,
     val fromMe: Boolean,
     val status: Status,
+    val kind: RemoteKind = RemoteKind.HEARING,
 ) {
     enum class Status { SENDING, SENT, SEEN, FAILED }
 }
@@ -51,14 +66,15 @@ data class RemoteState(
         get() = messages.filter { it.fromMe && (it.status == RemoteMessage.Status.SENDING || it.status == RemoteMessage.Status.FAILED) }
 
     /** Adds a message being sent from this phone. */
-    fun withOutgoing(id: String, text: String): RemoteState =
-        copy(messages = trim(messages + RemoteMessage(id, text, null, fromMe = true, RemoteMessage.Status.SENDING)))
+    fun withOutgoing(id: String, text: String, kind: RemoteKind = RemoteKind.HEARING): RemoteState =
+        copy(messages = trim(messages + RemoteMessage(id, text, null, fromMe = true, RemoteMessage.Status.SENDING, kind)))
 
     /**
      * Applies a message the server confirmed (a send result, a live event or a catch-up fetch).
      * The same id twice is one message; order follows the server sequence.
      */
-    fun withServerMessage(id: String, seq: Long, text: String, fromMe: Boolean): RemoteState {
+    fun withServerMessage(id: String, seq: Long, text: String, fromMe: Boolean,
+                          kind: RemoteKind = RemoteKind.HEARING): RemoteState {
         val existing = messages.firstOrNull { it.id == id }
         val updated = if (existing != null) {
             messages.map {
@@ -66,10 +82,14 @@ data class RemoteState(
                     it.status else RemoteMessage.Status.SENT)
             }
         } else {
-            messages + RemoteMessage(id, text, seq, fromMe, RemoteMessage.Status.SENT)
+            messages + RemoteMessage(id, text, seq, fromMe, RemoteMessage.Status.SENT, kind)
         }
         return copy(messages = trim(ordered(updated)))
     }
+
+    /** Host: what the other phone typed after [afterSeq], oldest first. */
+    fun typedFromPeer(afterSeq: Long): List<RemoteMessage> =
+        messages.filter { !it.fromMe && it.kind == RemoteKind.TYPED && (it.seq ?: 0L) > afterSeq }
 
     fun withSendFailed(id: String): RemoteState =
         copy(messages = messages.map { if (it.id == id && it.seq == null) it.copy(status = RemoteMessage.Status.FAILED) else it })

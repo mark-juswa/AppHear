@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#F6F5EC">
+  <title>AppHear Conversation</title>
+  <link rel="stylesheet" href="receiver.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="bar-text">
+      <p class="overline">APPHEAR CONVERSATION</p>
+      <p id="status" class="status" role="status">Connecting…</p>
+    </div>
+    <button id="end" class="pill pill-outline" type="button" hidden>END</button>
+  </header>
+
+  <main id="history" class="history" aria-live="polite" aria-label="Conversation"></main>
+
+  <section id="notice" class="notice" hidden>
+    <p id="notice-title" class="notice-title"></p>
+    <p id="notice-body" class="notice-body"></p>
+  </section>
+
+  <form id="composer" class="composer" hidden>
+    <label for="reply" class="visually-hidden">Type a reply</label>
+    <textarea id="reply" rows="1" maxlength="500" placeholder="Type a reply…" autocomplete="off"
+              enterkeyhint="send"></textarea>
+    <button id="send" class="pill pill-dark" type="submit">SEND</button>
+  </form>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="config.js"></script>
+  <script src="receiver.js"></script>
+</body>
+</html>

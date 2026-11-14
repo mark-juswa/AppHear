@@ -37,13 +37,14 @@ object RemoteConversations {
         }
     }
 
-    fun host(context: Context) {
+    /** [serverOnly]: the other phone joins through the web receiver, which only reaches the server. */
+    fun host(context: Context, serverOnly: Boolean = false) {
         val preferences = RemotePreferences(context)
-        if (preferences.offlineOnly || !online(context)) return nearbyHost(context)
+        if (!serverOnly && (preferences.offlineOnly || !online(context))) return nearbyHost(context)
         val session = RemoteSession(context, RemoteRole.HOST, preferences.displayName)
         replace(session)
         session.host()
-        fallBackOn(session, setOf(RemoteIssue.OFFLINE)) { nearbyHost(context) }
+        if (!serverOnly) fallBackOn(session, setOf(RemoteIssue.OFFLINE)) { nearbyHost(context) }
     }
 
     /** From a scanned QR or an opened link. */
@@ -71,9 +72,9 @@ object RemoteConversations {
     }
 
     /** Recognition / Text-to-ASL host: a reply typed or said by the host also goes to the other phone. */
-    fun sendFromHost(text: String) {
+    fun sendFromHost(text: String, kind: RemoteKind = RemoteKind.HEARING) {
         val link = mutable.value ?: return
-        if (link.state.value.role == RemoteRole.HOST) link.send(text)
+        if (link.state.value.role == RemoteRole.HOST) link.send(text, kind)
     }
 
     /** Forgets a finished or failed conversation once its result has been shown. */
@@ -124,7 +125,7 @@ object RemoteConversations {
         override var playedSeq = 0L
         override fun attach() = Unit
         override fun detach() = Unit
-        override fun send(text: String) = Unit
+        override fun send(text: String, kind: RemoteKind) = Unit
         override fun markSeen(seq: Long) = Unit
         override fun renewInvite() = Unit
         override fun end() = Unit

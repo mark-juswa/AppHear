@@ -61,6 +61,26 @@ class RemoteStateTest {
     }
 
     @Test
+    fun hostPicksUpOnlyNewRepliesTypedOnTheOtherPhone() {
+        val state = host.withOutgoing("s", "I want water.", RemoteKind.SIGNED)
+            .withServerMessage("s", 1, "I want water.", fromMe = true, RemoteKind.SIGNED)
+            .withServerMessage("t1", 2, "Thanks", fromMe = false, RemoteKind.TYPED)
+            .withServerMessage("h", 3, "Here you go.", fromMe = true, RemoteKind.HEARING)
+            .withServerMessage("t2", 4, "Where is it?", fromMe = false, RemoteKind.TYPED)
+        assertEquals(RemoteKind.SIGNED, state.messages.first().kind)
+        assertEquals(listOf("t1", "t2"), state.typedFromPeer(0).map { it.id })
+        assertEquals(listOf("t2"), state.typedFromPeer(2).map { it.id })
+        assertTrue(state.typedFromPeer(Long.MAX_VALUE).isEmpty())
+    }
+
+    @Test
+    fun unknownKindsReadAsHearing() {
+        assertEquals(RemoteKind.TYPED, RemoteKind.of("typed"))
+        assertEquals(RemoteKind.HEARING, RemoteKind.of(null))
+        assertEquals(RemoteKind.HEARING, RemoteKind.of("something-new"))
+    }
+
+    @Test
     fun viewerSeesIncomingMessages() {
         val viewer = RemoteState(RemoteRole.VIEWER, RemotePhase.Connected, "conv")
             .withServerMessage("a", 3, "hi", fromMe = false)

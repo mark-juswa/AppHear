@@ -104,6 +104,9 @@ class RemoteSession internal constructor(context: Context, role: RemoteRole, pri
     /** Continues a conversation saved before the app was closed. */
     internal fun restore(conversationId: String, peerName: String) {
         mutable.update { it.copy(conversationId = conversationId, peerName = peerName, phase = RemotePhase.Working) }
+        // Host: replies typed on the other phone before the app was closed were already said; the first
+        // catch-up marks them as handled instead of saying them again.
+        if (state.value.role == RemoteRole.HOST) playedSeq = ADOPT_AFTER_CATCH_UP
         scope.launch {
             try {
                 val row = call { backend.conversation(it, conversationId) }
@@ -150,10 +153,11 @@ class RemoteSession internal constructor(context: Context, role: RemoteRole, pri
     // ---- conversation ----
 
     /** Host only: sends typed or spoken text to the viewer. Ignored unless connected. */
-    override fun send(text: String) {
+    override fun send(text: String, kind: RemoteKind) {
         val body = text.trim().take(MAX_MESSAGE_CHARS)
-        if (body.isEmpty() || state.value.role != RemoteRole.HOST || state.value.phase != RemotePhase.Connected) return
-        mutable.update { it.withOutgoing(UUID.randomUUID().toString(), body) }
+        if (body.isEmpty() || state.value.role != RemoteRole.HOST || kind == RemoteKind.TYPED ||
+            state.value.phase != RemotePhase.Connected) return
+        mutable.update { it.withOutgoing(UUID.randomUUID().toString(), body, kind) }
         flush()
     }
 
@@ -239,6 +243,7 @@ class RemoteSession internal constructor(context: Context, role: RemoteRole, pri
         val id = state.value.conversationId ?: return
         try {
             call { backend.messagesAfter(it, id, state.value.lastSeq) }.forEach(::applyMessage)
+            if (playedSeq == ADOPT_AFTER_CATCH_UP) playedSeq = state.value.lastSeq
             refreshConversation()
         } catch (error: RemoteException) {
             Log.w(TAG, "[remote] catch-up failed: ${error.issue}")
@@ -257,7 +262,7 @@ class RemoteSession internal constructor(context: Context, role: RemoteRole, pri
     private fun applyMessage(row: RemoteBackend.MessageRow) {
         if (row.conversationId != state.value.conversationId) return
         val mine = row.senderId == auth?.profile?.id
-        mutable.update { it.withServerMessage(row.id, row.seq, row.body, mine) }
+        mutable.update { it.withServerMessage(row.id, row.seq, row.body, mine, row.kind) }
     }
 
     private fun applyConversation(row: RemoteBackend.ConversationRow) {
@@ -291,7 +296,7 @@ class RemoteSession internal constructor(context: Context, role: RemoteRole, pri
             try {
                 for (message in state.value.pendingOutgoing) {
                     try {
-                        applyMessage(call { backend.send(it, message.id, id, message.text) })
+                        applyMessage(call { backend.send(it, message.id, id, message.text, message.kind) })
                     } catch (error: RemoteException) {
                         if (error.issue == RemoteIssue.OFFLINE) {
                             scheduleRetry()
@@ -395,6 +400,7 @@ class RemoteSession internal constructor(context: Context, role: RemoteRole, pri
         private const val SEND_RETRY_MS = 3_000L
         private const val KEEP_ALIVE_MS = 4 * 60_000L
         private const val REFRESH_MARGIN_S = 60L
+        private const val ADOPT_AFTER_CATCH_UP = Long.MAX_VALUE
         private const val AUTH_PREFERENCES = "apphear_remote_session"
         internal const val CONVERSATION_PREFERENCES = "apphear_remote_conversation"
         internal const val KEY_ID = "id"

@@ -37,6 +37,24 @@ class ConversationFlowTest {
         return f.sayingDone(saying, saying.ticket).state
     }
 
+    @Test fun `a reply typed on the other phone is said, listened to, and never clears the signed words`() {
+        val draft = signed("ME WANT")
+        val saying = f.sayTyped(draft, "Where is the library?")
+        assertEquals(FlowPhase.SAYING, saying.state.phase)
+        assertEquals(listOf<FlowEffect>(FlowEffect.Speak("Where is the library?", saying.state.ticket)), saying.effects)
+        val listening = f.sayingDone(saying.state, saying.state.ticket).state
+        assertEquals(Exchange("Where is the library?", null), listening.history.last())
+        val replied = f.typedReply(listening, "Second floor.")
+        assertEquals("ME WANT", replied.state.message?.signedWords)
+        assertFalse(replied.effects.contains(FlowEffect.ClearSignedWords))
+        assertEquals(Exchange("Where is the library?", "Second floor."), replied.state.history.last())
+    }
+
+    @Test fun `a typed reply waits while something is being said`() {
+        val saying = f.sayIt(signed("HELLO")).state
+        assertSame(saying, f.sayTyped(saying, "Hi").state)
+    }
+
     @Test fun `full turn says the message, listens, shows the reply and clears the said words`() {
         val ready = signed("ME WANT WATER")
         assertEquals(PrimaryAction.SAY_IT, f.primaryAction(ready))
