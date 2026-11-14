@@ -261,3 +261,22 @@ Testing on the local network before anything is published:
    -PtwoDeviceReceiverUrl=http://<PC address>:8000/`.
 4. Device 2 must be on the same Wi-Fi as the PC. On the Recognition screen, open the tool tray, tap Connect a
    device, then SHOW MY CODE, and scan the code with Device 2's camera.
+
+## 11. Avatar on Device 2, optional typing, new receiver design (2026-11-14)
+
+Feedback after the first phone test: Device 2 had no avatar. A message typed on Device 2 pushed Device 1
+into the SIGNED / SAY IT turn and was spoken aloud. Typing should be optional, because the Deaf user
+normally signs to Device 1's camera. The receiver also needed a design closer to a glass chat reference.
+
+| Change | Where |
+|---|---|
+| Avatar pack: the character once, plus resident-avatar.glb's 203 clips and the 257 clips fingerspelling-avatar.glb's manifest names (+ `SIGN_RELAXED_NEUTRAL`). Identical rig and rest pose are checked, constant rest channels are dropped, rotations are stored as int16 and durations are kept. **12.9 MB, 7.5 MB gzipped** (the two source GLBs are 103 MB). Built locally and git-ignored until publishing is decided. | `tools/two_device/build_receiver_pack.py` -> `web/receiver/pack/` |
+| Sign plan: Device 1 plans each hearing reply with the same catalog, grammar and planners as its own avatar and sends `{"s": [{"a", "n", "t", "w"}], "u": [...]}` in `plan`. A serial outbox keeps the order. | `remote/TwoDeviceSignPlan.kt`, `TwoDeviceBridge.kt` |
+| Web avatar: model-viewer (vendored 4.3.1) plays the plan's clips from the pack. It shows the current word chip (`WHERE 2 / 7`), returns to the relaxed pose, has replay, and plays again when a bubble is tapped. Only messages that arrive live are signed, not old history after a reload. Words with no clip appear as "Not signed: …". | `web/receiver/avatar.js`, `receiver.js` |
+| Device 2's typed messages only join Device 1's history (overline "TYPED ON THEIR PHONE"). They are never said aloud, never become the signed message, and never start a turn. The next hearing reply answers them. | `ConversationFlow.remoteTyped`, `ConversationSheetBinder` |
+| Typing on Device 2 is optional: a collapsed "Type a message (optional)" pill that opens the input. The choice is remembered. | `web/receiver/` |
+| Design: AppHear palette, logo and Inter on frosted glass cards with soft colour behind. Avatar card fixed at the top, so it never scrolls away (an off-screen model-viewer stops animating). Chat bubbles below and a pill input with a round send button. Light and dark. | `web/receiver/index.html`, `receiver.css` |
+
+Checked in the browser against a scripted Device 1 on the real server: the signs play in order
+(HELLO, WHERE, BOOK, then fingerspelled M-A-R-K), the avatar returns to rest, replay works, the typed
+message is stored as `typed`, and "Not signed: anytime" shows. JVM tests pass.

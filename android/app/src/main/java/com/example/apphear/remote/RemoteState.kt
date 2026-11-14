@@ -42,6 +42,8 @@ data class RemoteMessage(
     val fromMe: Boolean,
     val status: Status,
     val kind: RemoteKind = RemoteKind.HEARING,
+    /** Host: the avatar's sign plan sent with a hearing message (JSON, [TwoDeviceSignPlan]). */
+    val plan: String? = null,
 ) {
     enum class Status { SENDING, SENT, SEEN, FAILED }
 }
@@ -66,8 +68,8 @@ data class RemoteState(
         get() = messages.filter { it.fromMe && (it.status == RemoteMessage.Status.SENDING || it.status == RemoteMessage.Status.FAILED) }
 
     /** Adds a message being sent from this phone. */
-    fun withOutgoing(id: String, text: String, kind: RemoteKind = RemoteKind.HEARING): RemoteState =
-        copy(messages = trim(messages + RemoteMessage(id, text, null, fromMe = true, RemoteMessage.Status.SENDING, kind)))
+    fun withOutgoing(id: String, text: String, kind: RemoteKind = RemoteKind.HEARING, plan: String? = null): RemoteState =
+        copy(messages = trim(messages + RemoteMessage(id, text, null, fromMe = true, RemoteMessage.Status.SENDING, kind, plan)))
 
     /**
      * Applies a message the server confirmed (a send result, a live event or a catch-up fetch).

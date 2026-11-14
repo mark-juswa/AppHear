@@ -82,10 +82,11 @@ class RemoteBackend(baseUrl: String, private val publicKey: String) {
 
     /** Sends one message. Re-sending the same id after a lost reply is safe: the stored row is returned. */
     fun send(token: String, id: String, conversationId: String, body: String,
-             kind: RemoteKind = RemoteKind.HEARING): MessageRow {
+             kind: RemoteKind = RemoteKind.HEARING, plan: String? = null): MessageRow {
         val row = JSONObject().put("id", id).put("conversation_id", conversationId).put("body", body)
         // 'hearing' is the column default, so servers without the two-device migration still accept it.
         if (kind != RemoteKind.HEARING) row.put("kind", kind.wire)
+        if (plan != null) row.put("plan", JSONObject(plan))
         val created = request("/rest/v1/remote_conversation_messages", "POST", row,
             token, representation = true, conflictOk = true)
         val rows = JSONArray(created ?: request("/rest/v1/remote_conversation_messages?id=eq.$id&select=*", "GET", token = token))

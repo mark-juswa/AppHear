@@ -153,11 +153,11 @@ class RemoteSession internal constructor(context: Context, role: RemoteRole, pri
     // ---- conversation ----
 
     /** Host only: sends typed or spoken text to the viewer. Ignored unless connected. */
-    override fun send(text: String, kind: RemoteKind) {
+    override fun send(text: String, kind: RemoteKind, plan: String?) {
         val body = text.trim().take(MAX_MESSAGE_CHARS)
         if (body.isEmpty() || state.value.role != RemoteRole.HOST || kind == RemoteKind.TYPED ||
             state.value.phase != RemotePhase.Connected) return
-        mutable.update { it.withOutgoing(UUID.randomUUID().toString(), body, kind) }
+        mutable.update { it.withOutgoing(UUID.randomUUID().toString(), body, kind, plan) }
         flush()
     }
 
@@ -296,7 +296,7 @@ class RemoteSession internal constructor(context: Context, role: RemoteRole, pri
             try {
                 for (message in state.value.pendingOutgoing) {
                     try {
-                        applyMessage(call { backend.send(it, message.id, id, message.text, message.kind) })
+                        applyMessage(call { backend.send(it, message.id, id, message.text, message.kind, message.plan) })
                     } catch (error: RemoteException) {
                         if (error.issue == RemoteIssue.OFFLINE) {
                             scheduleRetry()

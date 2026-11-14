@@ -107,3 +107,6 @@ eval/sentence_assist/runs/
 
 # Two-device web receiver: the deployed config holds the Supabase URL and anon key.
 web/receiver/config.js
+
+# Two-device avatar pack: built locally by tools/two_device/build_receiver_pack.py (not published yet).
+web/receiver/pack/

@@ -12,6 +12,8 @@
     <string name="remote_show_code">SHOW MY CODE</string>
     <!-- Two-device conversation (twoDeviceConversation flag): the other phone uses the web receiver. -->
     <string name="two_device_lab_app_name">AppHear Two-Device</string>
+    <string name="two_device_typed_overline">TYPED ON THEIR PHONE</string>
+    <string name="two_device_typed_description">Typed on their phone: %1$s</string>
     <string name="two_device_choose_body">Show a code for the other person to scan with their phone camera. Nothing to install: they see this conversation on their phone and can type replies, which this phone says aloud.</string>
     <string name="two_device_invite_body">Ask them to scan this with their phone camera. It opens in their browser, no app needed.\nCode expires in %1$s.</string>
     <string name="remote_join_with_code">JOIN WITH A CODE</string>

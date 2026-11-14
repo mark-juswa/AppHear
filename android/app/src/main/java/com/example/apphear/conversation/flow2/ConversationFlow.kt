@@ -43,8 +43,11 @@ data class SignedMessage(
     val chosen: String get() = if (!preferSigned && suggestion != null) suggestion else plain ?: signedWords
 }
 
-/** One row of history: what the signer said and/or what the hearing person replied. */
-data class Exchange(val signed: String?, val reply: String?)
+/**
+ * One row of history: what the signer said and/or what the hearing person replied. [typedOnOtherPhone]: the
+ * Deaf user typed [signed] on the paired phone (two-device conversation) instead of signing it here.
+ */
+data class Exchange(val signed: String?, val reply: String?, val typedOnOtherPhone: Boolean = false)
 
 sealed interface FlowEffect {
     data class Speak(val text: String, val ticket: Long) : FlowEffect
@@ -171,13 +174,15 @@ object ConversationFlow {
     }
 
     /**
-     * Two-device: says a reply the Deaf user typed on the other phone, like SAY IT. The words being signed
-     * here were not said, so the hearing person's reply never clears them.
+     * Two-device: a message the Deaf user typed on the paired phone. It joins the history and the next hearing
+     * reply answers it; nothing is said aloud and the turn in progress here (signing, saying, listening) is
+     * left exactly as it is.
      */
-    fun sayTyped(s: FlowState, text: String): Transition {
-        val said = sayText(s, text)
-        if (said.state === s || said.state.phase != FlowPhase.SAYING) return said
-        return Transition(said.state.copy(speakingSignedWords = null), said.effects)
+    fun remoteTyped(s: FlowState, text: String): Transition {
+        val clean = text.trim()
+        if (clean.isEmpty()) return Transition(s)
+        return Transition(s.copy(history = capped(s.history + Exchange(clean, null, typedOnOtherPhone = true)),
+            awaitingReply = true))
     }
 
     /** Speech output finished: the message is in the conversation; listen for the reply. */

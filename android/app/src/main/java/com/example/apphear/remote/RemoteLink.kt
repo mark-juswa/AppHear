@@ -21,7 +21,7 @@ interface RemoteLink {
     fun detach()
 
     /** Host: sends typed or spoken text to the viewer. Ignored unless connected. */
-    fun send(text: String, kind: RemoteKind = RemoteKind.HEARING)
+    fun send(text: String, kind: RemoteKind = RemoteKind.HEARING, plan: String? = null)
     /** Viewer: everything up to [seq] has been shown. */
     fun markSeen(seq: Long)
     /** Host: replaces an expired invite. */

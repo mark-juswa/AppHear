@@ -72,9 +72,9 @@ object RemoteConversations {
     }
 
     /** Recognition / Text-to-ASL host: a reply typed or said by the host also goes to the other phone. */
-    fun sendFromHost(text: String, kind: RemoteKind = RemoteKind.HEARING) {
+    fun sendFromHost(text: String, kind: RemoteKind = RemoteKind.HEARING, plan: String? = null) {
         val link = mutable.value ?: return
-        if (link.state.value.role == RemoteRole.HOST) link.send(text, kind)
+        if (link.state.value.role == RemoteRole.HOST) link.send(text, kind, plan)
     }
 
     /** Forgets a finished or failed conversation once its result has been shown. */
@@ -125,7 +125,7 @@ object RemoteConversations {
         override var playedSeq = 0L
         override fun attach() = Unit
         override fun detach() = Unit
-        override fun send(text: String, kind: RemoteKind) = Unit
+        override fun send(text: String, kind: RemoteKind, plan: String?) = Unit
         override fun markSeen(seq: Long) = Unit
         override fun renewInvite() = Unit
         override fun end() = Unit

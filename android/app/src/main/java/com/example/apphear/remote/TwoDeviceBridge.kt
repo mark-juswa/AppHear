@@ -1,78 +1,71 @@
 package com.example.apphear.remote
 
+import androidx.activity.ComponentActivity
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 
 /**
  * Two-device conversation (twoDeviceConversation flag) on the hearing user's phone.
- * - Replies the Deaf user types on the other phone (web receiver) are said aloud here, one at a time, as soon
- *   as the conversation can take a message ([trySay] returns false while it cannot; [drain] retries).
- * - Everything said aloud here goes to the other phone as a signed message, except those typed replies,
- *   which the other phone already shows. Hearing replies are sent by the conversation controller.
+ * - Sends both sides to the other phone (web receiver), in order: what is said aloud here as SIGNED, the
+ *   hearing person's replies as HEARING with the avatar's sign plan, so the receiver signs them.
+ * - Replies the Deaf user types on the other phone are only shown in this phone's history ([showTyped]):
+ *   they never become the signed message, are never said aloud and never start a turn here.
  * Main-thread API.
  */
 class TwoDeviceBridge(
-    owner: LifecycleOwner,
-    private val trySay: (String) -> Boolean,
+    activity: ComponentActivity,
+    private val showTyped: (String) -> Unit,
 ) {
-    private val waiting = ArrayDeque<String>()
-    private var waitingFor: RemoteLink? = null
-    private var echo: String? = null
-    private var draining = false
+    private val planner = TwoDeviceSignPlanner(activity)
+    private val outbox = Channel<Pair<String, RemoteKind>>(Channel.UNLIMITED)
 
     init {
-        observe(owner)
+        observe(activity)
+        activity.lifecycleScope.launch {
+            // One at a time, so a slow plan never lets a later message overtake an earlier one.
+            for ((text, kind) in outbox) {
+                if (!connected()) continue
+                val plan = if (kind == RemoteKind.HEARING) planner.plan(text) else null
+                RemoteConversations.sendFromHost(text, kind, plan)
+            }
+        }
     }
 
+    /** [text] is being said aloud on this phone (the Deaf user's message). */
+    fun spoke(text: String) {
+        if (connected()) outbox.trySend(text to RemoteKind.SIGNED)
+    }
+
+    /** The hearing person replied (spoken or typed on this phone). */
+    fun heard(text: String) {
+        if (connected()) outbox.trySend(text to RemoteKind.HEARING)
+    }
+
+    private fun connected(): Boolean =
+        RemoteConversations.active.value?.state?.value?.let { it.role == RemoteRole.HOST && it.phase == RemotePhase.Connected } == true
+
     @OptIn(ExperimentalCoroutinesApi::class)
-    private fun observe(owner: LifecycleOwner) {
-        owner.lifecycleScope.launch {
-            owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+    private fun observe(activity: ComponentActivity) {
+        activity.lifecycleScope.launch {
+            activity.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 RemoteConversations.active.flatMapLatest { it?.state ?: flowOf(null) }.collect { pickUp() }
             }
         }
     }
 
     private fun pickUp() {
-        val link = RemoteConversations.active.value
-        if (link !== waitingFor) {
-            waiting.clear()
-            waitingFor = link
-        }
-        if (link == null || link.state.value.role != RemoteRole.HOST) return
+        val link = RemoteConversations.active.value ?: return
+        if (link.state.value.role != RemoteRole.HOST) return
         val fresh = link.state.value.typedFromPeer(link.playedSeq)
         if (fresh.isEmpty()) return
         link.playedSeq = fresh.maxOf { it.seq ?: 0L }
-        fresh.forEach { waiting.addLast(it.text) }
-        drain()
-    }
-
-    /** The conversation changed or the screen came back: say the next waiting reply if it can be said now. */
-    fun drain() {
-        if (draining) return
-        val next = waiting.firstOrNull() ?: return
-        draining = true
-        try {
-            echo = next.trim()
-            if (trySay(next)) waiting.removeFirst() else echo = null
-        } finally {
-            draining = false
-        }
-    }
-
-    /** [text] is being said aloud on this phone. */
-    fun spoke(text: String) {
-        if (echo != null && text.trim() == echo) {
-            echo = null
-            return
-        }
-        RemoteConversations.sendFromHost(text, RemoteKind.SIGNED)
+        fresh.forEach { showTyped(it.text) }
     }
 
     companion object {
