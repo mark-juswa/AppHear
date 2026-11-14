@@ -175,8 +175,8 @@ object ConversationFlow {
 
     /**
      * Two-device: a message the Deaf user typed on the paired phone. It joins the history and the next hearing
-     * reply answers it; nothing is said aloud and the turn in progress here (signing, saying, listening) is
-     * left exactly as it is.
+     * reply answers it. The message being signed here is left as it is (the controller says the typed text aloud
+     * on its own, outside the SAYING turn).
      */
     fun remoteTyped(s: FlowState, text: String): Transition {
         val clean = text.trim()

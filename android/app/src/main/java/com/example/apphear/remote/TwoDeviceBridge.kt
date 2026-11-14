@@ -14,16 +14,21 @@ import kotlinx.coroutines.launch
  * Two-device conversation (twoDeviceConversation flag) on the hearing user's phone.
  * - Sends both sides to the other phone (web receiver), in order: what is said aloud here as SIGNED, the
  *   hearing person's replies as HEARING with the avatar's sign plan, so the receiver signs them.
- * - Replies the Deaf user types on the other phone are only shown in this phone's history ([showTyped]):
- *   they never become the signed message, are never said aloud and never start a turn here.
+ * - A message the Deaf user types on the other phone joins this phone's history at once ([showTyped]) and is
+ *   said aloud as soon as the conversation allows it ([trySay] returns false while it cannot; [drain] retries).
+ *   It never becomes the signed message here.
  * Main-thread API.
  */
 class TwoDeviceBridge(
     activity: ComponentActivity,
     private val showTyped: (String) -> Unit,
+    private val trySay: (String) -> Boolean,
 ) {
     private val planner = TwoDeviceSignPlanner(activity)
     private val outbox = Channel<Pair<String, RemoteKind>>(Channel.UNLIMITED)
+    private val toSay = ArrayDeque<String>()
+    private var toSayFor: RemoteLink? = null
+    private var draining = false
 
     init {
         observe(activity)
@@ -47,6 +52,18 @@ class TwoDeviceBridge(
         if (connected()) outbox.trySend(text to RemoteKind.HEARING)
     }
 
+    /** The conversation changed or the screen came back: say the next typed message if it can be said now. */
+    fun drain() {
+        if (draining) return
+        val next = toSay.firstOrNull() ?: return
+        draining = true
+        try {
+            if (trySay(next)) toSay.removeFirst()
+        } finally {
+            draining = false
+        }
+    }
+
     private fun connected(): Boolean =
         RemoteConversations.active.value?.state?.value?.let { it.role == RemoteRole.HOST && it.phase == RemotePhase.Connected } == true
 
@@ -60,12 +77,20 @@ class TwoDeviceBridge(
     }
 
     private fun pickUp() {
-        val link = RemoteConversations.active.value ?: return
-        if (link.state.value.role != RemoteRole.HOST) return
+        val link = RemoteConversations.active.value
+        if (link !== toSayFor) {
+            toSay.clear()
+            toSayFor = link
+        }
+        if (link == null || link.state.value.role != RemoteRole.HOST) return
         val fresh = link.state.value.typedFromPeer(link.playedSeq)
         if (fresh.isEmpty()) return
         link.playedSeq = fresh.maxOf { it.seq ?: 0L }
-        fresh.forEach { showTyped(it.text) }
+        fresh.forEach {
+            showTyped(it.text)
+            toSay.addLast(it.text)
+        }
+        drain()
     }
 
     companion object {

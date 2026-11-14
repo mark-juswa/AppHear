@@ -280,3 +280,12 @@ normally signs to Device 1's camera. The receiver also needed a design closer to
 Checked in the browser against a scripted Device 1 on the real server: the signs play in order
 (HELLO, WHERE, BOOK, then fingerspelled M-A-R-K), the avatar returns to rest, replay works, the typed
 message is stored as `typed`, and "Not signed: anytime" shows. JVM tests pass.
+
+## 12. Typed messages are said aloud on Device 1 (2026-11-14)
+
+A message typed on Device 2 now joins Device 1's history and is said aloud at once, with the same voice as
+SAY IT (ElevenLabs or the Android voice). Then Device 1 listens for the hearing person's reply. It never
+enters the SAYING turn, so it never shows in the signed or sentence card. It waits while Device 1 is saying
+a message or the hearing person is mid-sentence. Listening that has heard nothing yet stops first, so the
+microphone does not hear the phone's own voice. Code: `TwoDeviceBridge` (queue) and
+`ConversationFlowController.sayRemote`.
