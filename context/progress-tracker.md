@@ -5788,3 +5788,17 @@ of signs outside the list become a list word (the rest are dropped). The global 
 points and forced 28 % of off-list signs, so it is not used. Spans come from MediaPipe (first..last hand), which
 scores DEV 82 % instead of the official 77.5 %: numbers are for comparing conditions. Details:
 docs/school-vocabulary-plan.md (branch claude/happy-wescoff-5b69e8). Unit tests 510/517 (7 = pre-existing avatar GLB tests). Not on the phone yet.
+
+## School vocabulary step 3 (14 new signs, mpns_mean2) - 2026-11-14: measured, NOT adopted
+
+Same branch. THANKYOU OK ME MY NOT NOTYET FINE1 NAME LATER EXCUSE UNDERSTAND FINISH WILL LATE added after _none
+(251 outputs) by fine-tuning both shipped seeds on the shipped banks + ASL Citizen TRAIN clips of the new glosses
+(AppHear Live branch school-vocab @ 913387e; outputs I:/AppHearLive/school_vocab). Official onset/release spans.
+TEST (11 unseen ASL Citizen signers, run once): old 236 words unchanged (natural 69.8 -> 70.0 %, back-to-back
+52.2 -> 52.0 %); new signs alone 50.6 % (DEV said 70.6 %); THANKYOU 36 % (-> GOOD), ME 36 %, MY 38 %, LATE 31 %
+(-> NOTYET); OK 89 %, NOTYET 86 %. School answer streams: all words 55.3 -> 60.3 %, with word lists 61.4 -> 65.1 %
+(signer-paired +4.1 points, 95 % CI -2.0..+9.1), old words inside answers -4..-6 points, false words/min 1.26 -> 1.31.
+Gate (+5 points with lists, false words not up) not met: the shipped model stays the default. Behind
+-PliveWordAsset=live_word_mpns_01 (git-ignored assets; provisioned by I:/AppHearLive/school_vocab/tools/provision_mpns.py).
+Word lists asset now v2 (= v1 + the 14 glosses; a model without them ignores them). Logcat adds the word-list
+"before=" top-3 for each decision while a list is set. Unit tests 510/517 (7 = pre-existing avatar GLB tests).

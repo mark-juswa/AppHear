@@ -54,6 +54,10 @@ class RecognitionEngine(
     /** schoolWordLists: the question's word list, or null (all words). Set from the UI thread, read by the model thread. */
     @Volatile var context: WordContext? = null
 
+    /** Model thread, for the log: the top-3 before the word list of the last [decide] ("" without a list). */
+    var lastUnlisted: String = ""
+        private set
+
     /** True while a sign segment is in progress. */
     val isSigning: Boolean get() = segmenter.isActive
 
@@ -91,7 +95,11 @@ class RecognitionEngine(
     }
 
     fun decide(segment: SignSegmenter.Segment): Event {
-        val probs = classifier.classify(view(segment.frames)).let { context?.restrict(it) ?: it }
+        val raw = classifier.classify(view(segment.frames))
+        val list = context
+        lastUnlisted = if (list == null) "" else raw.indices.sortedByDescending { raw[it] }.take(3)
+            .joinToString("|") { "${glossName(it)}${if (list.allows(it)) "" else "*"}:${"%.2f".format(raw[it])}" }
+        val probs = list?.restrict(raw) ?: raw
         val r = gate.judge(segment.frames, probs, noneIndex)
         val alternatives = r.top.filter { it.first != noneIndex }.map { glossName(it.first) to it.second }
         if (r.decision == CommitGate.Decision.ACCEPT) {

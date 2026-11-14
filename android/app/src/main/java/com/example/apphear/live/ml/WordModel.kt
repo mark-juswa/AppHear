@@ -65,7 +65,8 @@ class WordModel(context: Context) : WordClassifier, AutoCloseable {
         manifest = JSONObject(context.assets.open(MANIFEST).use { it.readBytes() }.toString(Charsets.UTF_8))
         require(manifest.getString("feature_schema") == RecognitionV2.FEATURE_SCHEMA) { "FEATURE_SCHEMA_MISMATCH" }
         val labels = manifest.getJSONArray("class_index_to_gloss")
-        require(labels.length() == 236 || (labels.length() == 237 && labels.getString(236) == "_none")) { "VOCAB_MISMATCH" }
+        // 236 words, + "_none" at 236, optionally + newer glosses after it (liveWordAsset live_word_mpns_01).
+        require(labels.length() == 236 || (labels.length() >= 237 && labels.getString(236) == "_none")) { "VOCAB_MISMATCH" }
         glosses = List(labels.length()) { labels.getString(it) }
         short = Runner(32, open(manifest.getJSONObject("short_model")), glosses.size)
     }
@@ -98,7 +99,8 @@ class WordModel(context: Context) : WordClassifier, AutoCloseable {
     }
 
     companion object {
-        const val MANIFEST = "live_word_mpn_01/manifest.json"
+        /** liveWordAsset: the selected word model folder (default live_word_mpn_01, the shipped mpn_mean2). */
+        val MANIFEST: String get() = "${com.example.apphear.BuildConfig.LIVE_WORD_ASSET_DIR}/manifest.json"
         fun sha256(bytes: ByteArray): String =
             MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
     }

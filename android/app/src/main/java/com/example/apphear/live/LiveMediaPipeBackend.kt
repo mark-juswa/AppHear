@@ -129,7 +129,8 @@ internal class LiveMediaPipeBackend private constructor(
                     val latency = SystemClock.elapsedRealtime() - segment.endMs
                     Log.i(TAG, "event=${event.javaClass.simpleName} ${describe(event)} dur=${segment.durationMs} " +
                         "end=${segment.reason} frames=${segment.frames.size} wordMs=${"%.1f".format(model.lastInvokeMs)} " +
-                        "latencyMs=${latency.takeIf { it in 0..10_000 } ?: -1}")
+                        "latencyMs=${latency.takeIf { it in 0..10_000 } ?: -1}" +
+                        engine.lastUnlisted.let { if (it.isEmpty()) "" else " list=${engine.context?.name} before=$it" })
                     if (event is RecognitionEngine.Event.Committed) session.offer(generation, event)
                 } catch (error: Throwable) {
                     Log.e(TAG, "word decision failed; segment skipped", error)

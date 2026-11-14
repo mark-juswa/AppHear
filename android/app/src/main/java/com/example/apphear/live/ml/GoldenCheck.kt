@@ -14,7 +14,8 @@ import kotlin.math.abs
  * Python adapter + V4 features + TFLite produced on the PC. Any drift = refuse to recognise.
  */
 object GoldenCheck {
-    const val ASSET = "live_word_mpn_01/golden.json"
+    /** liveWordAsset: the golden file of the selected word model folder (default live_word_mpn_01). */
+    val ASSET: String get() = "${com.example.apphear.BuildConfig.LIVE_WORD_ASSET_DIR}/golden.json"
 
     fun run(context: Context, engine: RecognitionEngine, model: WordModel): String? {
         val root = JSONObject(context.assets.open(ASSET).use { it.readBytes() }.toString(Charsets.UTF_8))

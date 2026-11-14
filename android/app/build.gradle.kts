@@ -139,6 +139,10 @@ android {
     // School word lists (needs conversationFlowV2; AppHear Live word engine only): while the signer answers, only the
     // word signs of the matched Q&A-bank section may be committed (assets/interpret/school_word_lists_v1.json).
     val schoolWordLists = conversationFlowV2 && providers.gradleProperty("schoolWordLists").map { it.equals("true", ignoreCase=true) }.getOrElse(false)
+    // AppHear Live word model asset folder (debug assets, git-ignored): live_word_mpn_01 = shipped mpn_mean2 (236 words
+    // + _none); live_word_mpns_01 = school vocabulary step 3 (+ 14 school/conversation glosses after _none).
+    val liveWordAsset = providers.gradleProperty("liveWordAsset").getOrElse("live_word_mpn_01")
+    require(liveWordAsset.matches(Regex("live_word_[a-z0-9_]+"))) { "liveWordAsset must be a live_word_* folder" }
     if (conversationFlowV2 || remoteConversation) {
         // In-app listening needs the microphone, and Android 11+ hides the speech service unless the app
         // declares it; phone-to-phone conversations need Bluetooth / Wi-Fi Direct. Added to the debug
@@ -256,6 +260,7 @@ android {
             buildConfigField("boolean", "GUIDED_DEMO_LLM_ENABLED", guidedDemoLlm.toString())
             buildConfigField("boolean", "TURN_INTERPRETER_ENABLED", turnInterpreter.toString())
             buildConfigField("boolean", "SCHOOL_WORD_LISTS_ENABLED", schoolWordLists.toString())
+            buildConfigField("String", "LIVE_WORD_ASSET_DIR", "\"$liveWordAsset\"")
             manifestPlaceholders["remoteConversationEnabled"] = remoteConversation.toString()
             buildConfigField("String", "DEFAULT_RECOGNITION_ENGINE", "\"$defaultRecognitionEngine\"")
             if (conversationLab) {
@@ -323,6 +328,7 @@ android {
             buildConfigField("boolean", "GUIDED_DEMO_LLM_ENABLED", "false")
             buildConfigField("boolean", "TURN_INTERPRETER_ENABLED", "false")
             buildConfigField("boolean", "SCHOOL_WORD_LISTS_ENABLED", "false")
+            buildConfigField("String", "LIVE_WORD_ASSET_DIR", "\"live_word_mpn_01\"")
             buildConfigField("String", "DEFAULT_RECOGNITION_ENGINE", "\"STABLE\"")
             buildConfigField("String", "LLM_FALLBACK_API_KEY", "\"\"")
             buildConfigField("String", "LLM_FALLBACK_BASE_URL", "\"\"")
