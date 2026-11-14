@@ -5787,3 +5787,13 @@ per minute. Kotlin = Python (PreciseParityTest, StreamParityTest). Debug builds 
 (files/fingerspell_capture) for `ml/fingerspell/replay.py`. Phone (Redmi Note 10, user): "better", no letters
 while moving; remaining error is this signer's R read as U (model, 2D landmarks). Personal calibration declined.
 Same-signer phone observations only; no cross-signer phone accuracy claim.
+
+## Live fingerspelling: R, J, Z - 2026-11-14
+
+Branch `claude/fingerspell-accuracy` (d56039a3). J/Z: the 2026-11-13 precise rule (J only after a held I, Z after a
+held D) dropped most J/Z because the static model reads most signers' Z start shape as T. Now J/Z need a held letter
+just before the movement (free movement never adds one), J replaces I, Z replaces D or T, motion confidence >= 0.9.
+R: this signer's crossing is visible to the tracker, but their R is tighter than FSboard's, so the model splits it
+with U; an R/U crossing tie-break (0.03 hand sizes) reads R. Chosen on VAL. DEV held letters: CER 0.125 -> 0.121,
+J 0.48 -> 0.69, Z 0.07 -> 0.64, R 0.81, other letters' mean recall 0.907 -> 0.905 (T 0.89 -> 0.87), word signing
+0.07 letters/min. Phone R frames read as R 47 % -> 72 %. Installed on the Redmi 2026-11-14; user check pending.
