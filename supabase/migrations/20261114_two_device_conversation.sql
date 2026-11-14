@@ -9,6 +9,8 @@
 --   Older clients that send no kind get 'hearing', which is what they always sent.
 -- * The viewer may now send messages, but only of kind 'typed'.
 -- * plan: the sign clips the avatar plays for a message (filled from phase 2; null until then).
+-- * Fix for the 20261102 file: Supabase keeps pgcrypto in the "extensions" schema, so the invite
+--   functions need it on their search path (gen_random_bytes, digest).
 
 alter table public.remote_conversation_messages
     add column if not exists kind text not null default 'hearing';
@@ -36,3 +38,6 @@ create policy remote_messages_viewer_insert on public.remote_conversation_messag
 
 revoke insert on public.remote_conversation_messages from authenticated;
 grant insert (id, conversation_id, body, kind, plan) on public.remote_conversation_messages to authenticated;
+
+alter function public.remote_new_invite(uuid) set search_path = public, extensions;
+alter function public.join_remote_conversation(text, text, text) set search_path = public, extensions;
