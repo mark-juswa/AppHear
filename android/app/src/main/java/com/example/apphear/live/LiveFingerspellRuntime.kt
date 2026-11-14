@@ -183,7 +183,8 @@ internal class LiveFingerspellRuntime(
                /** Precision-first hold rules ([com.example.apphear.live.fingerspell.StabilizerConfig.precise]). */
                precise: Boolean = false) =
             LiveFingerspellRuntime(
-                FingerspellEngine(models.static, models.motion, models.motionConfig,
+                FingerspellEngine(models.static, models.motion,
+                    if (precise) models.motionConfig.precise() else models.motionConfig,
                     if (precise) models.stabilizerConfig.precise() else models.stabilizerConfig, streamConfig),
                 resetWord, publish, onClose = models::close, recorder = recorder)
 

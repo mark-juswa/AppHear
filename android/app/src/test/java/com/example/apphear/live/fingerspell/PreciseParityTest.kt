@@ -38,8 +38,13 @@ class PreciseParityTest {
             minConfidence = s["min_confidence"].asDouble, windowMs = s["window_ms"].asLong, minVotes = s["min_votes"].asInt,
             voteRatio = s["vote_ratio"].asDouble, gapMs = s["gap_ms"].asLong, spaceAfterMs = s["space_after_ms"].asLong,
             stillSpeed = s["still_speed"].asDouble, minHoldMs = s["min_hold_ms"].asLong,
-            onePerHold = s["one_per_hold"].asBoolean, motionReplaceOnly = s["motion_replace_only"].asBoolean,
+            onePerHold = s["one_per_hold"].asBoolean, motionNeedsHold = s["motion_needs_hold"].asBoolean,
+            ruCross = s["ru_cross"].asDouble,
         )
+        val m = root["motion"].asJsonObject
+        val shapes = m["start_shapes"].asJsonObject
+        val motionConfig = MotionConfig(startShapes = shapes.keySet().associateWith { k -> shapes[k].asJsonArray.map { it.asString } },
+            minConfidence = m["min_confidence"].asDouble)
         val cases = root["cases"].asJsonArray.map { it.asJsonObject }
         assertTrue(cases.isNotEmpty())
         var total = 0
@@ -48,7 +53,7 @@ class PreciseParityTest {
             val motions = case["motion"].asJsonArray.map { floats(it.asJsonArray) }
             var si = 0
             var mi = 0
-            val engine = FingerspellEngine({ statics[si++] }, { motions[mi++] }, MotionConfig(), config)
+            val engine = FingerspellEngine({ statics[si++] }, { motions[mi++] }, motionConfig, config)
             val expected = case["events"].asJsonArray
             for ((k, fe) in case["frames"].asJsonArray.withIndex()) {
                 val f = fe.asJsonObject

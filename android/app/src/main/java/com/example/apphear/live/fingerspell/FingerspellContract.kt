@@ -35,6 +35,41 @@ object FingerspellContract {
         }
     }
 
+    /**
+     * Index tip minus middle tip along the pinky-MCP -> index-MCP axis, divided by the hand size; below 0 the index
+     * finger has crossed over the middle finger (R). Mirror-invariant. Twin of `core.crossing` (same Float math).
+     */
+    fun crossing(p: FloatArray): Float {
+        val ax = p[10] - p[34]
+        val ay = p[11] - p[35]
+        val n = hypot(ax.toDouble(), ay.toDouble()).toFloat()
+        val size = handSize(p)
+        if (n <= 0f || size <= 0f) return 0f
+        val dx = p[16] - p[24]
+        val dy = p[17] - p[25]
+        return (dx * ax + dy * ay) / n / size
+    }
+
+    /**
+     * R and U differ only by the crossing, and the model learned a looser R than many signers make: when the top two
+     * letters are U then R and the index tip crossed by more than [threshold] hand sizes, read R (with R + U
+     * probability). Twin of `core.ru_tiebreak`.
+     */
+    fun ruTiebreak(probs: FloatArray, hand: FloatArray, threshold: Double): FloatArray {
+        if (threshold.isInfinite()) return probs
+        val r = STATIC_LABELS.indexOf("R")
+        val u = STATIC_LABELS.indexOf("U")
+        var top1 = 0
+        for (i in 1 until probs.size) if (probs[i] > probs[top1]) top1 = i
+        var top2 = -1
+        for (i in probs.indices) if (i != top1 && (top2 < 0 || probs[i] > probs[top2])) top2 = i
+        if (top1 != u || top2 != r || crossing(hand).toDouble() >= -threshold) return probs
+        val out = probs.copyOf()
+        out[r] = probs[r] + probs[u]
+        out[u] = 0f
+        return out
+    }
+
     /** Largest (x, y) distance from the wrist to any other joint. */
     fun handSize(p: FloatArray): Float {
         var max = 0f
@@ -53,11 +88,18 @@ data class MotionConfig(
     val minMs: Long = 300,
     val maxMs: Long = 2500,
     val maxMissing: Float = 0.25f,
-    val minConfidence: Float = 0.7f,
+    val minConfidence: Double = 0.7,
     val replaceWindowMs: Long = 1000,
     /** Static letters a motion letter starts from: committing the motion letter replaces them. */
     val startShapes: Map<String, List<String>> = mapOf("J" to listOf("I"), "Z" to listOf("D")),
-)
+) {
+    /**
+     * Precision-first (flag fingerspellPrecise, chosen on VAL signers): Z's start shape is read as T for most signers,
+     * so a Z replaces a held T or D; J replaces a held I. The motion model must be >= 0.9 sure (0.7 let transitions
+     * away from a real I / T turn into J / Z). Twin of `core.precise_motion`.
+     */
+    fun precise() = copy(startShapes = mapOf("J" to listOf("I"), "Z" to listOf("D", "T")), minConfidence = 0.9)
+}
 
 /** Hold-vote settings, time based so they work at the phone's 8-12 fps. Defaults tuned on VAL signers (held-letter simulation). */
 data class StabilizerConfig(
@@ -80,16 +122,19 @@ data class StabilizerConfig(
     val minHoldMs: Long = 0,
     /** After a letter, the next one needs the hand to move or drop first (no flip between look-alikes). */
     val onePerHold: Boolean = false,
-    /** J / Z only replace a just-held I / D; a movement alone never adds a letter. */
-    val motionReplaceOnly: Boolean = false,
+    /** J / Z only right after a held (committed) letter: free hand movement never adds a letter. */
+    val motionNeedsHold: Boolean = false,
+    /** R/U tie-break threshold ([FingerspellContract.ruTiebreak]); infinite = off. */
+    val ruCross: Double = Double.POSITIVE_INFINITY,
 ) {
     /**
      * Precision-first (AppHear V3 Live Lab, flag fingerspellPrecise): a letter only for a still (< 0.3 hand sizes/s),
-     * confident (>= 0.5) hold of at least 0.2 s, one letter per hold, J / Z only from a held I / D. Chosen on VAL
-     * signers; held-out DEV, held letters: CER 0.114 -> 0.125, insertions 3.0 % -> 0.2 %; letters produced during
-     * word signing 6.1 -> 0.1 per minute.
+     * confident (>= 0.5) hold of at least 0.2 s, one letter per hold; J / Z only right after a held letter (with
+     * [MotionConfig.precise] start shapes); R/U crossing tie-break at 0.03 hand sizes. Chosen on VAL signers.
+     * Twin of `core.precise_stabilizer`; results in docs/fingerspell-r-j-z.md.
      */
-    fun precise() = copy(minConfidence = 0.5, stillSpeed = 0.3, minHoldMs = 200, onePerHold = true, motionReplaceOnly = true)
+    fun precise() = copy(minConfidence = 0.5, stillSpeed = 0.3, minHoldMs = 200, onePerHold = true,
+        motionNeedsHold = true, ruCross = 0.03)
 }
 
 data class LetterGuess(val label: String, val confidence: Float)

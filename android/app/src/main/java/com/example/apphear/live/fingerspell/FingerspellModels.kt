@@ -120,7 +120,7 @@ class FingerspellModels private constructor(
                 minMs = j.getLong("min_ms"),
                 maxMs = j.getLong("max_ms"),
                 maxMissing = j.getDouble("max_missing").toFloat(),
-                minConfidence = j.getDouble("min_confidence").toFloat(),
+                minConfidence = j.getDouble("min_confidence"),
                 replaceWindowMs = j.getLong("replace_window_ms"),
                 startShapes = shapes.keys().asSequence().associateWith { strings(shapes.getJSONArray(it)) },
             )

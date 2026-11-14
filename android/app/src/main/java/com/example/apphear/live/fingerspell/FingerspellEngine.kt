@@ -61,7 +61,9 @@ class FingerspellEngine(
         decoder?.let { return@synchronized streamFrame(frame, side, hand, static, it) }
         if (side != null && prevSide != null && side != prevSide && stabilizerConfig.onePerHold) stabilizer.clearVotes()
         if (side != null) prevSide = side
-        val guess = hand?.let { best(static.probabilities(it), FingerspellContract.STATIC_LABELS) }
+        val guess = hand?.let {
+            best(FingerspellContract.ruTiebreak(static.probabilities(it), it, stabilizerConfig.ruCross), FingerspellContract.STATIC_LABELS)
+        }
         val motion = motionModel
         val seg = if (motion != null) segmenter.onFrame(frame.tMs, hand) else MotionSegmenter.Output(false, null)
         val motionGuess = seg.segment?.let { s -> motion?.let { best(it.probabilities(s.frames), FingerspellContract.MOTION_LABELS) } }
@@ -101,7 +103,7 @@ class FingerspellEngine(
         val segment = seg.segment
         if (segment != null && motion != null) {
             motionGuess = best(motion.probabilities(segment.frames), FingerspellContract.MOTION_LABELS)
-            if (motionGuess.label != FingerspellContract.NONE_LABEL && motionGuess.confidence >= motionConfig.minConfidence) {
+            if (motionGuess.label != FingerspellContract.NONE_LABEL && motionGuess.confidence.toDouble() >= motionConfig.minConfidence) {
                 take(d.flush())
                 // letters read DURING the movement were the moving hand, not letters: take them back
                 var undo = 0

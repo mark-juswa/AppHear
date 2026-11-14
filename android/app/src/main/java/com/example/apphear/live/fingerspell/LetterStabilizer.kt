@@ -74,12 +74,13 @@ class LetterStabilizer(
 
     /** Call when a motion segment ended and the motion model classified it. */
     fun onMotion(nowMs: Long, segmentStartMs: Long, guess: LetterGuess): FingerspellEvent? {
-        if (guess.label == FingerspellContract.NONE_LABEL || guess.confidence < motion.minConfidence) return null
+        if (guess.label == FingerspellContract.NONE_LABEL || guess.confidence.toDouble() < motion.minConfidence) return null
         val shapes = motion.startShapes[guess.label].orEmpty()
         val last = lastCommit
         val replace = last != null && last.isStatic && last.label in shapes &&
             last.atMs >= segmentStartMs - motion.replaceWindowMs
-        if (config.motionReplaceOnly && !replace) return null
+        val held = last != null && last.isStatic && last.atMs >= segmentStartMs - motion.replaceWindowMs
+        if (config.motionNeedsHold && !held) return null
         window.clear()
         lastStatic = null
         blocked = shapes.toSet()
