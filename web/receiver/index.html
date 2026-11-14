@@ -4,82 +4,76 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
-  <meta name="theme-color" content="#F6F5EC">
+  <meta name="theme-color" content="#F2F2F0">
   <title>AppHear Conversation</title>
   <link rel="icon" href="assets/applogo.png">
-  <link rel="stylesheet" href="receiver.css?v=6">
+  <link rel="stylesheet" href="receiver.css?v=7">
   <script type="module" src="vendor/model-viewer/model-viewer-4.3.1.min.js"></script>
 </head>
 <body>
-  <div class="backdrop" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
-
   <header class="top">
-    <img class="logo" src="assets/applogo.png" alt="AppHear" width="40" height="40">
-    <div class="top-text">
-      <h1>Conversation</h1>
-      <p id="status" class="status" role="status"><span class="dot"></span><span id="status-text">Connecting…</span></p>
+    <span class="top-side" aria-hidden="true"></span>
+    <div class="title">
+      <div class="title-row">
+        <img class="logo" src="assets/applogo.png" alt="" width="28" height="28">
+        <h1>Conversation</h1>
+      </div>
+      <p id="status" class="status" role="status">Connecting…</p>
     </div>
-    <button id="end" class="icon-btn glass" type="button" aria-label="End conversation" hidden>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-    </button>
+    <div class="top-side end-side">
+      <button id="end" class="round" type="button" aria-label="End conversation" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
   </header>
 
-  <section id="stage" class="stage glass" hidden aria-label="Signing avatar">
-      <model-viewer id="avatar" class="avatar" animation-crossfade-duration="0" exposure="1.0" shadow-intensity="0.35"
-        camera-orbit="0deg 86deg 2.1m" camera-target="0m 1.3m 0m" field-of-view="36deg"
-        min-camera-orbit="auto auto 0.5m" max-camera-orbit="auto auto 5m" interaction-prompt="none"
-        disable-zoom disable-pan disable-tap loading="eager"></model-viewer>
-      <div id="stage-loading" class="stage-loading">
-        <div class="ring"><span id="stage-percent">0%</span></div>
-        <p>Getting the signing avatar ready…</p>
-      </div>
-      <div class="stage-bar">
-        <span id="sign-chip" class="chip glass" hidden></span>
-        <button id="replay" class="icon-btn glass" type="button" aria-label="Sign it again" hidden>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg>
-        </button>
-      </div>
-    </section>
+  <section id="stage" class="stage card" hidden aria-label="Signing avatar">
+    <model-viewer id="avatar" class="avatar" animation-crossfade-duration="0" exposure="1.0" shadow-intensity="0.3"
+      camera-orbit="0deg 86deg 2.1m" camera-target="0m 1.3m 0m" field-of-view="36deg"
+      min-camera-orbit="auto auto 0.5m" max-camera-orbit="auto auto 5m" interaction-prompt="none"
+      disable-zoom disable-pan disable-tap loading="eager"></model-viewer>
+    <div id="stage-loading" class="stage-loading">
+      <p class="loading-title">Getting the signer ready</p>
+      <div class="bar"><span id="stage-progress"></span></div>
+    </div>
+    <div class="stage-bar">
+      <span id="sign-chip" class="chip" hidden></span>
+      <button id="replay" class="round" type="button" aria-label="Sign it again" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg>
+      </button>
+    </div>
+  </section>
 
   <main id="scroll" class="scroll">
-
     <section id="greeting" class="greeting" hidden>
       <img src="assets/applogo.png" alt="" width="56" height="56">
       <div>
-        <p class="hello">You're connected<span id="greeting-name"></span></p>
-        <p class="lead">Their words appear here, and the avatar signs them.</p>
+        <p class="hello">Hi there!</p>
+        <p class="lead"><span id="greeting-name">Their</span> words will appear and be signed here.</p>
       </div>
     </section>
 
     <div id="history" class="history" aria-live="polite" aria-label="Conversation"></div>
 
-    <section id="notice" class="notice glass" hidden>
+    <section id="notice" class="notice card" hidden>
       <p id="notice-title" class="notice-title"></p>
       <p id="notice-body" class="notice-body"></p>
     </section>
   </main>
 
   <footer class="dock">
-    <form id="join" class="pill-input glass" hidden>
+    <form id="join" class="pill" hidden>
       <label for="code" class="visually-hidden">Code shown on the other phone</label>
-      <input id="code" class="code" maxlength="7" placeholder="ABC-123" autocomplete="off" autocapitalize="characters"
+      <input id="code" class="code" maxlength="7" placeholder="Enter code" autocomplete="off" autocapitalize="characters"
              spellcheck="false" enterkeyhint="go">
       <button class="send" type="submit" aria-label="Join">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </button>
     </form>
 
-    <button id="type-toggle" class="type-toggle glass" type="button" hidden>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8"/></svg>
-      <span>Type a message <em>(optional)</em></span>
-    </button>
-
-    <form id="composer" class="pill-input glass" hidden>
-      <button id="type-close" class="ghost" type="button" aria-label="Hide typing">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-      </button>
-      <label for="reply" class="visually-hidden">Type a message</label>
-      <textarea id="reply" rows="1" maxlength="500" placeholder="Type a message…" autocomplete="off"
+    <form id="composer" class="pill" hidden>
+      <label for="reply" class="visually-hidden">Type a message (optional)</label>
+      <textarea id="reply" rows="1" maxlength="500" placeholder="Type a message (optional)…" autocomplete="off"
                 enterkeyhint="send"></textarea>
       <button id="send" class="send" type="submit" aria-label="Send">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
@@ -88,8 +82,8 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-  <script src="config.js?v=6"></script>
-  <script src="avatar.js?v=6"></script>
-  <script src="receiver.js?v=6"></script>
+  <script src="config.js?v=7"></script>
+  <script src="avatar.js?v=7"></script>
+  <script src="receiver.js?v=7"></script>
 </body>
 </html>

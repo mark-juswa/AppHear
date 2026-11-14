@@ -6,19 +6,17 @@
   "use strict";
 
   const SAVED_KEY = "apphear-receiver-conversation";
-  const TYPING_KEY = "apphear-receiver-typing";
   const KEEP_ALIVE_MS = 4 * 60 * 1000;
   const RETRY_MS = 3000;
   const MAX_CHARS = 500;
 
   const el = (id) => document.getElementById(id);
   const ui = {
-    status: el("status"), statusText: el("status-text"), end: el("end"), scroll: el("scroll"), history: el("history"),
+    status: el("status"), end: el("end"), scroll: el("scroll"), history: el("history"),
     notice: el("notice"), noticeTitle: el("notice-title"), noticeBody: el("notice-body"),
     greeting: el("greeting"), greetingName: el("greeting-name"),
-    stage: el("stage"), avatar: el("avatar"), stageLoading: el("stage-loading"), stagePercent: el("stage-percent"),
+    stage: el("stage"), avatar: el("avatar"), stageLoading: el("stage-loading"), stageProgress: el("stage-progress"),
     signChip: el("sign-chip"), replay: el("replay"),
-    typeToggle: el("type-toggle"), typeClose: el("type-close"),
     composer: el("composer"), reply: el("reply"), join: el("join"), code: el("code"),
   };
 
@@ -27,7 +25,7 @@
     messages: new Map(), // id -> {id, seq, body, kind, plan, mine, status, order}
     lastSeq: 0, linkUp: false, hostHere: false, ended: false, seenSent: 0,
     flushing: false, retryTimer: null, keepAlive: null,
-    playedSeq: 0, playing: null, lastSigned: null, typing: false,
+    playedSeq: 0, playing: null, lastSigned: null,
   };
 
   // ---- small helpers ----
@@ -71,8 +69,8 @@
   }
 
   function setStatus(text, tone) {
-    ui.statusText.textContent = text;
-    ui.status.classList.toggle("ok", tone === "ok");
+    ui.status.textContent = text;
+    ui.status.classList.toggle("warn", tone === "warn");
     ui.status.classList.toggle("off", tone === "off");
   }
 
@@ -80,17 +78,17 @@
     if (state.ended) return setStatus("Conversation ended", "off");
     if (!state.id) return;
     const name = state.hostName || "the other phone";
-    if (!state.linkUp) return setStatus("Reconnecting…");
-    if (!state.hostHere) return setStatus(`${name} is away`);
-    setStatus(`Connected to ${name}`, "ok");
+    if (!state.linkUp) return setStatus("Reconnecting…", "warn");
+    if (!state.hostHere) return setStatus(`${name} is away`, "warn");
+    setStatus(`With ${name}`);
   }
 
   // ---- history ----
 
   function label(m) {
-    if (m.kind === "typed") return "YOU TYPED";
-    if (m.kind === "signed") return "YOU SIGNED";
-    return state.hostName ? state.hostName.toUpperCase() : "THEY SAID";
+    if (m.kind === "typed") return "You typed";
+    if (m.kind === "signed") return "You signed";
+    return state.hostName || "They said";
   }
 
   function ordered() {
@@ -106,7 +104,7 @@
     const list = ordered();
     const atBottom = ui.scroll.scrollHeight - ui.scroll.scrollTop - ui.scroll.clientHeight < 80;
     ui.greeting.hidden = !(state.id && !state.ended && list.length === 0);
-    ui.greetingName.textContent = state.hostName ? ` to ${state.hostName}` : "";
+    ui.greetingName.textContent = state.hostName ? `${state.hostName}'s` : "Their";
     ui.history.replaceChildren();
     for (const m of list) {
       const mine = m.kind === "typed" || m.kind === "signed";
@@ -206,9 +204,7 @@
 
   window.AppHearAvatar.on("status", (s) => {
     if (s.phase === "loading") {
-      const percent = Math.round((s.progress || 0) * 100);
-      ui.stagePercent.textContent = percent + "%";
-      ui.stagePercent.parentElement.style.setProperty("--p", percent + "%");
+      ui.stageProgress.style.width = Math.round((s.progress || 0) * 100) + "%";
     }
     ui.stageLoading.hidden = s.phase !== "loading";
     if (s.phase === "failed") {
@@ -348,14 +344,6 @@
     }
   }
 
-  function showTyping(open) {
-    state.typing = open;
-    storage(TYPING_KEY, "set", open);
-    ui.composer.hidden = !open || !state.id || state.ended;
-    ui.typeToggle.hidden = open || !state.id || state.ended;
-    if (open) ui.reply.focus();
-  }
-
   // ---- lifecycle ----
 
   function ended() {
@@ -363,7 +351,6 @@
     state.ended = true;
     saved.clear();
     ui.composer.hidden = true;
-    ui.typeToggle.hidden = true;
     ui.end.hidden = true;
     window.AppHearAvatar.stop();
     if (state.channel) state.sb.removeChannel(state.channel);
@@ -377,7 +364,6 @@
   function failed(title, body) {
     setStatus("Not connected", "off");
     ui.composer.hidden = true;
-    ui.typeToggle.hidden = true;
     notice(title, body);
   }
 
@@ -386,7 +372,7 @@
     ui.end.hidden = false;
     ui.stage.hidden = false;
     notice(null);
-    showTyping(storage(TYPING_KEY, "get") === true);
+    ui.composer.hidden = false;
     render();
     renderStatus();
     subscribe();
@@ -432,7 +418,6 @@
   function askForCode(title, body) {
     setStatus("Not connected", "off");
     ui.composer.hidden = true;
-    ui.typeToggle.hidden = true;
     notice(title, body);
     ui.join.hidden = false;
   }
@@ -488,8 +473,6 @@
     setStatus("Connecting…");
     await joinWith({ code, secret: null });
   });
-  ui.typeToggle.addEventListener("click", () => showTyping(true));
-  ui.typeClose.addEventListener("click", () => showTyping(false));
   ui.composer.addEventListener("submit", (event) => {
     event.preventDefault();
     queue(ui.reply.value);
