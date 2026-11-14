@@ -5772,3 +5772,19 @@ natural-speed spelling is not found. Built as SpellingSpotter: in WORD mode the 
 and the coordinator switches to FINGERSPELL by itself, keeping the letters read (details:
 docs/recognition-orchestrator-plan.md section 10). Unit tests 495/502 (7 = pre-existing avatar GLB tests). APK
 I:/AppHear-Orchestrator/apks/apphear-livelab-interpreter-private-v2.apk; not on the phone yet.
+
+## School word lists (schoolWordLists) - 2026-11-14
+
+Branch claude/school-word-lists (from claude/recognition-orchestrator-step1 @ a19b9268). Flag -PschoolWordLists=true
+(needs conversationFlowV2; AppHear Live word engine only). While the signer answers, only the word signs of the
+matched section of the team's Q&A bank may be committed: assets/interpret/school_word_lists_v1.json (23 sections,
+39-58 glosses each = courtesy/yes-no core + the section's answer and question words; built from the bank text by
+I:/AppHearLive/school_vocab/tools/school_lists.py). WordContext renormalizes the model output over list + _none before
+the CommitGate; a question that matches no section, or no question, uses every word. No model change.
+Offline, app rules, landmarks from MediaPipe VIDEO mode; the 11 ASL Citizen TEST signers had never been used by
+AppHear Live and were run once after the DEV check. School answer streams (4,697 signs): correct 76.2 -> 84.3 %
+(95 % CI +4.4..+11.9 points), wrong words 12.2 -> 1.9 %, missed 11.7 -> 13.8 %; all 11 signers improve. Cost: 12 %
+of signs outside the list become a list word (the rest are dropped). The global list (all sections) gave only +2
+points and forced 28 % of off-list signs, so it is not used. Spans come from MediaPipe (first..last hand), which
+scores DEV 82 % instead of the official 77.5 %: numbers are for comparing conditions. Details:
+docs/school-vocabulary-plan.md (branch claude/happy-wescoff-5b69e8). Unit tests 510/517 (7 = pre-existing avatar GLB tests). Not on the phone yet.

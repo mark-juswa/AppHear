@@ -25,6 +25,8 @@ internal interface WordRecognitionBackend : CloseableFrameAnalyzer {
     fun clearSentence()
     fun removeSentenceWord(index: Int, expectedText: String): Boolean
     fun resetTemporalSession()
+    /** schoolWordLists: only [glosses] may be committed (null = every word). Only AppHear Live supports it. */
+    fun setWordContext(name: String?, glosses: Collection<String>?) {}
 }
 
 /** Camera analysis request of a backend; the rear camera keeps its own 30 fps rule. */

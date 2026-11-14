@@ -59,6 +59,8 @@ class ConversationFlowController(
         fun detectionHold(held: Boolean)
         /** Guided demo: switch recognition to fingerspelling (true) or back to words for a spelled answer. */
         fun setSpelling(on: Boolean)
+        /** schoolWordLists: word signs allowed for the signer's answer ([glosses] null = every word). */
+        fun wordList(name: String?, glosses: List<String>?) {}
     }
 
     private val main = Handler(Looper.getMainLooper())
@@ -86,6 +88,11 @@ class ConversationFlowController(
             apply(ConversationFlow.suggestionReady(state, next.words, next.suggestion, null, next.building, next.note))
         }
     private var removalDialog: AlertDialog? = null
+    /** schoolWordLists: the question's word list follows the hearing person's latest question; null when off. */
+    private val wordLists: com.example.apphear.interpret.SchoolWordLists? = if (!BuildConfig.SCHOOL_WORD_LISTS_ENABLED) null else
+        runCatching { com.example.apphear.interpret.SchoolWordLists.load(activity) }
+            .onFailure { android.util.Log.w("AppHearFlow", "school word lists unavailable", it) }.getOrNull()
+    private var wordListQuestion: String? = null
     private var permissionTicket: Long? = null
     private var systemDialogTicket: Long? = null
     private var stopped = false
@@ -537,7 +544,18 @@ class ConversationFlowController(
         main.post { apply(ConversationFlow.listenFailed(state, ticket, failure)) }
     }
 
+    private fun updateWordList() {
+        val lists = wordLists ?: return
+        val question = lastQuestion()
+        if (question == wordListQuestion) return
+        wordListQuestion = question
+        val pick = lists.forQuestion(question)
+        ConversationTimeline.mark("word_list", "list" to (pick?.name ?: "off"), "score" to (pick?.score ?: 0.0))
+        host.wordList(pick?.name, pick?.glosses)
+    }
+
     private fun render() {
+        updateWordList()
         val canSay = ConversationFlow.autoSayAllowed(state, editorOpen, messageIsSpelling && !spellingSayable(),
             demo?.active == true, stopped, removalDialog != null)
         val ready = state.message?.let { !it.building || it.preferSigned } != false

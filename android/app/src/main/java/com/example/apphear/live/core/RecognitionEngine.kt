@@ -51,6 +51,9 @@ class RecognitionEngine(
     private var noHandSinceMs: Long? = null
     private val noneIndex = glosses.indexOf(NONE)
 
+    /** schoolWordLists: the question's word list, or null (all words). Set from the UI thread, read by the model thread. */
+    @Volatile var context: WordContext? = null
+
     /** True while a sign segment is in progress. */
     val isSigning: Boolean get() = segmenter.isActive
 
@@ -88,7 +91,7 @@ class RecognitionEngine(
     }
 
     fun decide(segment: SignSegmenter.Segment): Event {
-        val probs = classifier.classify(view(segment.frames))
+        val probs = classifier.classify(view(segment.frames)).let { context?.restrict(it) ?: it }
         val r = gate.judge(segment.frames, probs, noneIndex)
         val alternatives = r.top.filter { it.first != noneIndex }.map { glossName(it.first) to it.second }
         if (r.decision == CommitGate.Decision.ACCEPT) {
@@ -108,7 +111,7 @@ class RecognitionEngine(
     /** Best guess for the sign in progress (display only, never committed). */
     fun preview(frames: List<LandmarkFrame>): Pair<String, Float>? {
         if (frames.count { it.handCount > 0 } < 2) return null
-        val p = classifier.classify(view(frames))
+        val p = classifier.classify(view(frames)).let { context?.restrict(it) ?: it }
         val best = p.indices.filter { it != noneIndex }.maxByOrNull { p[it] } ?: return null
         return glossName(best) to p[best]
     }

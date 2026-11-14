@@ -8,6 +8,7 @@ import com.example.apphear.live.camera.LandmarkPipeline
 import com.example.apphear.live.core.LandmarkFrame
 import com.example.apphear.live.core.RecognitionEngine
 import com.example.apphear.live.core.SignSegmenter
+import com.example.apphear.live.core.WordContext
 import com.example.apphear.live.ml.GoldenCheck
 import com.example.apphear.live.ml.WordModel
 import com.example.apphear.perceptionvnext.CameraSpec
@@ -155,6 +156,13 @@ internal class LiveMediaPipeBackend private constructor(
 
     override fun removeSentenceWord(index: Int, expectedText: String): Boolean =
         session.removeSentenceWord(index, expectedText).also { if (it) engine.onTranscriptEdited() }
+
+    override fun setWordContext(name: String?, glosses: Collection<String>?) {
+        val context = if (name == null || glosses == null) null else WordContext.of(name, glosses, engine.glosses)
+        val changed = context?.name != engine.context?.name
+        engine.context = context
+        if (changed) Log.i(TAG, "word list ${context?.let { "${it.name} (${it.size} words)" } ?: "off"}")
+    }
 
     /** A new camera generation, a placement/reply pause or fingerspelling hand-back: no stale segment or word. */
     @Synchronized override fun resetTemporalSession() {

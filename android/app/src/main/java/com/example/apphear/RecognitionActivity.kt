@@ -89,6 +89,9 @@ class RecognitionActivity : AppCompatActivity() {
     private var recognizer: RecognitionPipeline? = null
     /** The live WORD engine (Candidate01 or AppHear Live, picked in Settings); null until loaded. */
     @Volatile private var phoneBackend: com.example.apphear.perceptionvnext.WordRecognitionBackend? = null
+    /** schoolWordLists: the current answer's word list, re-applied when the word backend is (re)created. */
+    private var wordListName: String? = null
+    private var wordListGlosses: List<String>? = null
     @Volatile private var fingerspellRuntime: FingerspellOwner? = null
     private var coordination: com.example.apphear.coordination.RecognitionCoordinationBridge? = null
     private val recognitionSettings by lazy { RecognitionModeSettings(this) }
@@ -329,6 +332,11 @@ class RecognitionActivity : AppCompatActivity() {
                 }
                 override fun detectionHold(held: Boolean) {
                     conversationHold = held
+                }
+                override fun wordList(name: String?, glosses: List<String>?) {
+                    wordListName = name
+                    wordListGlosses = glosses
+                    phoneBackend?.setWordContext(name, glosses)
                 }
                 override fun setSpelling(on: Boolean) {
                     ConversationTimeline.mark("demo_spelling_mode", "on" to on, "current" to currentRecognitionMode().name,
@@ -807,6 +815,7 @@ class RecognitionActivity : AppCompatActivity() {
                     return@launch
                 }
                 phoneBackend = backend
+                backend.setWordContext(wordListName, wordListGlosses)
                 // AppHear Live draws its own hand overlay; Candidate01 keeps V3's skeleton (rollback).
                 binding.overlayView.liveHands = backend is com.example.apphear.live.LiveMediaPipeBackend
                 if (liveSpelling != null) {
