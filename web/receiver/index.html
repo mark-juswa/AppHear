@@ -6,7 +6,7 @@
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#F6F5EC">
   <title>AppHear Conversation</title>
-  <link rel="stylesheet" href="receiver.css">
+  <link rel="stylesheet" href="receiver.css?v=3">
 </head>
 <body>
   <header class="bar">
@@ -24,6 +24,13 @@
     <p id="notice-body" class="notice-body"></p>
   </section>
 
+  <form id="join" class="composer" hidden>
+    <label for="code" class="visually-hidden">Code shown on the other phone</label>
+    <input id="code" class="code" maxlength="7" placeholder="ABC-123" autocomplete="off" autocapitalize="characters"
+           spellcheck="false" enterkeyhint="go">
+    <button class="pill pill-dark" type="submit">JOIN</button>
+  </form>
+
   <form id="composer" class="composer" hidden>
     <label for="reply" class="visually-hidden">Type a reply</label>
     <textarea id="reply" rows="1" maxlength="500" placeholder="Type a reply…" autocomplete="off"
@@ -32,7 +39,7 @@
   </form>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-  <script src="config.js"></script>
-  <script src="receiver.js"></script>
+  <script src="config.js?v=3"></script>
+  <script src="receiver.js?v=3"></script>
 </body>
 </html>

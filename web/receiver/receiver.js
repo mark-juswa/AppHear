@@ -13,7 +13,7 @@
   const ui = {
     status: el("status"), end: el("end"), history: el("history"), notice: el("notice"),
     noticeTitle: el("notice-title"), noticeBody: el("notice-body"),
-    composer: el("composer"), reply: el("reply"), send: el("send"),
+    composer: el("composer"), reply: el("reply"), send: el("send"), join: el("join"), code: el("code"),
   };
 
   const state = {
@@ -148,8 +148,9 @@
   }
 
   async function join(invite) {
+    // A typed code alone (no secret) also works; the server limits wrong guesses.
     const { data, error } = await state.sb.rpc("join_remote_conversation",
-      { p_code: invite.code, p_secret: invite.secret, p_viewer_name: "" });
+      { p_code: invite.code, p_secret: invite.secret || null, p_viewer_name: "" });
     if (error) throw Object.assign(new Error("server"), { cause: error });
     const result = Array.isArray(data) ? data[0] : data;
     return result || { status: "invalid" };
@@ -258,7 +259,9 @@
     if (state.channel) state.sb.removeChannel(state.channel);
     renderStatus();
     render();
-    notice("Conversation ended", "To talk again, scan a new code on the other phone.");
+    notice("Conversation ended", "To talk again, scan or type a new code from the other phone.");
+    ui.code.value = "";
+    ui.join.hidden = false;
   }
 
   function failed(title, body) {
@@ -268,13 +271,15 @@
   }
 
   function connected() {
+    ui.join.hidden = true;
     ui.composer.hidden = false;
     ui.end.hidden = false;
     notice(null);
     render();
     renderStatus();
     subscribe();
-    setInterval(async () => {
+    clearInterval(state.keepAlive);
+    state.keepAlive = setInterval(async () => {
       if (state.ended) return;
       const { data } = await state.sb.rpc("touch_remote_conversation", { p_id: state.id });
       if (data === true) ended();
@@ -297,34 +302,15 @@
     }
 
     if (invite) {
-      let result;
-      try {
-        result = await join(invite);
-      } catch (_) {
-        return failed("Could not connect", "Check the internet connection and scan the code again.");
-      }
-      if (result.status === "joined") {
-        state.id = result.id;
-        state.hostName = result.host_name || "";
-        storage("set", { id: state.id, hostName: state.hostName });
-        return connected();
-      }
+      const joined = await joinWith(invite);
       // A used invite may be this phone's own conversation, reopened from the camera app.
-      const saved = storage("get");
-      if (!(saved && saved.id)) {
-        const messages = {
-          invalid: ["This code has expired", "Ask them to show a new code and scan it again."],
-          rate_limited: ["Too many tries", "Wait a minute, then scan the code again."],
-          own_invite: ["This is your own code", "Scan the code with the other phone."],
-        };
-        const [title, body] = messages[result.status] || messages.invalid;
-        return failed(title, body);
-      }
+      if (joined || !(storage("get") || {}).id) return;
     }
 
     const saved = storage("get");
     if (!saved || !saved.id) {
-      return failed("Scan the code to start", "Open AppHear on the other phone, tap Connect a phone, and scan its code with this phone's camera.");
+      return askForCode("Scan the code to start",
+        "Scan the code on the other phone with this phone's camera, or type the code it shows.");
     }
     state.id = saved.id;
     state.hostName = saved.hostName || "";
@@ -332,12 +318,59 @@
       const row = await conversationRow();
       if (!row || row.ended_at) {
         storage("clear");
-        return failed("Conversation ended", "To talk again, scan a new code on the other phone.");
+        return askForCode("Conversation ended", "To talk again, scan or type a new code from the other phone.");
       }
       state.hostName = row.host_name || state.hostName;
     } catch (_) { /* offline: show what we have and keep retrying through the channel */ }
     connected();
   }
+
+  /** True when joined; otherwise explains why and offers the code box again. */
+  async function joinWith(invite) {
+    let result;
+    try {
+      result = await join(invite);
+    } catch (_) {
+      askForCode("Could not connect", "Check the internet connection and try again.");
+      return false;
+    }
+    if (result.status === "joined") {
+      // A new conversation after an ended one starts clean.
+      if (state.channel) state.sb.removeChannel(state.channel);
+      Object.assign(state, { channel: null, ended: false, lastSeq: 0, seenSent: 0, linkUp: false, hostHere: false });
+      state.messages.clear();
+      state.id = result.id;
+      state.hostName = result.host_name || "";
+      storage("set", { id: state.id, hostName: state.hostName });
+      ui.join.hidden = true;
+      connected();
+      return true;
+    }
+    const messages = {
+      invalid: ["This code did not work", "It may have expired or been used. Ask them to show a new code."],
+      rate_limited: ["Too many tries", "Wait a minute, then try again."],
+      own_invite: ["This is your own code", "Scan the code with the other phone."],
+    };
+    const [title, body] = messages[result.status] || messages.invalid;
+    askForCode(title, body);
+    return false;
+  }
+
+  function askForCode(title, body) {
+    setStatus("Not connected", true);
+    ui.composer.hidden = true;
+    notice(title, body);
+    ui.join.hidden = false;
+  }
+
+  ui.join.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const code = ui.code.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (code.length !== 6) return notice("Type the 6-character code", "It looks like ABC-123.");
+    ui.code.blur();
+    setStatus("Connecting…");
+    await joinWith({ code, secret: null });
+  });
 
   // ---- input ----
 

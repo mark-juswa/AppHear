@@ -91,7 +91,11 @@ body {
   font: inherit; font-size: 18px; color: var(--text);
   padding: 12px 14px; border-radius: 16px; border: 1px solid var(--outline); background: var(--card);
 }
-.composer textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.composer textarea:focus, .code:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.code {
+  flex: 1; min-width: 0; font: inherit; font-size: 22px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--text); padding: 10px 14px; border-radius: 16px; border: 1px solid var(--outline); background: var(--card);
+}
 
 .pill {
   border-radius: 16px; padding: 12px 18px; font: inherit; font-weight: 700; font-size: 15px;
