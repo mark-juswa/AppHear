@@ -37,6 +37,25 @@ class ConversationFlowTest {
         return f.sayingDone(saying, saying.ticket).state
     }
 
+    @Test fun `a message typed on the other phone joins history only and the next reply answers it`() {
+        val listening = saidAndListening("ME WANT")
+        val typed = f.remoteTyped(listening, " Where is the library? ")
+        assertTrue(typed.effects.isEmpty())
+        assertEquals(FlowPhase.LISTENING, typed.state.phase)
+        assertEquals(listening.message, typed.state.message)
+        assertEquals(Exchange("Where is the library?", null, typedOnOtherPhone = true), typed.state.history.last())
+        val replied = f.typedReply(typed.state, "Second floor.")
+        assertEquals(Exchange("Where is the library?", "Second floor.", typedOnOtherPhone = true), replied.state.history.last())
+    }
+
+    @Test fun `a message typed on the other phone never touches the message being signed`() {
+        val draft = signed("HELLO")
+        val typed = f.remoteTyped(draft, "Hi")
+        assertEquals(FlowPhase.READY, typed.state.phase)
+        assertEquals("HELLO", typed.state.message?.signedWords)
+        assertSame(draft, f.remoteTyped(draft, "   ").state)
+    }
+
     @Test fun `full turn says the message, listens, shows the reply and clears the said words`() {
         val ready = signed("ME WANT WATER")
         assertEquals(PrimaryAction.SAY_IT, f.primaryAction(ready))

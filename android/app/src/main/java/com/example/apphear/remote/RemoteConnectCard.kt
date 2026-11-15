@@ -61,6 +61,9 @@ class RemoteConnectCard(
 
     private val current: RemoteLink? get() = RemoteConversations.active.value
 
+    /** Two-device conversation: the QR opens the web receiver; server only, so no Bluetooth permissions. */
+    private val twoDevice = hostOnly && com.example.apphear.BuildConfig.TWO_DEVICE_CONVERSATION_ENABLED
+
     init {
         RemoteConversations.restore(context)
         connectButton.isVisible = true
@@ -157,6 +160,7 @@ class RemoteConnectCard(
 
     /** Phone-to-phone may be needed (no internet, Settings, or as a fallback), so ask for it first. */
     private fun withNearbyPermission(action: () -> Unit) {
+        if (twoDevice) return action()
         val needed = RemoteConversations.nearbyPermissions().filter {
             ContextCompat.checkSelfPermission(context, it) != PackageManager.PERMISSION_GRANTED
         }
@@ -164,7 +168,7 @@ class RemoteConnectCard(
     }
 
     private fun host() = withNearbyPermission {
-        RemoteConversations.host(context)
+        RemoteConversations.host(context, serverOnly = twoDevice)
         mode = Mode.SESSION
         render()
     }
@@ -244,7 +248,7 @@ class RemoteConnectCard(
 
     private fun showChoose() = if (hostOnly) showCard(
         R.string.remote_choose_overline, context.getString(R.string.remote_choose_title),
-        context.getString(R.string.remote_choose_body_host),
+        context.getString(if (twoDevice) R.string.two_device_choose_body else R.string.remote_choose_body_host),
         primary = R.string.remote_show_code to ::host,
         secondary = R.string.remote_cancel to { mode = Mode.NONE; render() },
     ) else showCard(
@@ -323,12 +327,17 @@ class RemoteConnectCard(
             return
         }
         val seconds = remainingMs / 1000
-        val body = context.getString(if (invite.nearby) R.string.remote_invite_body_nearby else R.string.remote_invite_body,
-            "%d:%02d".format(seconds / 60, seconds % 60))
+        val body = context.getString(when {
+            invite.nearby -> R.string.remote_invite_body_nearby
+            twoDevice -> R.string.two_device_invite_body
+            else -> R.string.remote_invite_body
+        }, "%d:%02d".format(seconds / 60, seconds % 60))
         showCard(R.string.remote_invite_overline, context.getString(R.string.remote_invite_title), body,
             primary = R.string.remote_close to { mode = Mode.NONE; render() },
             secondary = R.string.remote_stop_inviting to { current?.end() })
-        val content = RemoteInvite.link(invite.code, invite.secret, nearby = invite.nearby)
+        val content = if (twoDevice && !invite.nearby) {
+            RemoteInvite.link(invite.code, invite.secret, com.example.apphear.BuildConfig.TWO_DEVICE_RECEIVER_URL)
+        } else RemoteInvite.link(invite.code, invite.secret, nearby = invite.nearby)
         if (qrFor != content) {
             qrFor = content
             card.remoteQr.setImageBitmap(RemoteQr.bitmap(content, (220 * context.resources.displayMetrics.density).toInt()))

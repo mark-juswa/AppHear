@@ -83,7 +83,7 @@ class NearbySession(context: Context, role: RemoteRole, private val myName: Stri
     override fun attach() = Unit // the link lives with the process, not with a screen
     override fun detach() = Unit
 
-    override fun send(text: String) {
+    override fun send(text: String, kind: RemoteKind, plan: String?) {
         val body = text.trim().take(RemoteSession.MAX_MESSAGE_CHARS)
         if (body.isEmpty() || state.value.role != RemoteRole.HOST || state.value.phase != RemotePhase.Connected) return
         mutable.update { it.withOutgoing(UUID.randomUUID().toString(), body) }

@@ -1,0 +1,156 @@
+@font-face { font-family: "Inter"; src: url("assets/inter_regular.otf") format("opentype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("assets/inter_semibold.otf") format("opentype"); font-weight: 500 700; font-display: swap; }
+
+/* Calm, near-white surface with frosted white cards (Apple-style materials): no borders, no gradients.
+   AppHear's teal stays as the only accent. */
+:root {
+  --bg: #F2F2F0;
+  --card: rgba(255, 255, 255, 0.72);
+  --card-solid: #FFFFFF;
+  --fill: rgba(118, 118, 128, 0.10);       /* input pill, like iOS search fields */
+  --fill-strong: rgba(118, 118, 128, 0.16);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 28px rgba(0, 0, 0, 0.06);
+  --shadow-small: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(0, 0, 0, 0.06);
+  --text: #111316;
+  --muted: #8A8F98;
+  --brand: #2AA897;
+  --mine: rgba(214, 237, 232, 0.85);
+  --warn: #B07A00;
+  --error: #D93025;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E0E0F; --card: rgba(36, 36, 38, 0.72); --card-solid: #2C2C2E;
+    --fill: rgba(118, 118, 128, 0.24); --fill-strong: rgba(118, 118, 128, 0.32);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 28px rgba(0, 0, 0, 0.35); --shadow-small: 0 2px 8px rgba(0, 0, 0, 0.4);
+    --text: #F2F2F2; --muted: #9A9FA6; --brand: #4CC4B2; --mine: rgba(32, 80, 72, 0.75);
+    --warn: #E0B04A; --error: #FF6B60;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E0E0F; --card: rgba(36, 36, 38, 0.72); --card-solid: #2C2C2E;
+  --fill: rgba(118, 118, 128, 0.24); --fill-strong: rgba(118, 118, 128, 0.32);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 28px rgba(0, 0, 0, 0.35); --shadow-small: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --text: #F2F2F2; --muted: #9A9FA6; --brand: #4CC4B2; --mine: rgba(32, 80, 72, 0.75);
+  --warn: #E0B04A; --error: #FF6B60;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, system-ui, -apple-system, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  display: flex; flex-direction: column;
+  height: 100dvh; overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Frosted material: translucent white, blurred, softly lifted. */
+.card, .round, .chip {
+  background: var(--card);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  backdrop-filter: blur(30px) saturate(180%);
+  box-shadow: var(--shadow);
+}
+
+/* Header: centered logo + title with the status underneath; END on the right (reference: "New Chat" + close). */
+.top {
+  display: grid; grid-template-columns: 48px 1fr 48px; align-items: center;
+  padding: calc(10px + env(safe-area-inset-top)) 16px 8px;
+}
+.end-side { display: flex; justify-content: flex-end; }
+.title { text-align: center; min-width: 0; }
+.title-row { display: inline-flex; align-items: center; gap: 8px; }
+.logo { width: 28px; height: 28px; border-radius: 8px; }
+.top h1 { margin: 0; font-size: 20px; font-weight: 500; letter-spacing: -.01em; }
+.status { margin: 2px 0 0; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.status.warn { color: var(--warn); }
+.status.off { color: var(--error); }
+.round {
+  width: 44px; height: 44px; border-radius: 50%; border: 0; display: grid; place-items: center;
+  color: var(--text); cursor: pointer; padding: 0; box-shadow: var(--shadow-small);
+}
+
+/* Avatar card: fixed under the header (an off-screen model-viewer stops animating). */
+.stage {
+  position: relative; border-radius: 32px; overflow: hidden; flex: none;
+  margin: 6px 16px 0; height: min(42dvh, 400px); min-height: 220px;
+}
+.avatar { position: absolute; inset: 0; width: 100%; height: 100%; background: transparent; }
+.stage-loading {
+  position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px;
+}
+.loading-title { margin: 0; font-size: 15px; color: var(--muted); }
+.bar { width: 140px; height: 4px; border-radius: 4px; background: var(--fill-strong); overflow: hidden; }
+.bar span { display: block; height: 100%; width: 0; background: var(--brand); border-radius: 4px; transition: width .2s; }
+.stage-bar {
+  position: absolute; left: 14px; right: 14px; bottom: 14px;
+  display: flex; align-items: center; gap: 8px; pointer-events: none;
+}
+.stage-bar > * { pointer-events: auto; }
+.chip {
+  border-radius: 999px; padding: 9px 16px; font-size: 15px; font-weight: 600; box-shadow: var(--shadow-small);
+  max-width: 75%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.chip small { font-weight: 400; color: var(--muted); margin-left: 6px; font-size: 13px; }
+.stage-bar .round { margin-left: auto; }
+
+/* Scrolling conversation */
+.scroll { flex: 1; overflow-y: auto; padding: 18px 16px 12px; display: flex; flex-direction: column; gap: 16px; }
+
+/* Greeting, like the reference's "Hi, Marry! / How can I help you?" */
+.greeting { display: flex; align-items: center; gap: 14px; padding: 2px 4px; }
+.greeting img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; box-shadow: var(--shadow-small); }
+.greeting p { margin: 0; }
+.hello { font-size: 20px; font-weight: 400; }
+.lead { font-size: 20px; font-weight: 600; line-height: 1.25; letter-spacing: -.01em; }
+
+.history { display: flex; flex-direction: column; gap: 14px; }
+.msg { max-width: 88%; display: flex; flex-direction: column; gap: 6px; }
+.msg .who { font-size: 13px; color: var(--muted); padding: 0 8px; }
+.bubble {
+  margin: 0; padding: 14px 18px; border-radius: 24px; overflow-wrap: anywhere;
+  font-size: 20px; line-height: 1.38;
+}
+.msg.theirs { align-self: flex-start; }
+.msg.theirs .bubble {
+  background: var(--card); box-shadow: var(--shadow);
+  -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%);
+}
+.msg.theirs.signable .bubble { cursor: pointer; }
+.msg.theirs.playing .bubble { box-shadow: inset 0 0 0 2px var(--brand), var(--shadow); }
+.msg.mine { align-self: flex-end; align-items: flex-end; }
+.msg.mine .bubble { background: var(--mine); font-size: 17px; }
+.msg .meta { font-size: 12px; color: var(--muted); padding: 0 8px; }
+.msg .state.failed { color: var(--error); background: none; border: 0; padding: 0 8px; font: inherit; font-size: 12px; cursor: pointer; text-decoration: underline; }
+
+.notice { border-radius: 24px; padding: 16px 18px; }
+.notice-title { margin: 0 0 4px; font-size: 17px; font-weight: 600; }
+.notice-body { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.4; }
+
+/* Input: a borderless filled pill with a white round send button inside (reference: "Ask me anything …"). */
+.dock { padding: 6px 16px calc(12px + env(safe-area-inset-bottom)); }
+.pill {
+  display: flex; align-items: flex-end; gap: 8px; border-radius: 30px; padding: 6px 6px 6px 20px;
+  background: var(--fill);
+  -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%);
+  transition: background .15s;
+}
+.pill:focus-within { background: var(--fill-strong); }
+.pill textarea, .pill .code {
+  flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text); font: inherit;
+  font-size: 17px; line-height: 1.35; padding: 12px 0; resize: none; max-height: 30vh;
+}
+.pill textarea::placeholder, .pill .code::placeholder { color: var(--muted); }
+.pill .code { font-size: 20px; letter-spacing: .12em; text-transform: uppercase; }
+.pill .code::placeholder { letter-spacing: normal; text-transform: none; font-size: 17px; }
+.send {
+  width: 46px; height: 46px; border-radius: 50%; border: 0; flex: none; cursor: pointer;
+  background: var(--card-solid); color: var(--text); display: grid; place-items: center; box-shadow: var(--shadow-small);
+}
+.send:active, .round:active { transform: scale(.96); }
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

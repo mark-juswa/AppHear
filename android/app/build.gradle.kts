@@ -127,6 +127,17 @@ android {
     // Through the server (supabase/migrations/20261102_remote_conversation.sql + anonymous sign-ins) or,
     // without internet, phone to phone with Nearby Connections (Bluetooth / Wi-Fi Direct permissions).
     val remoteConversation = providers.gradleProperty("remoteConversation").map { it.equals("true", ignoreCase=true) }.getOrElse(false)
+    // Two-device conversation (needs remoteConversation + conversationFlowV2): the Recognition screen's QR opens the
+    // web receiver (web/receiver) on the other phone, which shows both sides and sends typed replies that this
+    // phone says aloud. Server only (supabase/migrations/20261114_two_device_conversation.sql), no phone-to-phone.
+    // twoDeviceReceiverUrl: where the receiver page is served, e.g. https://<user>.github.io/apphear-receiver/
+    val twoDeviceConversation = remoteConversation && conversationFlowV2 &&
+        providers.gradleProperty("twoDeviceConversation").map { it.equals("true", ignoreCase=true) }.getOrElse(false)
+    val twoDeviceReceiverUrl = providers.gradleProperty("twoDeviceReceiverUrl").getOrElse("").trim()
+    require(twoDeviceReceiverUrl.isEmpty() || twoDeviceReceiverUrl.matches(Regex("""https?://[^\s"'\\#]+"""))) {
+        "twoDeviceReceiverUrl must be an http(s) URL without a fragment"
+    }
+    require(!twoDeviceConversation || twoDeviceReceiverUrl.isNotEmpty()) { "twoDeviceConversation needs -PtwoDeviceReceiverUrl" }
     // Guided conversation demo (needs conversationFlowV2): scripted scenarios on the Recognition screen, switched
     // on in Settings. The script decides every message; recognizer predictions are not used while it runs.
     val guidedDemo = conversationFlowV2 && providers.gradleProperty("guidedDemo").map { it.equals("true", ignoreCase=true) }.getOrElse(false)
@@ -271,6 +282,8 @@ android {
             buildConfigField("boolean", "CONVERSATION_FLOW_V2_ENABLED", conversationFlowV2.toString())
             buildConfigField("boolean", "CONVERSATION_AUTO_SAY_ENABLED", conversationAutoSay.toString())
             buildConfigField("boolean", "REMOTE_CONVERSATION_ENABLED", remoteConversation.toString())
+            buildConfigField("boolean", "TWO_DEVICE_CONVERSATION_ENABLED", twoDeviceConversation.toString())
+            buildConfigField("String", "TWO_DEVICE_RECEIVER_URL", "\"$twoDeviceReceiverUrl\"")
             buildConfigField("boolean", "GUIDED_DEMO_ENABLED", guidedDemo.toString())
             buildConfigField("boolean", "GUIDED_DEMO_LLM_ENABLED", guidedDemoLlm.toString())
             buildConfigField("boolean", "TURN_INTERPRETER_ENABLED", turnInterpreter.toString())
@@ -283,9 +296,11 @@ android {
             manifestPlaceholders["remoteConversationEnabled"] = remoteConversation.toString()
             buildConfigField("String", "DEFAULT_RECOGNITION_ENGINE", "\"$defaultRecognitionEngine\"")
             if (conversationLab) {
-                applicationIdSuffix = if (liveLab) ".livelab" else ".conversationlab"
-                versionNameSuffix = if (liveLab) "-live-lab" else "-conversation-lab"
-                manifestPlaceholders["appLabel"] = if (liveLab) "@string/live_lab_app_name" else "@string/conversation_lab_app_name"
+                // Live Lab (.livelab) wins; a two-device build without it installs beside the demo app (.twodevicelab).
+                applicationIdSuffix = if (liveLab) ".livelab" else if (twoDeviceConversation) ".twodevicelab" else ".conversationlab"
+                versionNameSuffix = if (liveLab) "-live-lab" else if (twoDeviceConversation) "-two-device-lab" else "-conversation-lab"
+                manifestPlaceholders["appLabel"] = if (liveLab) "@string/live_lab_app_name"
+                    else if (twoDeviceConversation) "@string/two_device_lab_app_name" else "@string/conversation_lab_app_name"
             }
             buildConfigField("String", "LLM_FALLBACK_API_KEY", "\"$llmFallbackApiKey\"")
             buildConfigField("String", "LLM_FALLBACK_BASE_URL", "\"$llmFallbackBaseUrl\"")
@@ -345,6 +360,8 @@ android {
             buildConfigField("boolean", "CONVERSATION_FLOW_V2_ENABLED", "false")
             buildConfigField("boolean", "CONVERSATION_AUTO_SAY_ENABLED", "false")
             buildConfigField("boolean", "REMOTE_CONVERSATION_ENABLED", "false")
+            buildConfigField("boolean", "TWO_DEVICE_CONVERSATION_ENABLED", "false")
+            buildConfigField("String", "TWO_DEVICE_RECEIVER_URL", "\"\"")
             buildConfigField("boolean", "GUIDED_DEMO_ENABLED", "false")
             buildConfigField("boolean", "GUIDED_DEMO_LLM_ENABLED", "false")
             buildConfigField("boolean", "TURN_INTERPRETER_ENABLED", "false")

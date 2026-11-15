@@ -31,7 +31,8 @@ object RemoteInvite {
     fun link(code: String, secret: String, invitePageUrl: String = "", nearby: Boolean = false): String {
         val page = invitePageUrl.trim()
         val key = if (nearby) "n" else "c"
-        return if (page.startsWith("https://")) "${page.substringBefore('#')}#$key=$code&s=$secret"
+        // http:// only for a receiver page served on the local network while testing.
+        return if (page.startsWith("https://") || page.startsWith("http://")) "${page.substringBefore('#')}#$key=$code&s=$secret"
         else "$SCHEME://$HOST?$key=$code&s=$secret"
     }
 

@@ -10,7 +10,10 @@ import kotlinx.coroutines.flow.StateFlow
 interface RemoteLink {
     val state: StateFlow<RemoteState>
 
-    /** Viewer: the newest message already signed on this phone (survives screens being recreated). */
+    /**
+     * Viewer: the newest message already signed on this phone. Host (two-device): the newest message typed
+     * on the other phone that was already said aloud. Survives screens being recreated.
+     */
     var playedSeq: Long
 
     /** A screen showing this conversation became visible / hidden (counted; screens can overlap). */
@@ -18,7 +21,7 @@ interface RemoteLink {
     fun detach()
 
     /** Host: sends typed or spoken text to the viewer. Ignored unless connected. */
-    fun send(text: String)
+    fun send(text: String, kind: RemoteKind = RemoteKind.HEARING, plan: String? = null)
     /** Viewer: everything up to [seq] has been shown. */
     fun markSeen(seq: Long)
     /** Host: replaces an expired invite. */

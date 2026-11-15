@@ -94,7 +94,7 @@ create trigger remote_touch_on_message after insert on public.remote_conversatio
 -- New random invite for a conversation row. Retries the rare code collision.
 create or replace function public.remote_new_invite(p_id uuid,
     out code text, out secret text, out expires_at timestamptz)
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, extensions as $$
 declare
     alphabet constant text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     raw bytea;
@@ -157,7 +157,7 @@ drop function if exists public.join_remote_conversation(text, text);
 create or replace function public.join_remote_conversation(p_code text, p_secret text default null,
     p_viewer_name text default '')
 returns table (status text, id uuid, host_name text)
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, extensions as $$
 declare
     uid uuid := auth.uid();
     normalized text := upper(regexp_replace(coalesce(p_code, ''), '[^A-Za-z0-9]', '', 'g'));

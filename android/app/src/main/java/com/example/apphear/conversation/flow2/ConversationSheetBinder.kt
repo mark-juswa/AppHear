@@ -284,8 +284,23 @@ class ConversationSheetBinder(
         val inflater = LayoutInflater.from(context)
         for (exchange in s.history) {
             exchange.signed?.let { said ->
-                bubble(inflater, container, R.layout.item_conversation_bubble_signed, said).contentDescription =
-                    context.getString(R.string.conversation_v2_bubble_signed_description, said)
+                if (exchange.typedOnOtherPhone) {
+                    // Two-device: a small overline says it was typed on the paired phone, not signed here.
+                    val label = context.getString(R.string.two_device_typed_overline)
+                    val labelled = android.text.SpannableString("$label\n$said").apply {
+                        val end = label.length
+                        setSpan(android.text.style.RelativeSizeSpan(0.72f), 0, end, 0)
+                        setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, end, 0)
+                        setSpan(android.text.style.ForegroundColorSpan(0xFF8C775B.toInt()), 0, end, 0)
+                    }
+                    bubble(inflater, container, R.layout.item_conversation_bubble_signed, said).apply {
+                        setText(labelled)
+                        contentDescription = context.getString(R.string.two_device_typed_description, said)
+                    }
+                } else {
+                    bubble(inflater, container, R.layout.item_conversation_bubble_signed, said).contentDescription =
+                        context.getString(R.string.conversation_v2_bubble_signed_description, said)
+                }
             }
             exchange.reply?.let { reply ->
                 bubble(inflater, container, R.layout.item_conversation_bubble_reply, caption(reply)).apply {

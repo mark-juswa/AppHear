@@ -45,8 +45,11 @@ data class SignedMessage(
     val chosen: String get() = if (!preferSigned && suggestion != null) suggestion else plain ?: signedWords
 }
 
-/** One row of history: what the signer said and/or what the hearing person replied. */
-data class Exchange(val signed: String?, val reply: String?)
+/**
+ * One row of history: what the signer said and/or what the hearing person replied. [typedOnOtherPhone]: the
+ * Deaf user typed [signed] on the paired phone (two-device conversation) instead of signing it here.
+ */
+data class Exchange(val signed: String?, val reply: String?, val typedOnOtherPhone: Boolean = false)
 
 sealed interface FlowEffect {
     data class Speak(val text: String, val ticket: Long) : FlowEffect
@@ -171,6 +174,18 @@ object ConversationFlow {
         return Transition(s.copy(phase = FlowPhase.SAYING, speaking = clean,
             speakingSignedWords = s.message?.signedWords ?: clean, failure = null, ticket = ticket),
             listOf(FlowEffect.Speak(clean, ticket)))
+    }
+
+    /**
+     * Two-device: a message the Deaf user typed on the paired phone. It joins the history and the next hearing
+     * reply answers it. The message being signed here is left as it is (the controller says the typed text aloud
+     * on its own, outside the SAYING turn).
+     */
+    fun remoteTyped(s: FlowState, text: String): Transition {
+        val clean = text.trim()
+        if (clean.isEmpty()) return Transition(s)
+        return Transition(s.copy(history = capped(s.history + Exchange(clean, null, typedOnOtherPhone = true)),
+            awaitingReply = true))
     }
 
     /** Speech output finished: the message is in the conversation; listen for the reply. */

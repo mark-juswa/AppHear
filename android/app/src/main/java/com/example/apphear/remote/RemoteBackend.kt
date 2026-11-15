@@ -29,7 +29,8 @@ class RemoteBackend(baseUrl: String, private val publicKey: String) {
         val id: String, val hostId: String, val hostName: String, val viewerId: String?,
         val viewerSeenSeq: Long, val ended: Boolean, val endedBy: String?, val viewerName: String = "",
     )
-    data class MessageRow(val id: String, val conversationId: String, val seq: Long, val senderId: String, val body: String)
+    data class MessageRow(val id: String, val conversationId: String, val seq: Long, val senderId: String, val body: String,
+                          val kind: RemoteKind = RemoteKind.HEARING)
 
     val configured: Boolean get() = base.startsWith("https://") && publicKey.isNotBlank()
     val realtimeUrl: String get() = base.replaceFirst("https://", "wss://") +
@@ -80,9 +81,13 @@ class RemoteBackend(baseUrl: String, private val publicKey: String) {
     }
 
     /** Sends one message. Re-sending the same id after a lost reply is safe: the stored row is returned. */
-    fun send(token: String, id: String, conversationId: String, body: String): MessageRow {
-        val created = request("/rest/v1/remote_conversation_messages", "POST",
-            JSONObject().put("id", id).put("conversation_id", conversationId).put("body", body),
+    fun send(token: String, id: String, conversationId: String, body: String,
+             kind: RemoteKind = RemoteKind.HEARING, plan: String? = null): MessageRow {
+        val row = JSONObject().put("id", id).put("conversation_id", conversationId).put("body", body)
+        // 'hearing' is the column default, so servers without the two-device migration still accept it.
+        if (kind != RemoteKind.HEARING) row.put("kind", kind.wire)
+        if (plan != null) row.put("plan", JSONObject(plan))
+        val created = request("/rest/v1/remote_conversation_messages", "POST", row,
             token, representation = true, conflictOk = true)
         val rows = JSONArray(created ?: request("/rest/v1/remote_conversation_messages?id=eq.$id&select=*", "GET", token = token))
         if (rows.length() == 0) throw RemoteException(RemoteIssue.SERVER)
@@ -167,7 +172,8 @@ class RemoteBackend(baseUrl: String, private val publicKey: String) {
         private const val MAX_RESPONSE_BYTES = 512 * 1024
 
         fun messageRow(value: JSONObject) = MessageRow(value.getString("id"), value.getString("conversation_id"),
-            value.getLong("seq"), value.getString("sender_id"), value.getString("body"))
+            value.getLong("seq"), value.getString("sender_id"), value.getString("body"),
+            RemoteKind.of(if (value.isNull("kind")) null else value.optString("kind")))
 
         fun conversationFromRecord(value: JSONObject) = ConversationRow(
             id = value.getString("id"), hostId = value.getString("host_id"), hostName = value.optString("host_name"),

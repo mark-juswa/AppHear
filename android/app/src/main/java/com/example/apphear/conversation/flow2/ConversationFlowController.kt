@@ -189,6 +189,14 @@ class ConversationFlowController(
                 remotePermissionLauncher.launch(permissions)
             }, hostOnly = true)
 
+    // Two-device conversation (twoDeviceConversation flag): the other phone (web receiver) shows both sides and
+    // signs the hearing replies; what the Deaf user types there joins this history and is said aloud at once.
+    private val twoDevice = if (!com.example.apphear.remote.TwoDeviceBridge.enabled) null else
+        com.example.apphear.remote.TwoDeviceBridge(activity,
+            showTyped = { text -> apply(ConversationFlow.remoteTyped(state, text)) },
+            trySay = ::sayRemote)
+    private var remoteSpeaking = false
+
     private val systemDialog = activity.registerForActivityResult(
         ActivityResultContracts.StartActivityForResult(),
     ) { result ->
@@ -380,6 +388,33 @@ class ConversationFlowController(
         demo?.onStart()
         stopped = false
         render()
+        twoDevice?.drain()
+    }
+
+    /**
+     * Two-device: says [text], typed on the other phone, with the same voice as SAY IT, then listens for the
+     * hearing person's reply. It never enters the SAYING turn, so it never shows as the signed message. While
+     * this phone is saying a message or the hearing person is mid-sentence, it waits (false; retried later).
+     */
+    private fun sayRemote(text: String): Boolean {
+        if (stopped || remoteSpeaking) return false
+        if (state.phase == FlowPhase.SAYING) return false
+        if (state.phase == FlowPhase.LISTENING) {
+            if (state.partialReply.isNotBlank()) return false
+            apply(ConversationFlow.stop(state)) // the microphone must not hear the phone's own voice
+        }
+        remoteSpeaking = true
+        ConversationTimeline.mark("say_typed_remote", "chars" to text.length)
+        host.speak(text) {
+            main.post {
+                remoteSpeaking = false
+                if (!stopped && !editorOpen && state.phase in setOf(FlowPhase.READY, FlowPhase.NOT_HEARD, FlowPhase.REPLY)) {
+                    apply(ConversationFlow.listen(state))
+                }
+                twoDevice?.drain()
+            }
+        }
+        return true
     }
 
     fun onDestroy() {
@@ -455,12 +490,16 @@ class ConversationFlowController(
         transition.effects.forEach(::run)
         render()
         demo?.onFlowChanged(before, state)
+        twoDevice?.drain()
     }
 
     private fun run(effect: FlowEffect) {
         when (effect) {
-            is FlowEffect.Speak -> host.speak(effect.text) {
-                main.post { apply(ConversationFlow.sayingDone(state, effect.ticket)) }
+            is FlowEffect.Speak -> {
+                twoDevice?.spoke(effect.text)
+                host.speak(effect.text) {
+                    main.post { apply(ConversationFlow.sayingDone(state, effect.ticket)) }
+                }
             }
             FlowEffect.StopSpeaking -> host.stopSpeaking()
             is FlowEffect.StartListening -> startListening(effect.ticket)
@@ -478,7 +517,8 @@ class ConversationFlowController(
                         if (effect.source == ReplySource.SPEECH) ConversationSource.SPEECH else ConversationSource.TYPED_TEXT)
                     host.hearingRecorded()
                 }
-                com.example.apphear.remote.RemoteConversations.sendFromHost(effect.text)
+                if (twoDevice != null) twoDevice.heard(effect.text)
+                else com.example.apphear.remote.RemoteConversations.sendFromHost(effect.text)
             }
             FlowEffect.ClearSignedWords -> {
                 lastWords = null

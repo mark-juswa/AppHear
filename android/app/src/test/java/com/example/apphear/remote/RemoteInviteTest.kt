@@ -53,6 +53,12 @@ class RemoteInviteTest {
     }
 
     @Test
+    fun receiverPageOnTheLocalNetworkGetsTheInviteInTheFragment() {
+        val page = "http://192.168.1.20:8000/receiver/"
+        assertEquals("$page#c=K7P4QM&s=$secret", RemoteInvite.link("K7P4QM", secret, page))
+    }
+
+    @Test
     fun rejectsAnythingElse() {
         assertNull(RemoteInvite.parse("hello"))
         assertNull(RemoteInvite.parse("apphear://join?c=K7P4QM"))               // no secret

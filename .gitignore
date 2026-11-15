@@ -113,3 +113,9 @@ android/app/src/debug/assets/live_word_mpns_01/
 android/app/src/debug/assets/live_fingerspell_01/*
 !android/app/src/debug/assets/live_fingerspell_01/manifest.json
 android/app/src/test/resources/live_parity/
+
+# Two-device web receiver: the deployed config holds the Supabase URL and anon key.
+web/receiver/config.js
+
+# Two-device avatar pack: built locally by tools/two_device/build_receiver_pack.py (not published yet).
+web/receiver/pack/
