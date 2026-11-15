@@ -144,3 +144,20 @@ Each 3 times, hands down between signs, WORD mode, no question asked (no word li
 
 Count per run: committed correct / committed wrong / NOT_A_SIGN / nothing, and the median `segFps`.
 Expected from TEST at phone-like rates: fewer NOT_A_SIGN, about +10 points correct, a few more wrong words.
+
+## 9. Phone check 1 with the lead frame (2026-11-15 16:53-16:58, `evidence/phone-lead-1.logcat` on I:)
+
+Demo check (the user's own signing). 41 decided segments: 15 committed, 19 NOT_A_SIGN, 6 NO_HAND, 1 uncertain.
+Commits that are list words: HELLO x2, YES, NO, KNOW, SLEEP, CLOSE. Others: TEACH2, BECOME, LETTER2, SURE, HERE x2,
+BED2, HAVE (HAVE/TIRED is a known pair). The log has no sign order, so per-sign scoring is not possible.
+
+- Inside-sign frame rate: median 7.5 fps (p25 6.6, min 5.0); hand tracking 110-157 ms per frame while signing.
+- Only 10 of 41 segments ran below 6.7 fps, where the lead frame can apply. At 7-8 fps the 150 ms pad already
+  holds a frame, so the fix rarely acted, and NOT_A_SIGN is still the most common outcome.
+- Offline at 8 fps the same rules give ~76 % (DEV) / 65 % (TEST). The phone is clearly worse than the
+  frame-rate simulation, so something else on the phone differs (camera view, distance, light, pose held for
+  ~400 ms at 7 fps, timing jitter). The log alone cannot say which.
+
+Next: record the phone landmarks (`DemoTraceRecorder`, one JSON line per frame) during a known sign sequence and
+replay them through the Python twin. That shows, on real phone data, whether segments, `_none`, or features cause
+the misses, and lets any fix be measured offline before another install.
