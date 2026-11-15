@@ -1,0 +1,108 @@
+# Word recognition review (2026-11-15): why signs fail on the phone
+
+Branch `claude/recognition-review` (I: worktree `I:\AppHear-RecognitionReview\worktree`). Analysis only:
+no app code changed, nothing trained. Scripts: `tools/recognition_review/` (copies of
+`I:\AppHear-RecognitionReview\eval\*.py`); results: `I:\AppHear-RecognitionReview\eval\*.json|*.log`.
+
+All accuracy figures are end-to-end streams on held-out ASL Citizen signers with the app's rules
+(Python twins of `SignSegmenter`, `RecognitionEngine.view`, `CommitGate`, repeat block), shipped model
+`mpn_mean2`. DEV = 5 VAL signers, 816 signs. TEST = 11 TEST signers, 2,899 signs (official spans), run once
+for this check. The user's own phone signing is in the training data, so phone logs are demo checks only.
+
+## 1. Current status
+
+- Live Lab (`com.example.apphear.livelab`, debug build) runs the AppHear Live word engine (MediaPipe hands +
+  pose lite, `SignSegmenter`, `mpn_mean2` = 236 words + `_none`, `CommitGate`), AppHear Live fingerspelling,
+  conversation flow V2, guided demo and school word lists. Installed: `apphear-livelab-schoollists-private-v2.apk`.
+- Offline gates (official spans): DEV 77.5 % natural / 60.8 % back-to-back; TEST 69.8 % / 52.2 %.
+- School word lists: adopted (TEST school answers 55.3 -> 61.4 %, wrong old words 11.9 -> 1.7 %).
+- 14 new signs: trained, missed their gate, not adopted.
+- `main` is unchanged since 2026-08-12; all of this lives on stacked branches (~130 commits ahead).
+
+## 2. Completed vs unfinished
+
+| Done | Not done |
+|---|---|
+| Live word engine on the phone, golden/parity checks | A labelled phone test (no phone session has the signer's intended signs) |
+| DEV + TEST stream gates, school word lists | Frame rate during signing (see 3) |
+| Fingerspelling, guided demo, conversation flow | A classmate (never recorded) as the only valid phone accuracy test |
+| Phone logs with `before=` top-3 | Merge of the branches into one release line |
+
+## 3. Findings
+
+**F1. Phone frame rate inside a sign is 5-8 fps, not the 12-14 fps the app shows.** From every logged segment
+(`frames`, `dur`): V3 sessions 2026-11-14 median 7.4 fps (p25 5.9), standalone Live app 2026-11-10 median 4.8 fps
+(p25 3.3). In `phone-3.logcat` the per-second rate averaged 12.7 fps and never fell below 6, yet the segments ran
+at ~6-8 fps. Hand tracking costs more with two moving hands (handMs 45-115 ms), and pose runs on a second thread.
+
+**F2. Accuracy falls off a cliff below ~8 fps, almost all as NOT_A_SIGN** (`eval/fps_sweep.py`, landmarks
+re-sampled the way the phone drops frames, pose every 3rd frame):
+
+| TEST natural (2,899 signs) | 15 fps | 8 fps | 6 fps | phone-like 4-14 fps |
+|---|---|---|---|---|
+| correct | 69.0 % | 64.6 % | 52.3 % | 57.1 % |
+| missed as NOT_A_SIGN | 276 | 314 | 816 | 590 |
+
+DEV shows the same: 15 / 12 / 10 / 8 fps all 76-79 %, 6 fps 61.3 %, 4 fps 55.9 %, jitter 4-14 fps 64.0 %.
+
+**F3. The cliff is the segmenter, not the model.** On fixed windows the model copes with low fps
+(`eval/span_vs_fps.py`, DEV): official span at 15 / 8 / 6 / 4 fps = 71 / 75 / 72 / 66 % correct, `_none` only
+10-17 %. In the stream at 6 fps the segment starts ~150 ms after the sign starts (`eval/seg_diag.py`), and the
+150 ms lead pad holds no frame when frames are 167 ms apart. A 6-row segment that lost its first frame looks
+like the `_none` training segments (raising/lowering fragments, all built at 15 fps).
+
+**F4. One lead frame fixes most of it.** Rule: if the 150 ms pad holds no frame, keep the last frame before it
+(`eval/seg_variants3.py` `pad1_adaptive`; always adding a frame costs 1.7 points at 15 fps, so it must be adaptive):
+
+| correct | 15 fps | 8 fps | 6 fps | phone-like 4-14 fps |
+|---|---|---|---|---|
+| TEST natural, app -> fix | 69.0 -> 69.1 % | 64.6 -> 66.8 % | 52.3 -> 66.4 % | 57.1 -> 66.9 % |
+| TEST back-to-back, app -> fix | 51.3 -> 51.3 % | 47.2 -> 48.9 % | 36.3 -> 45.1 % | 38.8 -> 43.8 % |
+| DEV natural, app -> fix | 77.3 -> 77.7 % | 76.2 -> 77.0 % | 61.3 -> 74.4 % | 64.0 -> 73.3 % |
+
+All 11 TEST signers improve at 6 fps and at 4-14 fps (natural and back-to-back); none get worse at 15 fps.
+Cost: more decisions, so wrong words rise (TEST jitter natural 12.6 -> 15.0 %; false words 164 -> 189).
+
+**F5. Holds and V3 work slow the camera further.** `phone-4.logcat`: 6.2 fps mean while the word model is held
+(listening, saying, avatar; pose runs every frame on the camera thread then), 9.4 fps when free, 23 of 130 free
+seconds below 6 fps (mostly the first minute after start and around speech recognition).
+
+**F6. The phone tests cannot tell model errors from test errors.** No session records which sign was meant.
+HUNGRY is not one of the 236 words, so NOT_A_SIGN was the right answer. With the campus list the model's top-3
+before the list were mostly off-list words (STREET, PERSON, OUR, OLD), which suggests off-list or out-of-vocabulary
+signs. TIRED and SORRY committed at 0.99.
+
+**Suspects ruled out or minor:**
+- HANDS_LOW / NO_HAND gate rules: 0 and 1 of ~120 phone segments.
+- Stop rule (130 ms): 2-3 slow frames instead of 1 gives at most +1.6 points at 6 fps.
+- Placement guide: no pause logged.
+- View resampling: the model is fine at low fps on fixed windows (F3).
+- Word model time: 20-65 ms typical, one 277 ms spike.
+- Pose every 5th frame: no loss offline (76.7 vs 76.6 % natural, `g_stream_pose5`).
+- A softer `_none` (wins only at p >= 0.6): +2-5 points, with more wrong words; secondary.
+
+## 4. Root causes, ranked
+
+1. **Segment start at low frame rates** (F3, F4). Biggest single loss on the phone. Pipeline, not model.
+2. **Low frame rate while signing** (F1, F5). Puts the phone on the cliff; speed fixes stack with cause 1.
+3. **Untestable phone checks** (F6). No labels, out-of-vocabulary signs, signs off the word list.
+4. **Unseen-signer gap** (TEST ~8 points under DEV; back-to-back misses). Model/data; not first.
+
+## 5. Fixes by priority
+
+| # | Fix | Expected effect | Measure | Effort |
+|---|---|---|---|---|
+| 1 | Adaptive lead frame in `SignSegmenter.kt` + Python twin, behind a flag | TEST phone-like 57 -> 67 % natural; 15 fps unchanged | done offline (DEV+TEST); phone: scripted sign list, NOT_A_SIGN count flag off/on | ~2 h incl. parity tests |
+| 2 | Log in-segment fps (`frames/dur`) and raise it: pose every 5th frame (no offline loss); then GPU hands A/B (parity passed on this Redmi, 0.8 % of hand size) | in-sign 7 -> 9+ fps: off the cliff | phone perf log, median in-segment fps; DEV stream at pose5 already 76.7 % | 1-2 h; GPU needs a device A/B |
+| 3 | Labelled phone check: fixed list of ~15 in-vocabulary signs x 3, trace on (`DemoTraceRecorder` already writes per-frame landmarks), replay traces through the Python twin | real numbers for the phone setup (demo check); fixes can be tested on phone data offline | committed / correct / NOT_A_SIGN per sign | ~2 h |
+| 4 | Softer `_none` (p >= 0.6) | +2-5 points, more wrong words | DEV first, then TEST | 30 min, only if 1-3 leave a gap |
+| 5 | Retrain `_none` and segmenter positives with 5-15 fps cadence | unknown | full DEV/TEST gates | hours; after the evaluation |
+
+## 6. Plan before the capstone evaluation
+
+1. Implement fix 1 behind a flag (Kotlin + twin + unit and parity tests), plus fix 2's pose-every-5 and the
+   in-segment fps log line. Build Live Lab on I:; keep `apphear-livelab-fsprecise-private-v1.apk` as rollback.
+2. Phone check (fix 3), flag off then on, same place and light: the 15 signs x 3, in WORD mode with no word list,
+   then with one school question. Count committed / correct / NOT_A_SIGN; note in-segment fps.
+3. If in-segment fps stays under 8: GPU hands A/B (parity probe runs once).
+4. Report accuracy only from TEST (offline). Present the phone as a demo, with in-vocabulary signs.
