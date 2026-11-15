@@ -15,7 +15,7 @@ import kotlin.math.hypot
  * - it ENDS when the instant (unsmoothed, so no lag) speed stays below [Config.stopSpeed] for
  *   [Config.stopHoldMs] (the short hold that ends most signs), or no hand is seen for [Config.noHandMs], or it reaches [Config.maxMs]
  *   (then the next segment starts at once, so fluent signing keeps flowing).
- * - the segment keeps [Config.padMs] of frames before the start.
+ * - the segment keeps [Config.padMs] of frames before the start (at least one frame with [Config.leadFrame]).
  */
 class SignSegmenter(private val config: Config = Config()) {
 
@@ -27,6 +27,13 @@ class SignSegmenter(private val config: Config = Config()) {
         val minMs: Long = 300,
         val maxMs: Long = 2500,
         val noHandMs: Long = 250,
+        /**
+         * liveSegLeadFrame: when the [padMs] lead pad holds no frame (frames >= [padMs] apart, i.e. the phone
+         * runs below ~7 fps), the segment also keeps the last frame before the pad. Without it a low-fps segment
+         * lacks the sign's first frame and the model calls it "_none" (docs/recognition-review-2026-11-15.md:
+         * TEST 11 unseen signers at 6 fps 52.3 -> 66.4 %, phone-like 4-14 fps 57.1 -> 66.9 %, 15 fps unchanged).
+         */
+        val leadFrame: Boolean = false,
     )
 
     enum class EndReason { STILL, NO_HAND, MAX_LENGTH }
@@ -91,8 +98,15 @@ class SignSegmenter(private val config: Config = Config()) {
         if (end == null) return Output(true, smoothed, null)
         val (endMs, reason) = end
         val from = startMs - config.padMs
-        val frames = history.filter { it.tMs in from..endMs }
-        val segment = Segment(from, endMs, frames, reason).takeIf { endMs - startMs >= config.minMs }
+        var frames = history.filter { it.tMs in from..endMs }
+        var segmentStart = from
+        if (config.leadFrame && frames.none { it.tMs < startMs }) {
+            history.lastOrNull { it.tMs < from }?.let { lead ->
+                frames = listOf(lead) + frames
+                segmentStart = lead.tMs
+            }
+        }
+        val segment = Segment(segmentStart, endMs, frames, reason).takeIf { endMs - startMs >= config.minMs }
         if (reason == EndReason.MAX_LENGTH) {
             // Still moving: continue straight into the next segment.
             startMs = frame.tMs

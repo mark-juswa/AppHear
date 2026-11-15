@@ -106,3 +106,34 @@ signs. TIRED and SORRY committed at 0.99.
    then with one school question. Count committed / correct / NOT_A_SIGN; note in-segment fps.
 3. If in-segment fps stays under 8: GPU hands A/B (parity probe runs once).
 4. Report accuracy only from TEST (offline). Present the phone as a demo, with in-vocabulary signs.
+
+## 7. Implemented (branch `claude/recognition-fixes`, from `claude/school-word-lists` @ 9801ac07)
+
+| Flag | What | Default |
+|---|---|---|
+| `-PliveSegLeadFrame=true` | `SignSegmenter.Config.leadFrame`: when the 150 ms lead pad holds no frame, keep the last frame before it | off |
+| `-PlivePoseEvery=N` | `LandmarkPipeline` pose cadence (1..8) | 3 |
+| (always) | log line `segFps=` = frames per second inside each segment | - |
+
+- Python twin: AppHear Live branch `seg-lead-frame` @ d0eeb11 (`SegConfig(lead_frame=True)`, default off).
+  `tools/recognition_review/twin_gate.py` reproduces section 3 exactly (DEV natural 15 fps 77.3 -> 77.7 %,
+  6 fps 61.3 -> 74.4 %, 4-14 fps 64.0 -> 73.3 %).
+- Pose every 5th frame together with the lead frame, same fps (`twin_gate_pose5.py`): 15 fps 76.8 %, 4-14 fps 72.2 %
+  (about 1 point under pose every 3rd). Keep it only if the phone gains at least ~1 fps inside signs.
+- Unit tests 512/519: 2 new `SignSegmenterTest` cases pass; the 7 failures are the existing avatar GLB tests
+  (OutOfMemoryError while parsing GLB JSON).
+- APKs (private keys, stay on I:): `I:\AppHear-RecognitionReview\apks\apphear-livelab-leadframe-private-v1.apk`
+  (primary) and `...-leadframe-pose5-private-v1.apk` (fps A/B). Build: `I:\AppHear-RecognitionReview\build-lab.ps1`
+  with `flags.txt` + the flags above. Rollback: `I:\AppHear-SchoolLists\apks\apphear-livelab-schoollists-private-v2.apk`.
+
+## 8. Phone check (demo check, not an accuracy claim)
+
+Signs (all in the 236 words): HELLO, YES, NO, SORRY, GOOD, KNOW, NEED, HELP, WHERE, EAT, SLEEP, OPEN, CLOSE, TIRED, BAD.
+Each 3 times, hands down between signs, WORD mode, no question asked (no word list). Same place and light.
+
+1. Installed v2 (no fix): sign the list; save `adb logcat -s AppHearLive AppHearTurn`.
+2. Lead-frame APK: same list, same order.
+3. Lead-frame + pose-5 APK: same list; compare the `segFps=` median with step 2.
+
+Count per run: committed correct / committed wrong / NOT_A_SIGN / nothing, and the median `segFps`.
+Expected from TEST at phone-like rates: fewer NOT_A_SIGN, about +10 points correct, a few more wrong words.

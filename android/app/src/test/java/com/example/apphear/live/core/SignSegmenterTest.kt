@@ -80,4 +80,28 @@ class SignSegmenterTest {
         assertEquals(1, segments.size)
         assertEquals(SignSegmenter.EndReason.NO_HAND, segments[0].reason)
     }
+
+    /** One sign: still until 500 ms, then moves right for 600 ms, then holds. */
+    private fun oneSign(fps: Int) = TestFrames.stream(0, 2500, fps) { t ->
+        (if (t < 500) 300f else if (t < 1100) 300f + 150f * (t - 500) / 600f else 450f) to 250f
+    }
+
+    @Test
+    fun leadFrameIsAddedWhenThePadHoldsNoFrame() {
+        // 6 fps: frames 166 ms apart, so the 150 ms pad before the start point is empty.
+        val plain = run(oneSign(6)).single()
+        val lead = run(oneSign(6), SignSegmenter(SignSegmenter.Config(leadFrame = true))).single()
+        assertEquals(plain.frames.size + 1, lead.frames.size)
+        assertTrue(lead.frames.first().tMs < plain.frames.first().tMs)
+        assertEquals(lead.frames.first().tMs, lead.startMs)
+        assertEquals(plain.endMs, lead.endMs)
+    }
+
+    @Test
+    fun leadFrameChangesNothingWhenThePadHoldsAFrame() {
+        val plain = run(oneSign(15)).single()
+        val lead = run(oneSign(15), SignSegmenter(SignSegmenter.Config(leadFrame = true))).single()
+        assertEquals(plain.frames.map { it.tMs }, lead.frames.map { it.tMs })
+        assertEquals(plain.startMs, lead.startMs)
+    }
 }

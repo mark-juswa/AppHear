@@ -143,6 +143,11 @@ android {
     // + _none); live_word_mpns_01 = school vocabulary step 3 (+ 14 school/conversation glosses after _none).
     val liveWordAsset = providers.gradleProperty("liveWordAsset").getOrElse("live_word_mpn_01")
     require(liveWordAsset.matches(Regex("live_word_[a-z0-9_]+"))) { "liveWordAsset must be a live_word_* folder" }
+    // AppHear Live segmenter: keep one lead frame when the 150 ms pad holds none (low fps; docs/recognition-review-2026-11-15.md).
+    val liveSegLeadFrame = providers.gradleProperty("liveSegLeadFrame").map { it.equals("true", ignoreCase=true) }.getOrElse(false)
+    // AppHear Live body pose cadence (every n-th frame; 3 = shipped; 5 = no offline loss, DEV natural 76.7 vs 76.6 %).
+    val livePoseEvery = providers.gradleProperty("livePoseEvery").map { it.toInt() }.getOrElse(3)
+    require(livePoseEvery in 1..8) { "livePoseEvery must be 1..8" }
     if (conversationFlowV2 || remoteConversation) {
         // In-app listening needs the microphone, and Android 11+ hides the speech service unless the app
         // declares it; phone-to-phone conversations need Bluetooth / Wi-Fi Direct. Added to the debug
@@ -261,6 +266,8 @@ android {
             buildConfigField("boolean", "TURN_INTERPRETER_ENABLED", turnInterpreter.toString())
             buildConfigField("boolean", "SCHOOL_WORD_LISTS_ENABLED", schoolWordLists.toString())
             buildConfigField("String", "LIVE_WORD_ASSET_DIR", "\"$liveWordAsset\"")
+            buildConfigField("boolean", "LIVE_SEG_LEAD_FRAME", liveSegLeadFrame.toString())
+            buildConfigField("int", "LIVE_POSE_EVERY", livePoseEvery.toString())
             manifestPlaceholders["remoteConversationEnabled"] = remoteConversation.toString()
             buildConfigField("String", "DEFAULT_RECOGNITION_ENGINE", "\"$defaultRecognitionEngine\"")
             if (conversationLab) {
@@ -329,6 +336,8 @@ android {
             buildConfigField("boolean", "TURN_INTERPRETER_ENABLED", "false")
             buildConfigField("boolean", "SCHOOL_WORD_LISTS_ENABLED", "false")
             buildConfigField("String", "LIVE_WORD_ASSET_DIR", "\"live_word_mpn_01\"")
+            buildConfigField("boolean", "LIVE_SEG_LEAD_FRAME", "false")
+            buildConfigField("int", "LIVE_POSE_EVERY", "3")
             buildConfigField("String", "DEFAULT_RECOGNITION_ENGINE", "\"STABLE\"")
             buildConfigField("String", "LLM_FALLBACK_API_KEY", "\"\"")
             buildConfigField("String", "LLM_FALLBACK_BASE_URL", "\"\"")

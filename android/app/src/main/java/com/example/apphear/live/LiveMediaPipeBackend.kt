@@ -128,7 +128,7 @@ internal class LiveMediaPipeBackend private constructor(
                     } ?: return@execute
                     val latency = SystemClock.elapsedRealtime() - segment.endMs
                     Log.i(TAG, "event=${event.javaClass.simpleName} ${describe(event)} dur=${segment.durationMs} " +
-                        "end=${segment.reason} frames=${segment.frames.size} wordMs=${"%.1f".format(model.lastInvokeMs)} " +
+                        "end=${segment.reason} frames=${segment.frames.size} segFps=${"%.1f".format(segmentFps(segment))} wordMs=${"%.1f".format(model.lastInvokeMs)} " +
                         "latencyMs=${latency.takeIf { it in 0..10_000 } ?: -1}" +
                         engine.lastUnlisted.let { if (it.isEmpty()) "" else " list=${engine.context?.name} before=$it" })
                     if (event is RecognitionEngine.Event.Committed) session.offer(generation, event)
@@ -141,6 +141,13 @@ internal class LiveMediaPipeBackend private constructor(
         } catch (error: java.util.concurrent.RejectedExecutionException) {
             pendingSegments.decrementAndGet()
         }
+    }
+
+    /** Frames per second inside the segment (the rate the model saw while signing; the perf line averages idle too). */
+    private fun segmentFps(segment: SignSegmenter.Segment): Double {
+        val f = segment.frames
+        val span = if (f.size < 2) 0L else f.last().tMs - f.first().tMs
+        return if (span <= 0L) 0.0 else (f.size - 1) * 1000.0 / span
     }
 
     private fun describe(event: RecognitionEngine.Event) = when (event) {
@@ -208,13 +215,14 @@ internal class LiveMediaPipeBackend private constructor(
             val model = WordModel(context)
             var backend: LiveMediaPipeBackend? = null
             try {
-                val engine = RecognitionEngine(model, model.glosses, SignSegmenter())
+                val engine = RecognitionEngine(model, model.glosses,
+                    SignSegmenter(SignSegmenter.Config(leadFrame = com.example.apphear.BuildConfig.LIVE_SEG_LEAD_FRAME)))
                 GoldenCheck.run(context, engine, model)?.let { error(it) }
                 val created = LiveMediaPipeBackend(model, engine, onResult, ownsObservation, onFailure)
                 backend = created
                 created.pipeline = LandmarkPipeline(
                     context,
-                    poseEvery = 3,
+                    poseEvery = com.example.apphear.BuildConfig.LIVE_POSE_EVERY,
                     poseEveryFrame = poseEveryFrame,
                     gpuHands = false,
                     gpuPose = false,
