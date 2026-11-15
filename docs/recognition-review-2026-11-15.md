@@ -161,3 +161,27 @@ BED2, HAVE (HAVE/TIRED is a known pair). The log has no sign order, so per-sign 
 Next: record the phone landmarks (`DemoTraceRecorder`, one JSON line per frame) during a known sign sequence and
 replay them through the Python twin. That shows, on real phone data, whether segments, `_none`, or features cause
 the misses, and lets any fix be measured offline before another install.
+
+## 10. Phone trace replay (2026-11-15 17:08-17:11)
+
+Landmark trace (`DemoTraceRecorder`, hand and body points only; stays on I:, `I:\AppHear-RecognitionReview\traces\`,
+never in git) of one pass through the 15-sign list on the lead-frame build, replayed with
+`tools/recognition_review/replay_trace.py` (AppHear Live twin, `seg-lead-frame`).
+
+- **Parity on real phone data:** the twin cuts the same 22 segments as the phone and gives the same decisions,
+  words and probabilities (phone log `evidence/phone-trace-1.logcat`). The offline tools now measure the phone exactly.
+- **Result (demo check):** about 12 of 15 signs committed as the right word: HELLO, YES, NO, SORRY, GOOD, KNOW,
+  NEED, EAT, SLEEP, CLOSE, TIRED, BAD. Wrong words: HELP -> LETTER2, WHERE -> YOU / SURE, OPEN -> CLOSE.
+  Extra events: HOSPITAL1 before HELLO, RIGHT3 before BAD, 3 NOT_A_SIGN fragments.
+- **Lead frame on phone data:** replayed without it, HELLO and YES become NOT_A_SIGN (`_none` 0.50 / 0.60).
+  With it they commit at 0.71 / 0.91. Nothing else changes. Phone frame gaps are irregular (median 100 ms,
+  p90 134 ms, longer while signing), so the empty pad occurs at 7-8 fps too.
+- **Input vs ASL Citizen:** hand size 0.64 shoulder widths (ASL Citizen DEV 0.54-0.58), shoulder width 0.46 of the
+  image width (0.38-0.46), body points valid on every frame. Framing and distance are close to the training data.
+- **Still fragile:** several correct commits had `_none` at 0.36-0.47 (NO, NEED, CLOSE, BAD). A slightly slower
+  frame or a shorter hold can still tip them to NOT_A_SIGN, which fits the first, worse check.
+
+Next options (each measurable offline on this trace and on TEST before any install):
+1. Softer `_none` rule (`_none` wins only at >= 0.6): offline +2-5 points, more wrong words (section 3).
+2. Record a few more traces (other lighting, a classmate) and score fixes on them with `replay_trace.py`.
+3. HELP / WHERE / OPEN are model confusions, not pipeline: data or model work, after the evaluation.
