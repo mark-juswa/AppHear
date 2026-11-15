@@ -77,6 +77,15 @@ def provision_fingerspelling(live: Path) -> None:
     SPELL_FIXTURE_TARGET.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(live / "android/app/src/test/resources/fingerspell/parity_fixture.json", SPELL_FIXTURE_TARGET)
     print("provisioned", sorted(p.name for p in SPELL_TARGET.iterdir()), "and", SPELL_FIXTURE_TARGET.name)
+    # stream decoder v2 parity fixture (written by `python -m fingerspell.stream` into the work export folder)
+    stream_fixture = Path("I:/AppHearLive/work/fingerspell/export/stream_parity_fixture.json")
+    if stream_fixture.is_file():
+        shutil.copy2(stream_fixture, SPELL_FIXTURE_TARGET.parent / "stream_parity_fixture.json")
+        print("provisioned stream_parity_fixture.json")
+    precise_fixture = Path("I:/AppHearLive/work/fingerspell/export/precise_parity_fixture.json")
+    if precise_fixture.is_file():
+        shutil.copy2(precise_fixture, SPELL_FIXTURE_TARGET.parent / "precise_parity_fixture.json")
+        print("provisioned precise_parity_fixture.json")
 
 
 if __name__ == "__main__":

@@ -120,17 +120,17 @@ class FingerspellModels private constructor(
                 minMs = j.getLong("min_ms"),
                 maxMs = j.getLong("max_ms"),
                 maxMissing = j.getDouble("max_missing").toFloat(),
-                minConfidence = j.getDouble("min_confidence").toFloat(),
+                minConfidence = j.getDouble("min_confidence"),
                 replaceWindowMs = j.getLong("replace_window_ms"),
                 startShapes = shapes.keys().asSequence().associateWith { strings(shapes.getJSONArray(it)) },
             )
         }
 
         fun stabilizerConfig(j: JSONObject) = StabilizerConfig(
-            minConfidence = j.getDouble("min_confidence").toFloat(),
+            minConfidence = j.getDouble("min_confidence"),
             windowMs = j.getLong("window_ms"),
             minVotes = j.getInt("min_votes"),
-            voteRatio = j.getDouble("vote_ratio").toFloat(),
+            voteRatio = j.getDouble("vote_ratio"),
             gapMs = j.getLong("gap_ms"),
             spaceAfterMs = j.getLong("space_after_ms"),
         )

@@ -24,12 +24,16 @@ class MotionSegmenter(private val config: MotionConfig = MotionConfig()) {
     private var startMs = 0L
     private var belowSinceMs: Long? = null
     private var lastHandMs: Long? = null
+    /** Smoothed hand speed of the last frame (hand sizes per second), or null (stream decoder input). */
+    var lastSpeed: Float? = null
+        private set
 
     fun onFrame(tMs: Long, landmarks: FloatArray?): Output {
         val frame = Frame(tMs, landmarks)
         buffer.addLast(frame)
         while (tMs - buffer.first().tMs > config.maxMs + config.padMs + config.stopHoldMs) buffer.removeFirst()
         val smoothed = smoothedSpeed(frame)
+        lastSpeed = smoothed
         prev = frame
         if (landmarks != null) lastHandMs = tMs
 
@@ -61,6 +65,7 @@ class MotionSegmenter(private val config: MotionConfig = MotionConfig()) {
     }
 
     fun reset() {
+        lastSpeed = null
         buffer.clear()
         prev = null
         speeds.clear()

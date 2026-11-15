@@ -5802,3 +5802,28 @@ Gate (+5 points with lists, false words not up) not met: the shipped model stays
 -PliveWordAsset=live_word_mpns_01 (git-ignored assets; provisioned by I:/AppHearLive/school_vocab/tools/provision_mpns.py).
 Word lists asset now v2 (= v1 + the 14 glosses; a model without them ignores them). Logcat adds the word-list
 "before=" top-3 for each decision while a list is set. Unit tests 510/517 (7 = pre-existing avatar GLB tests).
+
+## Live fingerspelling reliability (precision-first hold rules) - 2026-11-13
+
+Branch `claude/fingerspell-accuracy` (from the installed Live Lab, `claude/recognition-orchestrator-step1` @ a19b9268).
+Analysis: the static letter model is strong on held-out FSboard signers (94.6-96.9 % per frame); the hold-vote
+decoder misses natural-speed spelling (DEV CER 0.98) and lets low-confidence frames and look-alike flips commit.
+Decoder v2 (streaming Viterbi, `-PfingerspellDecoderV2`) read natural spelling (DEV CER 0.98 -> 0.31) but on the
+phone it turned hand movement into many false letters: rejected by the user, kept off. Shipped instead: precision
+options on the hold-vote stabilizer (`-PfingerspellPrecise`, StabilizerConfig.precise(): still hand, confidence
+>= 0.5, hold >= 0.2 s, one letter per hold, side switch drops votes, J/Z only replace a held I/D). Chosen on VAL;
+DEV held letters CER 0.114 -> 0.125 with insertions 3.0 % -> 0.2 %; ASL Citizen DEV word signing 6.1 -> 0.1 letters
+per minute. Kotlin = Python (PreciseParityTest, StreamParityTest). Debug builds record FINGERSPELL landmarks
+(files/fingerspell_capture) for `ml/fingerspell/replay.py`. Phone (Redmi Note 10, user): "better", no letters
+while moving; remaining error is this signer's R read as U (model, 2D landmarks). Personal calibration declined.
+Same-signer phone observations only; no cross-signer phone accuracy claim.
+
+## Live fingerspelling: R, J, Z - 2026-11-14
+
+Branch `claude/fingerspell-accuracy` (d56039a3). J/Z: the 2026-11-13 precise rule (J only after a held I, Z after a
+held D) dropped most J/Z because the static model reads most signers' Z start shape as T. Now J/Z need a held letter
+just before the movement (free movement never adds one), J replaces I, Z replaces D or T, motion confidence >= 0.9.
+R: this signer's crossing is visible to the tracker, but their R is tighter than FSboard's, so the model splits it
+with U; an R/U crossing tie-break (0.03 hand sizes) reads R. Chosen on VAL. DEV held letters: CER 0.125 -> 0.121,
+J 0.48 -> 0.69, Z 0.07 -> 0.64, R 0.81, other letters' mean recall 0.907 -> 0.905 (T 0.89 -> 0.87), word signing
+0.07 letters/min. Phone R frames read as R 47 % -> 72 %. Installed on the Redmi 2026-11-14; user check pending.

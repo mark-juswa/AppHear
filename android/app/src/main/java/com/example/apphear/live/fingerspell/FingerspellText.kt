@@ -20,6 +20,7 @@ class FingerspellText(private val engine: FingerspellEngine, words: List<String>
             is FingerspellEvent.Letter -> sb.append(e.label)
             is FingerspellEvent.ReplaceLast -> if (sb.isNotEmpty() && sb.last() != ' ') sb.setCharAt(sb.length - 1, e.label[0]) else sb.append(e.label)
             FingerspellEvent.Space -> sb.append(' ')
+            is FingerspellEvent.Undo -> sb.setLength(maxOf(0, sb.length - e.count))
         }
         return events.isNotEmpty()
     }
