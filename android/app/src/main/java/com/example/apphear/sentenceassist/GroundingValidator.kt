@@ -171,8 +171,10 @@ object SubstitutionBounds {
             !(top1.score > 0f && visual.score / top1.score < policy.minimumChangedScoreRatio)
     }
 
+    /** None when the policy allows no swap (literal mode), so the prompt never offers one. */
     fun eligibleAlternatives(event: RecognitionEvidence, policy: PhraseMatchPolicy): List<String> =
-        event.topK.map { it.gloss }.filter { allows(event, it, policy) }
+        if (policy.maximumChangedEvents <= 0) emptyList()
+        else event.topK.map { it.gloss }.filter { allows(event, it, policy) }
 }
 
 /** SentenceBuilder's rule: a gloss committed twice in a row appears once. */

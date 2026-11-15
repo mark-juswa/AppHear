@@ -75,8 +75,11 @@ class SpelledAnswerSession private constructor(
         val asked = question.orEmpty()
         job = scope.launch {
             delay(SETTLE_MS) // letters arrive one by one; read the answer once they pause
-            val local = SpelledAnswers.local(reading, kind, asked, context)
-            val askAi = local.unsure && SpelledAnswerAi.available && SpelledAnswerCheck.asksAi(kind, reading)
+            // Literal by default: the letters as read. spelledAutocomplete: known values and the AI may correct them.
+            val autocomplete = com.example.apphear.BuildConfig.SPELLED_AUTOCOMPLETE_ENABLED
+            val local = if (autocomplete) SpelledAnswers.local(reading, kind, asked, context)
+                else SpelledAnswers.literal(reading, kind, asked)
+            val askAi = autocomplete && local.unsure && SpelledAnswerAi.available && SpelledAnswerCheck.asksAi(kind, reading)
             latest = reading to local
             onResult(reading, local, askAi)
             // The letters read help tune the matching; names (personal) are never logged.

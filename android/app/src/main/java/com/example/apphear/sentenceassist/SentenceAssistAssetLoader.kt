@@ -68,7 +68,10 @@ class SentenceAssistAssetLoader(private val context: Context) {
             substitution.getDouble("maximum_changed_score_gap").toFloat(),
             substitution.getDouble("minimum_changed_score_ratio").toFloat(),
             substitution.getDouble("minimum_winner_lead").toFloat(),
-        )
+        ).let {
+            // turnInterpreter (user, 2026-11-15): the sentence never swaps a signed word for another one.
+            if (com.example.apphear.BuildConfig.SENTENCE_SWAPS_ENABLED) it else it.copy(maximumChangedEvents = 0)
+        }
         return Assets(policy, lexicon, template, substitutionPolicy)
     }
 

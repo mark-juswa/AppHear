@@ -228,4 +228,16 @@ class SpelledAnswersTest {
             assertFalse(text, '{' in text)
         }
     }
+
+    /** Default (2026-11-15): the signer's letters are kept exactly; no known value, nothing to choose. */
+    @Test fun literalAnswersKeepTheLettersAsRead() {
+        val r = SpelledAnswers.literal("CRIMNOLGY", AnswerKind.PROGRAM, "What course are you taking?")
+        assertEquals("I'm taking Crimnolgy.", r.sentence)
+        assertEquals(SpelledSource.LETTERS, r.source)
+        assertEquals(1, r.options.size)
+        assertFalse(r.needsChoice)
+        assertEquals("I'm taking BSIT.", SpelledAnswers.literal("BSIT", AnswerKind.PROGRAM, "What is your course?").sentence)
+        assertEquals("My adviser is Les.", SpelledAnswers.literal("LES", AnswerKind.NAME, "Who is your adviser?").sentence)
+        assertEquals("I'm going to Lib.", SpelledAnswers.literal("LIB", AnswerKind.DESTINATION, "Where are you going?").sentence)
+    }
 }
