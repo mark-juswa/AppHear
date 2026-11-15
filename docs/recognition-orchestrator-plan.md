@@ -327,3 +327,22 @@ How it is used, without changing the design (answers still come only from what t
 
 Not used: the answer templates are never said for the signer, and N / W slots (numbers, dates, times, word signs
 outside the 236-word vocabulary) are not interpreted; the bank's own testing notes (Part 4) suit the phone checks.
+
+## 12. Literal spelled answers by default (2026-11-15)
+
+The user does not want the app to autocomplete what the signer spelled. Default now: a spelled answer is the
+letters exactly as read, in the question's sentence ("I'm taking Crimnolgy."); no known-value matching, no AI call,
+nothing to choose, so auto-say says it. The step 1 matching and AI correction stay in the code behind
+`-PspelledAutocomplete=true` (off).
+
+Other places that change or add to what the signer signed (not changed yet, user to decide):
+
+| Where | What it does | Said aloud? |
+|---|---|---|
+| Sentence assist (prompt_v2) | builds a sentence from word signs; may swap ONE sign for a top-5 alternative the recognizer also considered; adds grammar words and at most one pronoun | yes (auto-say says the AI sentence) |
+| Context Assist (`contextPhraseAssist=gemini`) | after each question, Gemini predicts 3-5 likely replies, shown as a row above the sentence while signing; may show a "context supported" reply | no (display only) |
+| Turn interpreter sentence frame | the words around a spelled value come from the question ("I'm taking ...", "My adviser is ...") | yes |
+| Scripted demo scenarios | scripted answers; Gemini picks values ({room}, {time}) and cleans spelled names | yes (scripted mode only) |
+
+Not autocompleting: the Live word engine (commit gate, repeat block), the Live letter engine (a held I/D followed by
+the J/Z motion becomes J/Z), the spelling-detected switch, and AppHear Live's word suggestions (not used in V3).

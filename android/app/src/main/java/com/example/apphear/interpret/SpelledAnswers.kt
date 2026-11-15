@@ -251,6 +251,13 @@ object SpelledAnswers {
     }
 
     /**
+     * The letters exactly as read, in the question's sentence ("I'm taking Crimnolgy."): no known value, no AI.
+     * Default since 2026-11-15 (the user wants the signer's literal answer); nothing is left to choose.
+     */
+    fun literal(reading: String, kind: AnswerKind, question: String): SpelledInterpretation =
+        build(reading, kind, question, emptyList(), null, SpelledSource.LETTERS, unsure = false)
+
+    /**
      * The phone-only reading (no AI): the closest known value (marked unsure unless it is clear), else the
      * letters as signed.
      */
