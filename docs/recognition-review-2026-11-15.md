@@ -120,11 +120,18 @@ signs. TIRED and SORRY committed at 0.99.
   6 fps 61.3 -> 74.4 %, 4-14 fps 64.0 -> 73.3 %).
 - Pose every 5th frame together with the lead frame, same fps (`twin_gate_pose5.py`): 15 fps 76.8 %, 4-14 fps 72.2 %
   (about 1 point under pose every 3rd). Keep it only if the phone gains at least ~1 fps inside signs.
-- Unit tests 512/519: 2 new `SignSegmenterTest` cases pass; the 7 failures are the existing avatar GLB tests
-  (OutOfMemoryError while parsing GLB JSON).
-- APKs (private keys, stay on I:): `I:\AppHear-RecognitionReview\apks\apphear-livelab-leadframe-private-v1.apk`
-  (primary) and `...-leadframe-pose5-private-v1.apk` (fps A/B). Build: `I:\AppHear-RecognitionReview\build-lab.ps1`
-  with `flags.txt` + the flags above. Rollback: `I:\AppHear-SchoolLists\apks\apphear-livelab-schoollists-private-v2.apk`.
+- TEST through the twin itself (`tools/recognition_review/test_twin.py`) gives exactly the section 3 numbers.
+- Python/Kotlin parity: `SignSegmenterParityTest` replays real DEV landmark streams (2 signers, 15 / 6 / 4-14 fps)
+  and must cut the same segments as the twin, lead frame off and on (150 segments, 71 changed by the lead frame).
+  Fixture from AppHear Live `ml/tools/make_segmenter_fixture.py` (branch `seg-lead-frame` @ e11568e) into the
+  git-ignored `live_parity/` test resources (it holds signer landmarks). Passes.
+- Unit tests 513/520: 2 new `SignSegmenterTest` cases and the parity test pass; the 7 failures are the existing
+  avatar GLB tests (OutOfMemoryError while parsing GLB JSON).
+- APKs (private keys, stay on I:; not installed): `I:\AppHear-RecognitionReview\apks\apphear-livelab-leadframe-private-v2.apk`
+  (primary) and `...-leadframe-pose5-private-v2.apk` (fps A/B). Both use the installed build's flags
+  (`I:\AppHear-SchoolLists\flags.txt` + `-PschoolWordLists=true -PturnInterpreter=true`, shipped `mpn_mean2`) plus the
+  flags above. Build: `I:\AppHear-RecognitionReview\build-lab.ps1 -Private` with `flags.txt` (APPHEAR_DEV_ROOT
+  `I:\AppHear-RecognitionReview`). Rollback: `I:\AppHear-SchoolLists\apks\apphear-livelab-schoollists-private-v2.apk`.
 
 ## 8. Phone check (demo check, not an accuracy claim)
 
