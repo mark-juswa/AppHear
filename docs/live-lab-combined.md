@@ -42,8 +42,8 @@ the app id stays `.livelab`. A two-device build without the Live Lab installs as
 
 2026-11-15: unit tests 525/532; the 7 failures are the known avatar GLB tests (OutOfMemoryError
 parsing the 22 MB GLB JSON), the same as on every Live Lab branch. APK
-`I:\AppHear-TwoDevicepkspphear-livelab-combined-private-v1.apk` installed over the Live Lab on the Redmi at
-19:11; it starts without a crash. Rollback: `I:\AppHear-RecognitionReviewpkspphear-livelab-leadframe-private-v2.apk`
+`I:\AppHear-TwoDevice\apks\apphear-livelab-combined-private-v1.apk` installed over the Live Lab on the Redmi at
+19:11; it starts without a crash. Rollback: `I:\AppHear-RecognitionReview\apks\apphear-livelab-leadframe-private-v2.apk`
 (the build installed before). Open items: the two-device phone
 test, the lead-frame phone checks (recognition review section 10), the user's check of fingerspelling R/J/Z,
 and the decisions on publishing the receiver (public anon key, hosting repo, avatar rights).
