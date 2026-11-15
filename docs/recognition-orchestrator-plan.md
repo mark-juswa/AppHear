@@ -339,7 +339,7 @@ Other places that change or add to what the signer signed (not changed yet, user
 
 | Where | What it does | Said aloud? |
 |---|---|---|
-| Sentence assist (prompt_v2) | builds a sentence from word signs; may swap ONE sign for a top-5 alternative the recognizer also considered; adds grammar words and at most one pronoun | yes (auto-say says the AI sentence) |
+| Sentence assist (prompt_v2) | builds a sentence from word signs; adds grammar words and at most one pronoun. Swapping a sign for a top-5 alternative is **off** in turnInterpreter builds since 2026-11-15 (user): no alternatives are offered and any reported swap is rejected; `-PsentenceSwaps=true` restores it | yes (auto-say says the AI sentence) |
 | Context Assist (`contextPhraseAssist=gemini`) | after each question, Gemini predicts 3-5 likely replies, shown as a row above the sentence while signing; may show a "context supported" reply | no (display only) |
 | Turn interpreter sentence frame | the words around a spelled value come from the question ("I'm taking ...", "My adviser is ...") | yes |
 | Scripted demo scenarios | scripted answers; Gemini picks values ({room}, {time}) and cleans spelled names | yes (scripted mode only) |

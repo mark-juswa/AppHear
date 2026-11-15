@@ -27,6 +27,24 @@ class SentenceRenderingTest {
         assertTrue(!plain.contains("Them:"))
     }
 
+    /** Literal mode (no swaps): no alternatives are offered and any swap the AI reports is rejected. */
+    @Test fun noSwapPolicyOffersNoAlternativesAndRejectsSwaps() {
+        val noSwaps = SentenceAssistAssets.substitutionPolicy().copy(maximumChangedEvents = 0)
+        val close = RecognitionEvidence(1, 1_000L, "HOME", listOf(SignScore("HOME", 0.40f), SignScore("SCHOOL", 0.38f)))
+        assertTrue(SubstitutionBounds.eligibleAlternatives(close, SentenceAssistAssets.substitutionPolicy()).isNotEmpty())
+        assertTrue(SubstitutionBounds.eligibleAlternatives(close, noSwaps).isEmpty())
+        val input = SentencePrompt(SentenceAssistAssets.template(), SentenceAssistAssets.lexicon(), SentenceAssistAssets.policy(), noSwaps)
+            .input(RenderRequest(SignedTurn(listOf("GO", "HOME"), listOf(
+                RecognitionEvidence(0, 0L, "GO", listOf(SignScore("GO", 0.9f))), close))))
+        assertTrue(input.contains(SentenceAssistAssets.template().substitutionRuleWithoutAlternatives))
+        assertFalse(input.contains("alternatives:"))
+        val strict = GroundingValidator(SentenceAssistAssets.lexicon(), SentenceAssistAssets.policy(), noSwaps)
+        val swapped = strict.validate(SignedTurn(listOf("GO", "HOME"), listOf(
+            RecognitionEvidence(0, 0L, "GO", listOf(SignScore("GO", 0.9f))), close)),
+            Rendering("Go to school.", listOf(Substitution(1, "SCHOOL"))))
+        assertTrue(swapped is GroundingResult.Rejected)
+    }
+
     private val template = SentenceAssistAssets.template()
     private val prompt = SentenceAssistAssets.prompt()
     private val lexicon = SentenceAssistAssets.lexicon()

@@ -139,6 +139,8 @@ android {
     // Off by default (user, 2026-11-15): a spelled answer stays exactly as the letters were read. On: the letters are
     // matched to known school values and the AI may pick or correct the spelling (step 1 behaviour).
     val spelledAutocomplete = turnInterpreter && providers.gradleProperty("spelledAutocomplete").map { it.equals("true", ignoreCase=true) }.getOrElse(false)
+    // turnInterpreter builds: sentence assist never swaps a signed word for another (user, 2026-11-15); other builds as before.
+    val sentenceSwaps = !turnInterpreter || providers.gradleProperty("sentenceSwaps").map { it.equals("true", ignoreCase=true) }.getOrElse(false)
     if (conversationFlowV2 || remoteConversation) {
         // In-app listening needs the microphone, and Android 11+ hides the speech service unless the app
         // declares it; phone-to-phone conversations need Bluetooth / Wi-Fi Direct. Added to the debug
@@ -256,6 +258,7 @@ android {
             buildConfigField("boolean", "GUIDED_DEMO_LLM_ENABLED", guidedDemoLlm.toString())
             buildConfigField("boolean", "TURN_INTERPRETER_ENABLED", turnInterpreter.toString())
             buildConfigField("boolean", "SPELLED_AUTOCOMPLETE_ENABLED", spelledAutocomplete.toString())
+            buildConfigField("boolean", "SENTENCE_SWAPS_ENABLED", sentenceSwaps.toString())
             manifestPlaceholders["remoteConversationEnabled"] = remoteConversation.toString()
             buildConfigField("String", "DEFAULT_RECOGNITION_ENGINE", "\"$defaultRecognitionEngine\"")
             if (conversationLab) {
@@ -323,6 +326,7 @@ android {
             buildConfigField("boolean", "GUIDED_DEMO_LLM_ENABLED", "false")
             buildConfigField("boolean", "TURN_INTERPRETER_ENABLED", "false")
             buildConfigField("boolean", "SPELLED_AUTOCOMPLETE_ENABLED", "false")
+            buildConfigField("boolean", "SENTENCE_SWAPS_ENABLED", "true")
             buildConfigField("String", "DEFAULT_RECOGNITION_ENGINE", "\"STABLE\"")
             buildConfigField("String", "LLM_FALLBACK_API_KEY", "\"\"")
             buildConfigField("String", "LLM_FALLBACK_BASE_URL", "\"\"")
