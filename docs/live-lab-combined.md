@@ -47,3 +47,22 @@ parsing the 22 MB GLB JSON), the same as on every Live Lab branch. APK
 (the build installed before). Open items: the two-device phone
 test, the lead-frame phone checks (recognition review section 10), the user's check of fingerspelling R/J/Z,
 and the decisions on publishing the receiver (public anon key, hosting repo, avatar rights).
+
+## Fingerspelling fixes (2026-11-24, branch `claude/fingerspell-fixes`)
+
+Flag `-PfingerspellFixes=true` (needs `-PfingerspellPrecise=true`; off = the precise rules as before). Two rule
+changes, no retraining; evidence and plan: `I:/AppHearLive/work/fingerspell/FIX_PLAN_R_J_T_G_Z.md`,
+`fix_eval.py` / `fix_grid.log` / `fix_gate.log`.
+
+- Hold lock v2 (T, R, no repeats): after a letter, the next one may also come when the hand SHAPE changed
+  (>= 0.10, 2 still frames) or a different letter wins a stricter vote (0.4 s, >= 70 % sure); a small fast
+  movement no longer allows the same letter again (only a real movement or a hand drop does).
+- J / Z anchored on the held letter: after any held letter, the first movement (>= 0.5 hand sizes/s within 1 s)
+  is classified on a 0.85 s window by the existing motion model (>= 95 % sure); it replaces a held I (J) or D / T
+  (Z), otherwise it is added. The speed segmenter no longer decides J / Z.
+
+Settings chosen on VAL signers. Held-out DEV (15 signers, held letters, 12 fps), precise -> fixes: CER 12.1 ->
+10.1 %, T 86.9 -> 93.3, R 81.2 -> 86.0, J 68.5 -> 74.0, Z 64.3 -> 76.2, G 84.9 (unchanged), other letters
+91.4 -> 91.8 (P -2.2, X -5.3 = 1 of 19), extra letters 0.89 -> 0.67 %; word signing 0.07 -> 0.05 letters/min.
+Phone replays: repeats gone (MARRRRU -> MAR, QQ -> Q, TT -> T). Python = Kotlin: PreciseParityTest
+(`fixes_parity_fixture.json`, git-ignored, `tools/live/provision_live_assets.py`).

@@ -5827,3 +5827,12 @@ R: this signer's crossing is visible to the tracker, but their R is tighter than
 with U; an R/U crossing tie-break (0.03 hand sizes) reads R. Chosen on VAL. DEV held letters: CER 0.125 -> 0.121,
 J 0.48 -> 0.69, Z 0.07 -> 0.64, R 0.81, other letters' mean recall 0.907 -> 0.905 (T 0.89 -> 0.87), word signing
 0.07 letters/min. Phone R frames read as R 47 % -> 72 %. Installed on the Redmi 2026-11-14; user check pending.
+
+## Live fingerspelling fixes: hold lock v2 + anchored J/Z - 2026-11-24
+
+Branch `claude/fingerspell-fixes` (from `claude/live-lab-combined` @ 9ea86c45), flag `-PfingerspellFixes`.
+Read-only investigation first (I:/AppHear-Teach/fingerspelling, lessons 1-2): T and part of R were lost to the
+one-letter-per-hold lock (finger-only changes S->T, U->R never released it), J/Z to the speed segmenter (found 14-24 %
+at real speed). Fixes chosen on VAL; DEV held letters CER 12.1 -> 10.1 %, T 86.9 -> 93.3, R 81.2 -> 86.0,
+J 68.5 -> 74.0, Z 64.3 -> 76.2; P and X slightly lower; word signing 0.05 letters/min. Phone replays: no repeated
+letters. Targets not fully met (T 95, J/Z 80). G (P/L confusion) and R/U need the letter model (depth), not rules.

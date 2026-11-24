@@ -86,6 +86,10 @@ def provision_fingerspelling(live: Path) -> None:
     if precise_fixture.is_file():
         shutil.copy2(precise_fixture, SPELL_FIXTURE_TARGET.parent / "precise_parity_fixture.json")
         print("provisioned precise_parity_fixture.json")
+    fixes_fixture = Path("I:/AppHearLive/work/fingerspell/export/fixes_parity_fixture.json")
+    if fixes_fixture.is_file():
+        shutil.copy2(fixes_fixture, SPELL_FIXTURE_TARGET.parent / "fixes_parity_fixture.json")
+        print("provisioned fixes_parity_fixture.json")
 
 
 if __name__ == "__main__":

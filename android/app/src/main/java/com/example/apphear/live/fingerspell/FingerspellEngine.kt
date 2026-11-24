@@ -50,6 +50,12 @@ class FingerspellEngine(
     private var prevSide: Int? = null
     private var stabilizer = LetterStabilizer(stabilizerConfig, motionConfig)
     private var segmenter = MotionSegmenter(motionConfig)
+    // Anchored J / Z (fix 2): recent frames, the committed start letter and the movement onset.
+    private val recentFrames = ArrayDeque<Pair<Long, FloatArray?>>()
+    private var anchorLetter: String? = null
+    private var anchorAtMs = 0L
+    private var onsetMs: Long? = null
+    private var attempts = 0
 
     fun onFrame(frame: LandmarkFrame): FingerspellOutput = synchronized(lock) {
         val side = FingerspellContract.chooseHand(frame.hands)
@@ -66,12 +72,22 @@ class FingerspellEngine(
         }
         val motion = motionModel
         val seg = if (motion != null) segmenter.onFrame(frame.tMs, hand) else MotionSegmenter.Output(false, null)
-        val motionGuess = seg.segment?.let { s -> motion?.let { best(it.probabilities(s.frames), FingerspellContract.MOTION_LABELS) } }
+        // Anchored J / Z replace the segmenter's J / Z (fix 2).
+        val segment = if (motionConfig.anchor) null else seg.segment
+        var motionGuess = segment?.let { s -> motion?.let { best(it.probabilities(s.frames), FingerspellContract.MOTION_LABELS) } }
         val events = ArrayList<FingerspellEvent>(2)
-        if (seg.segment != null && motionGuess != null) {
-            stabilizer.onMotion(frame.tMs, seg.segment.startMs, motionGuess)?.let { events += it }
+        if (segment != null && motionGuess != null) {
+            stabilizer.onMotion(frame.tMs, segment.startMs, motionGuess)?.let { events += it }
         }
-        stabilizer.onFrame(frame.tMs, guess, handPresent = hand != null, moving = seg.moving, speed = segmenter.lastSpeed)?.let { events += it }
+        val shape = if (hand != null && !stabilizerConfig.releaseShape.isInfinite()) FingerspellContract.shapeOf(hand) else null
+        val committed = stabilizer.onFrame(frame.tMs, guess, handPresent = hand != null, moving = seg.moving,
+            speed = segmenter.lastSpeed, shape = shape)
+        committed?.let { events += it }
+        if (motionConfig.anchor && motion != null) {
+            val (event, anchoredGuess) = anchored(frame.tMs, hand, committed, motion)
+            if (anchoredGuess != null) motionGuess = anchoredGuess
+            event?.let { events += it }
+        }
         val status = when {
             hand == null -> FingerspellOutput.Status.NO_HAND
             seg.moving -> FingerspellOutput.Status.MOVING
@@ -82,6 +98,57 @@ class FingerspellEngine(
             stabilizer.holdProgress(), stabilizer.leadingLetter(), motionGuess, events,
         )
     }
+
+    /** Fix 2, twin of `core.Engine._anchored`: watch for J / Z right after a committed start letter. */
+    private fun anchored(tMs: Long, hand: FloatArray?, committed: FingerspellEvent?,
+                         motion: MotionLetterClassifier): Pair<FingerspellEvent?, LetterGuess?> {
+        val m = motionConfig
+        recentFrames.addLast(tMs to hand)
+        val keep = m.anchorPreMs + m.anchorWindowMs + m.anchorAfterMs + 500
+        while (recentFrames.isNotEmpty() && tMs - recentFrames.first().first > keep) recentFrames.removeFirst()
+        if (committed != null) {
+            if (committed is FingerspellEvent.Letter && (m.anchorAny || committed.label in startLetters())) {
+                anchorLetter = committed.label; anchorAtMs = tMs; onsetMs = null; attempts = 0
+            } else {
+                anchorLetter = null; onsetMs = null
+            }
+            return null to null
+        }
+        val letter = anchorLetter ?: return null to null
+        val gone = stabilizer.noHandSince
+        if (hand == null && gone != null && tMs - gone >= stabilizerConfig.gapMs) {
+            anchorLetter = null; onsetMs = null
+            return null to null
+        }
+        val speed = if (hand != null) segmenter.lastSpeed else null
+        val onset = onsetMs
+        if (onset == null) {
+            if (tMs - anchorAtMs > m.anchorAfterMs) anchorLetter = null
+            else if (speed != null && speed.toDouble() >= m.anchorSpeed) onsetMs = tMs
+            return null to null
+        }
+        if (tMs < onset + m.anchorWindowMs) return null to null
+        val a0 = onset - m.anchorPreMs
+        val a1 = onset + m.anchorWindowMs
+        val span = recentFrames.filter { it.first in a0..a1 }
+        val withHand = span.mapNotNull { f -> f.second?.let { f.first to it } }
+        onsetMs = null
+        attempts++
+        var guess: LetterGuess? = null
+        if (withHand.size >= 3 && withHand.size >= (1.0 - m.maxMissing.toDouble()) * span.size) {
+            guess = best(motion.probabilities(MotionSegmenter.resample(withHand, a0, a1, m.t)), FingerspellContract.MOTION_LABELS)
+            val isStart = letter in m.startShapes[guess.label].orEmpty()
+            if (guess.label != FingerspellContract.NONE_LABEL && guess.confidence.toDouble() >= m.minConfidence &&
+                (isStart || m.anchorAny)) {
+                anchorLetter = null
+                return stabilizer.anchoredMotion(tMs, guess.label, isStart) to guess
+            }
+        }
+        if (attempts >= m.anchorAttempts) anchorLetter = null
+        return null to guess
+    }
+
+    private fun startLetters(): Set<String> = motionConfig.startShapes.values.flatten().toSet()
 
     /** Twin of `ml/fingerspell/stream.py` `StreamEngine.on_frame`. */
     private fun streamFrame(frame: LandmarkFrame, side: Int?, hand: FloatArray?, static: StaticLetterClassifier,
@@ -160,6 +227,10 @@ class FingerspellEngine(
         decoder = streamConfig?.let { StreamDecoder(it) }
         recent.clear()
         prevSide = null
+        recentFrames.clear()
+        anchorLetter = null
+        onsetMs = null
+        attempts = 0
     }
 
     companion object {

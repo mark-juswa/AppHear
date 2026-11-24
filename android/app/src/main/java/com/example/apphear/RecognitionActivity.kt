@@ -796,7 +796,8 @@ class RecognitionActivity : AppCompatActivity() {
                                             java.io.File(filesDir, "fingerspell_capture")) else null,
                                         streamConfig = if (BuildConfig.FINGERSPELL_DECODER_V2)
                                             com.example.apphear.live.fingerspell.StreamConfig() else null,
-                                        precise = BuildConfig.FINGERSPELL_PRECISE)
+                                        precise = BuildConfig.FINGERSPELL_PRECISE,
+                                        fixes = BuildConfig.FINGERSPELL_FIXES)
                                 }.onFailure { Log.e(TAG, "AppHear Live fingerspelling unavailable; V3 fingerspelling used", it) }
                                     .getOrNull()
                             } else null

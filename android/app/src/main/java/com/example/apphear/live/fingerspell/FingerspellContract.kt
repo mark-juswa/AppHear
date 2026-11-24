@@ -70,6 +70,31 @@ object FingerspellContract {
         return out
     }
 
+    /** Wrist-relative joints / hand size in Double, plain loops in the same order as `core.shape_of`. */
+    fun shapeOf(p: FloatArray): DoubleArray {
+        val wx = p[0].toDouble()
+        val wy = p[1].toDouble()
+        var size = 0.0
+        for (i in 1 until POINTS) {
+            val dx = p[2 * i].toDouble() - wx
+            val dy = p[2 * i + 1].toDouble() - wy
+            size = maxOf(size, Math.sqrt(dx * dx + dy * dy))
+        }
+        if (size <= 0.0) return DoubleArray(FLOATS)
+        return DoubleArray(FLOATS) { k -> ((p[k].toDouble()) - (if (k % 2 == 0) wx else wy)) / size }
+    }
+
+    /** RMS per-joint distance between two [shapeOf] shapes (`core.shape_distance`). */
+    fun shapeDistance(a: DoubleArray, b: DoubleArray): Double {
+        var total = 0.0
+        for (i in 0 until POINTS) {
+            val dx = a[2 * i] - b[2 * i]
+            val dy = a[2 * i + 1] - b[2 * i + 1]
+            total += dx * dx + dy * dy
+        }
+        return Math.sqrt(total / POINTS)
+    }
+
     /** Largest (x, y) distance from the wrist to any other joint. */
     fun handSize(p: FloatArray): Float {
         var max = 0f
@@ -92,7 +117,24 @@ data class MotionConfig(
     val replaceWindowMs: Long = 1000,
     /** Static letters a motion letter starts from: committing the motion letter replaces them. */
     val startShapes: Map<String, List<String>> = mapOf("J" to listOf("I"), "Z" to listOf("D")),
+    /**
+     * Anchored J / Z (fix 2; off by default): after a committed start letter, the first movement (speed >=
+     * [anchorSpeed] within [anchorAfterMs]) is classified on the window [onset - anchorPreMs, onset + anchorWindowMs]
+     * instead of waiting for the speed segmenter's start/stop boundaries. Twin of `core.Engine._anchored`.
+     */
+    val anchor: Boolean = false,
+    val anchorSpeed: Double = 0.5,
+    val anchorAfterMs: Long = 1000,
+    val anchorPreMs: Long = 150,
+    val anchorWindowMs: Long = 500,
+    val anchorAttempts: Int = 2,
+    /** Watch after ANY held letter: replace it when it is the start shape (I; D, T), otherwise add the J / Z. */
+    val anchorAny: Boolean = false,
 ) {
+    /** [precise] + anchored J / Z (flag fingerspellFixes). Twin of `core.fixes_motion`; chosen on VAL signers. */
+    fun fixes() = precise().copy(anchor = true, anchorAny = true, anchorSpeed = 0.5, anchorAfterMs = 1000, anchorPreMs = 150,
+        anchorWindowMs = 700, anchorAttempts = 2, minConfidence = 0.95)
+
     /**
      * Precision-first (flag fingerspellPrecise, chosen on VAL signers): Z's start shape is read as T for most signers,
      * so a Z replaces a held T or D; J replaces a held I. The motion model must be >= 0.9 sure (0.7 let transitions
@@ -126,6 +168,16 @@ data class StabilizerConfig(
     val motionNeedsHold: Boolean = false,
     /** R/U tie-break threshold ([FingerspellContract.ruTiebreak]); infinite = off. */
     val ruCross: Double = Double.POSITIVE_INFINITY,
+    /**
+     * Hold lock v2 (fix 1; off when infinite): the one-per-hold lock also opens when the hand shape moved at least
+     * this far from the committed shape ([FingerspellContract.shapeDistance]) on [releaseFrames] still frames in a
+     * row, or when a different letter's votes at least [releaseVoteConf] sure span [releaseVoteMs] (0 = off).
+     * Only a real movement or a hand drop then allows the same letter again (no repeats from jitter).
+     */
+    val releaseShape: Double = Double.POSITIVE_INFINITY,
+    val releaseFrames: Int = 2,
+    val releaseVoteMs: Long = 0,
+    val releaseVoteConf: Double = 0.7,
 ) {
     /**
      * Precision-first (AppHear V3 Live Lab, flag fingerspellPrecise): a letter only for a still (< 0.3 hand sizes/s),
@@ -135,6 +187,9 @@ data class StabilizerConfig(
      */
     fun precise() = copy(minConfidence = 0.5, stillSpeed = 0.3, minHoldMs = 200, onePerHold = true,
         motionNeedsHold = true, ruCross = 0.03)
+
+    /** [precise] + hold lock v2 (flag fingerspellFixes). Twin of `core.fixes_stabilizer`; chosen on VAL signers. */
+    fun fixes() = precise().copy(releaseShape = 0.10, releaseFrames = 2, releaseVoteMs = 400, releaseVoteConf = 0.7)
 }
 
 data class LetterGuess(val label: String, val confidence: Float)

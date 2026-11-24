@@ -219,6 +219,8 @@ android {
     val fingerspellDecoderV2 = providers.gradleProperty("fingerspellDecoderV2").map { it.equals("true",ignoreCase=true) }.getOrElse(false)
     // Live fingerspelling precision-first hold rules (needs fingerspellLive): still, confident, one letter per hold.
     val fingerspellPrecise = providers.gradleProperty("fingerspellPrecise").map { it.equals("true",ignoreCase=true) }.getOrElse(false)
+    // Fixes on top of fingerspellPrecise: hold lock v2 (T, R, no repeats) and J / Z anchored on the held letter.
+    val fingerspellFixes = providers.gradleProperty("fingerspellFixes").map { it.equals("true",ignoreCase=true) }.getOrElse(false)
     val fingerspellDebug = providers.gradleProperty("fingerspell")
         .map { it.equals("true", ignoreCase = true) }.getOrElse(false)
     val phoneS2DebugPackage = providers.gradleProperty("apphearPhoneS2Package")
@@ -313,6 +315,7 @@ android {
             buildConfigField("boolean", "FINGERSPELL_LIVE_ENABLED", (fingerspellDebug && fingerspellContinuous && fingerspellLive).toString())
             buildConfigField("boolean", "FINGERSPELL_DECODER_V2", (fingerspellDebug && fingerspellContinuous && fingerspellLive && fingerspellDecoderV2).toString())
             buildConfigField("boolean", "FINGERSPELL_PRECISE", (fingerspellDebug && fingerspellContinuous && fingerspellLive && fingerspellPrecise).toString())
+            buildConfigField("boolean", "FINGERSPELL_FIXES", (fingerspellDebug && fingerspellContinuous && fingerspellLive && fingerspellPrecise && fingerspellFixes).toString())
             buildConfigField("boolean", "FINGERSPELL_EXPERIMENT_ENABLED", fingerspellDebug.toString())
             buildConfigField("boolean", "PROFILE_ACCOUNTS_ENABLED", profileAccounts.toString())
             buildConfigField("boolean", "ASL_ASSET_PILOT_ENABLED", aslAssetPilot.toString())
@@ -383,6 +386,7 @@ android {
             buildConfigField("boolean", "FINGERSPELL_LIVE_ENABLED", "false")
             buildConfigField("boolean", "FINGERSPELL_DECODER_V2", "false")
             buildConfigField("boolean", "FINGERSPELL_PRECISE", "false")
+            buildConfigField("boolean", "FINGERSPELL_FIXES", "false")
             buildConfigField("boolean", "FINGERSPELL_EXPERIMENT_ENABLED", "false")
             buildConfigField("boolean", "PROFILE_ACCOUNTS_ENABLED", "false")
             buildConfigField("boolean", "ASL_ASSET_PILOT_ENABLED", "false")

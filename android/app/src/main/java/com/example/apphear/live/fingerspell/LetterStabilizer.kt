@@ -17,7 +17,7 @@ class LetterStabilizer(
     private val config: StabilizerConfig = StabilizerConfig(),
     private val motion: MotionConfig = MotionConfig(),
 ) {
-    private class Vote(val tMs: Long, val label: String?)
+    private class Vote(val tMs: Long, val label: String?, val confidence: Float)
     private class Committed(val label: String, val atMs: Long, val isStatic: Boolean)
 
     private val window = ArrayDeque<Vote>()
@@ -30,40 +30,83 @@ class LetterStabilizer(
     private var wasMoving = false
     /** onePerHold: a letter was committed during this hold. */
     private var locked = false
+    /** Lock v2: shape when the last static letter committed, and still frames in a row away from it. */
+    private var commitShape: DoubleArray? = null
+    private var changedFrames = 0
+
+    /** When the hand went missing (null while a hand is present). */
+    val noHandSince: Long? get() = noHandSinceMs
 
     /** The tracked signing hand switched sides: its votes are not this hand's. */
     fun clearVotes() = window.clear()
 
-    fun onFrame(tMs: Long, guess: LetterGuess?, handPresent: Boolean, moving: Boolean, speed: Float? = 0f): FingerspellEvent? {
+    fun onFrame(tMs: Long, guess: LetterGuess?, handPresent: Boolean, moving: Boolean, speed: Float? = 0f,
+                shape: DoubleArray? = null): FingerspellEvent? {
         if (!handPresent) return onNoHand(tMs)
         noHandSinceMs = null // a dropout shorter than gapMs changed nothing (see onNoHand)
         spaceEmitted = false
         val still = config.stillSpeed == Double.POSITIVE_INFINITY || (speed != null && speed.toDouble() < config.stillSpeed)
-        if (moving || !still) {
+        val lockV2 = !config.releaseShape.isInfinite()
+        if (moving || (!still && !lockV2)) {
             window.clear()
             wasMoving = true
             locked = false
+            changedFrames = 0
+            return null
+        }
+        if (!still) {
+            // Lock v2: a small, fast change (jitter, a finger flick) is not a new hold: no votes, lock kept.
+            window.clear()
+            changedFrames = 0
             return null
         }
         if (wasMoving) {
             wasMoving = false
             lastStatic = null
         }
-        window.addLast(Vote(tMs, guess?.takeIf { it.confidence.toDouble() >= config.minConfidence }?.label))
+        val committed = commitShape
+        if (lockV2 && locked && committed != null && shape != null) {
+            if (FingerspellContract.shapeDistance(shape, committed) >= config.releaseShape) {
+                changedFrames++
+                if (changedFrames >= config.releaseFrames) locked = false // shape changed: a new letter may come
+            } else {
+                changedFrames = 0
+            }
+        }
+        window.addLast(Vote(tMs, guess?.takeIf { it.confidence.toDouble() >= config.minConfidence }?.label, guess?.confidence ?: 0f))
         while (window.isNotEmpty() && tMs - window.first().tMs > config.windowMs) window.removeFirst()
         val top = top() ?: return null
         if (top.second < config.minVotes || top.second < config.voteRatio * window.size) return null
         if (top.first == lastStatic || top.first in blocked) return null
-        if (config.onePerHold && locked) return null
+        if (config.onePerHold && locked && !strictVote(top.first)) return null
         if (config.minHoldMs > 0) {
             val ts = window.filter { it.label == top.first }
             if (ts.last().tMs - ts.first().tMs < config.minHoldMs) return null
         }
         locked = true
+        commitShape = shape
+        changedFrames = 0
         window.clear()
         lastStatic = top.first
         blocked = emptySet()
         return emit(FingerspellEvent.Letter(top.first), tMs, isStatic = true)
+    }
+
+    /** Lock v2: a different letter opens the lock when its confident votes span [StabilizerConfig.releaseVoteMs]. */
+    private fun strictVote(label: String): Boolean {
+        if (config.releaseVoteMs <= 0) return false
+        val ts = window.filter { it.label == label && it.confidence.toDouble() >= config.releaseVoteConf }
+        return ts.size >= config.minVotes && ts.last().tMs - ts.first().tMs >= config.releaseVoteMs
+    }
+
+    /** Fix 2: an anchored J / Z replaces the start letter just committed, or follows another held letter. */
+    fun anchoredMotion(nowMs: Long, label: String, replace: Boolean = true): FingerspellEvent {
+        window.clear()
+        lastStatic = null
+        blocked = motion.startShapes[label].orEmpty().toSet()
+        locked = false
+        changedFrames = 0
+        return emit(if (replace) FingerspellEvent.ReplaceLast(label) else FingerspellEvent.Letter(label), nowMs, isStatic = false)
     }
 
     /** 0..1: how close the current majority letter is to a commit (for a hold ring in the UI). */
@@ -116,6 +159,7 @@ class LetterStabilizer(
         blocked = emptySet()
         wasMoving = false
         locked = false
+        changedFrames = 0
         if (spaceEmitted || outputEmptyOrSpace || gone < config.spaceAfterMs) return null
         spaceEmitted = true
         return emit(FingerspellEvent.Space, tMs, isStatic = false)

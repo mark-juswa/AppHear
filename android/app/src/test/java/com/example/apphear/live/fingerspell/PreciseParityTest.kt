@@ -16,8 +16,12 @@ import org.junit.Test
  * (git-ignored: signer data; skipped without it).
  */
 class PreciseParityTest {
-    private fun fixture(): JsonObject? = javaClass.classLoader!!.getResource("live_parity/precise_parity_fixture.json")
+    private fun fixture(name: String): JsonObject? = javaClass.classLoader!!.getResource("live_parity/$name")
         ?.readText()?.let { JsonParser.parseString(it).asJsonObject }
+
+    private fun JsonObject.double(key: String, default: Double) = get(key)?.takeUnless { it.isJsonNull }?.asDouble ?: default
+    private fun JsonObject.long(key: String, default: Long) = get(key)?.takeUnless { it.isJsonNull }?.asLong ?: default
+    private fun JsonObject.bool(key: String, default: Boolean) = get(key)?.takeUnless { it.isJsonNull }?.asBoolean ?: default
 
     private fun floats(a: JsonArray) = FloatArray(a.size()) { a[it].asFloat }
 
@@ -29,9 +33,15 @@ class PreciseParityTest {
     }
 
     @Test
-    fun kotlinPreciseEngineMatchesPython() {
-        val root = fixture()
-        assumeTrue("precise parity fixture not generated", root != null)
+    fun kotlinPreciseEngineMatchesPython() = check("precise_parity_fixture.json")
+
+    /** Hold lock v2 + anchored J / Z (`python -m fingerspell.precise_fixture --fixes`). */
+    @Test
+    fun kotlinFixesEngineMatchesPython() = check("fixes_parity_fixture.json")
+
+    private fun check(name: String) {
+        val root = fixture(name)
+        assumeTrue("$name not generated", root != null)
         root!!
         val s = root["stabilizer"].asJsonObject
         val config = StabilizerConfig(
@@ -40,11 +50,16 @@ class PreciseParityTest {
             stillSpeed = s["still_speed"].asDouble, minHoldMs = s["min_hold_ms"].asLong,
             onePerHold = s["one_per_hold"].asBoolean, motionNeedsHold = s["motion_needs_hold"].asBoolean,
             ruCross = s["ru_cross"].asDouble,
+            releaseShape = s.double("release_shape", Double.POSITIVE_INFINITY), releaseFrames = s.long("release_frames", 2).toInt(),
+            releaseVoteMs = s.long("release_vote_ms", 0), releaseVoteConf = s.double("release_vote_conf", 0.7),
         )
         val m = root["motion"].asJsonObject
         val shapes = m["start_shapes"].asJsonObject
         val motionConfig = MotionConfig(startShapes = shapes.keySet().associateWith { k -> shapes[k].asJsonArray.map { it.asString } },
-            minConfidence = m["min_confidence"].asDouble)
+            minConfidence = m["min_confidence"].asDouble,
+            anchor = m.bool("anchor", false), anchorSpeed = m.double("anchor_speed", 0.5), anchorAfterMs = m.long("anchor_after_ms", 1000),
+            anchorPreMs = m.long("anchor_pre_ms", 150), anchorWindowMs = m.long("anchor_window_ms", 500),
+            anchorAttempts = m.long("anchor_attempts", 2).toInt(), anchorAny = m.bool("anchor_any", false))
         val cases = root["cases"].asJsonArray.map { it.asJsonObject }
         assertTrue(cases.isNotEmpty())
         var total = 0
