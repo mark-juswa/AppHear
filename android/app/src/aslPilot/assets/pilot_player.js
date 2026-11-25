@@ -95,7 +95,11 @@ async function replay(viewer, options) {
   const previous = viewer.animationName;
   const held = viewer.currentTime;
   const previousDuration = viewer.duration;
-  const transition = options.fingerspelling ? 0.12 : relaxed && viewer.lastSigningLetter ? 0.22 : 0;
+  // entryFade (avatar signs v2 only): blend the arm up/down when the phrase moves between words and letters.
+  const switching = options.entryFade != null && !neutral &&
+    Boolean(viewer.lastSigningLetter) !== Boolean(options.fingerspelling);
+  const transition = switching ? options.entryFade
+    : options.fingerspelling ? 0.12 : relaxed && viewer.lastSigningLetter ? 0.22 : 0;
   // In bundled model-viewer 4.3.1, currentTime resets the entire mixer clock.
   // Scheduling a crossfade BEFORE that seek leaves the new letter at weight 0
   // and old idle/letters at weight 1. Clear cached actions while paused, seek,

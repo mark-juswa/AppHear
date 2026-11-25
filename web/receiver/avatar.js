@@ -16,6 +16,7 @@
   let ready = false;
   let failed = false;
   let current = null; // {id, steps}
+  let lastLetter = false; // the previous clip was a letter (for the pack's optional entryFadeS)
   let token = 0;
 
   function on(name, fn) { listeners[name] = fn; }
@@ -56,6 +57,7 @@
 
   /** The relaxed pose between messages. */
   async function rest() {
+    lastLetter = false;
     if (!ready || !index.neutral) return;
     viewer.animationCrossfadeDuration = 220;
     viewer.animationName = index.neutral;
@@ -90,7 +92,10 @@
 
   async function playClip(step, mine) {
     viewer.pause();
-    viewer.animationCrossfadeDuration = step.letter ? LETTER_FADE_S * 1000 : 0;
+    // Packs with avatar signs v2 blend the arm when a message moves between words and letters.
+    const entry = index.entryFadeS && step.letter !== lastLetter ? index.entryFadeS : null;
+    viewer.animationCrossfadeDuration = (entry != null ? entry : step.letter ? LETTER_FADE_S : 0) * 1000;
+    lastLetter = step.letter;
     if (viewer.animationName === step.clip) { // the same clip twice: reset it
       viewer.animationName = undefined;
       await viewer.updateComplete;

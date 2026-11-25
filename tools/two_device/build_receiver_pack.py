@@ -9,7 +9,11 @@ shared. Clip durations are kept exactly. Writes:
   <out>/receiver-pack-<sha8>.glb
   <out>/pack-index.json   {"glb", "neutral", "clips": {"<source file>#<animationName>": "<pack clip name>"}}
 
-Usage: python -I tools/two_device/build_receiver_pack.py <original_words_v1 dir> <out dir>
+Usage: python -I tools/two_device/build_receiver_pack.py <original_words_v1 dir> <out dir> [--signs-v2=<dir>]
+
+--signs-v2: also pack avatar signs v2 (<dir>/fingerspelling-avatar-v2.glb + .json, tools/avatar_signs_v2/build.py).
+The phone then names that file for every clip, so every v1 name is aliased under it too; the index gets
+"entryFadeS" (the receiver blends the arm when a message moves between words and letters).
 """
 import hashlib, json, os, struct, sys
 
@@ -93,6 +97,14 @@ def add_clip(writer, gltf, binary, animation, name, nodes):
         path = channel['target']['path']
         end = max(end, float(times[-1]))
         interpolation = sampler.get('interpolation', 'LINEAR')
+        if path == 'weights':  # morph targets (v2 question face): keep as float scalars
+            output = writer.accessor(values.astype(np.float32).reshape(-1, 1), 'SCALAR', FLOAT)
+            times_index = writer.accessor(times.astype(np.float32).reshape(-1, 1), 'SCALAR', FLOAT, minmax=True,
+                                          share=True)
+            samplers.append({'input': times_index, 'output': output, 'interpolation': interpolation})
+            channels.append({'sampler': len(samplers) - 1, 'target': dict(channel['target'])})
+            kept_end = max(kept_end, float(times[-1]))
+            continue
         if (interpolation != 'CUBICSPLINE' and np.allclose(values, values[0], atol=1e-4)
                 and np.allclose(values[0], rest(nodes[channel['target']['node']], path), atol=1e-3)):
             continue
@@ -139,7 +151,7 @@ def manifest_names(value, found):
     return found
 
 
-def main(source_dir, out_dir):
+def main(source_dir, out_dir, signs_v2=None):
     resident, resident_bin = load(os.path.join(source_dir, 'resident-avatar.glb'))
     spelling, spelling_bin = load(os.path.join(source_dir, 'fingerspelling-avatar.glb'))
     names = lambda g: [n.get('name') for n in g['nodes']]
@@ -154,6 +166,15 @@ def main(source_dir, out_dir):
                 if a['name'] in wanted]
     missing = wanted - {a['name'] for a in spelling['animations']}
     assert not missing, f'manifest names missing from the GLB: {sorted(missing)[:5]}'
+    v2_names = []
+    if signs_v2:
+        v2, v2_bin = load(os.path.join(signs_v2, 'fingerspelling-avatar-v2.glb'))
+        assert names(v2) == names(spelling) and poses(v2) == poses(spelling), 'v2 rig differs'
+        v2_manifest = json.load(open(os.path.join(signs_v2, 'fingerspelling-avatar-v2.json'), encoding='utf-8'))
+        v2_names = [c['animationName'] for c in v2_manifest['letters'] + v2_manifest['words']]
+        sources += [('fingerspelling-avatar-v2.glb', 'v', v2, v2_bin, a) for a in v2['animations']
+                    if a['name'] in set(v2_names)]
+        assert sum(1 for src in sources if src[1] == 'v') == len(v2_names), 'v2 clips missing'
 
     # The character: everything of resident-avatar.glb except its animations.
     writer = Writer()
@@ -207,6 +228,9 @@ def main(source_dir, out_dir):
             by_hash[digest] = name
         clips[f"{file}#{animation['name']}"] = by_hash[digest]
 
+    if signs_v2:  # the phone names the v2 file for every clip once v2 is on; v1 actions live there unchanged
+        for key in [k for k in clips if k.startswith('fingerspelling-avatar.glb#')]:
+            clips.setdefault('fingerspelling-avatar-v2.glb#' + key.split('#', 1)[1], clips[key])
     base['animations'] = animations
     base['accessors'] = writer.accessors
     base['bufferViews'] = writer.views
@@ -225,11 +249,16 @@ def main(source_dir, out_dir):
     glb_name = f'receiver-pack-{sha[:8]}.glb'
     open(os.path.join(out_dir, glb_name), 'wb').write(glb)
     neutral = clips.get('fingerspelling-avatar.glb#SIGN_RELAXED_NEUTRAL')
-    json.dump({'glb': glb_name, 'sha256': sha, 'neutral': neutral, 'clips': clips},
+    index = {'glb': glb_name, 'sha256': sha, 'neutral': neutral, 'clips': clips}
+    if signs_v2:
+        index['entryFadeS'] = 0.3
+    json.dump(index,
               open(os.path.join(out_dir, 'pack-index.json'), 'w', encoding='utf-8'), indent=1)
     print(f'{glb_name}: {len(glb) / 2**20:.2f} MB (json {len(text) / 2**20:.2f} MB), '
           f'{len(animations)} clips for {len(clips)} names, neutral={neutral}')
 
 
 if __name__ == '__main__':
-    main(sys.argv[1], sys.argv[2])
+    flags = [a for a in sys.argv[1:] if a.startswith('--signs-v2=')]
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    main(args[0], args[1], flags[0].split('=', 1)[1] if flags else None)

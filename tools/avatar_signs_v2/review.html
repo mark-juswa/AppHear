@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<!-- Avatar signs v2 review: play clips, compare old vs new, render front/side contact sheets.
+     Serve with tools/avatar_signs_v2/serve.py; open review.html?glb=/out/preview.glb -->
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Avatar signs v2 review</title>
+  <script type="module" src="../../android/app/src/main/assets/vendor/model-viewer/model-viewer-4.3.1.min.js"></script>
+  <style>
+    body { margin: 0; font: 14px system-ui, sans-serif; background: #0D2020; color: #e8f0ef; }
+    #bar { display: flex; gap: 8px; align-items: center; padding: 8px; flex-wrap: wrap; }
+    select, button, input { font: inherit; }
+    model-viewer { width: 420px; height: 520px; background: #0D2020; display: inline-block; }
+    #status { opacity: .8; }
+  </style>
+</head>
+<body>
+<div id="bar">
+  <select id="clip"></select>
+  <button id="play">Play</button>
+  <label>speed <input id="speed" type="number" value="1" step="0.25" min="0.1" style="width:4em"></label>
+  <button data-view="front">Front</button><button data-view="side">Side</button><button data-view="close">Hand</button>
+  <span id="status">loading…</span>
+</div>
+<model-viewer id="mv" animation-crossfade-duration="0" exposure="1.0" shadow-intensity="0.3" interaction-prompt="none"
+              camera-controls field-of-view="30deg"></model-viewer>
+<script>
+const VIEWS = {
+  front: { orbit: '0deg 84deg 1.45m', target: '-0.08m 1.28m 0m' },
+  side: { orbit: '-62deg 84deg 1.45m', target: '-0.08m 1.28m 0m' },
+  close: { orbit: '0deg 84deg 0.62m', target: '-0.17m 1.33m 0.2m' },
+  closeSide: { orbit: '-75deg 84deg 0.62m', target: '-0.17m 1.33m 0.2m' },
+  closeTop: { orbit: '-30deg 60deg 0.62m', target: '-0.17m 1.33m 0.2m' },
+};
+const mv = document.getElementById('mv');
+const params = new URLSearchParams(location.search);
+const status = (s) => document.getElementById('status').textContent = s;
+// rAF stalls in a hidden tab; a short timeout keeps batch rendering going (toBlob renders a fresh frame).
+const frame = () => new Promise((r) => { requestAnimationFrame(() => r()); setTimeout(r, 40); });
+
+function setView(name) {
+  const v = VIEWS[name];
+  mv.cameraOrbit = v.orbit; mv.cameraTarget = v.target; mv.fieldOfView = '30deg';
+  mv.jumpCameraToGoal();
+}
+document.querySelectorAll('[data-view]').forEach((b) => b.onclick = () => setView(b.dataset.view));
+
+mv.addEventListener('load', () => {
+  const sel = document.getElementById('clip');
+  sel.innerHTML = mv.availableAnimations.slice().sort().map((n) => `<option>${n}</option>`).join('');
+  setView('front');
+  status(`${mv.availableAnimations.length} clips`);
+  window.reviewReady = true;
+});
+document.getElementById('play').onclick = async () => {
+  mv.pause();
+  mv.animationName = document.getElementById('clip').value;
+  await mv.updateComplete;
+  mv.timeScale = Number(document.getElementById('speed').value) || 1;
+  mv.currentTime = 0;
+  mv.play({ repetitions: 1 });
+};
+mv.src = params.get('glb') || '/out/preview.glb';
+
+async function pose(clip, t) {
+  mv.pause();
+  if (mv.animationName !== clip) { mv.animationName = clip; await mv.updateComplete; }
+  mv.play({ repetitions: 1 }); mv.pause();
+  mv.currentTime = t;
+  await mv.updateComplete; await frame(); await frame();
+}
+
+async function snap(view) {
+  setView(view);
+  await mv.updateComplete;
+  for (let i = 0; i < 6; i++) await frame();
+  mv.jumpCameraToGoal();
+  await frame(); await frame();
+  const blob = await mv.toBlob({ mimeType: 'image/png' });
+  return await createImageBitmap(blob);
+}
+
+/** spec: {name, cols, views: ['front','side'], cells: [{clip, t, label}]} -> POST /save/<name>.png */
+window.renderSheet = async function (spec) {
+  const views = spec.views || ['front', 'side'];
+  const cols = spec.cols || 4;
+  const first = await (async () => { await pose(spec.cells[0].clip, spec.cells[0].t); return snap(views[0]); })();
+  const cw = Math.round(first.width * (spec.scale || 0.5)), ch = Math.round(first.height * (spec.scale || 0.5));
+  const rows = Math.ceil(spec.cells.length / cols);
+  const pad = 26;
+  const canvas = new OffscreenCanvas(cols * cw * views.length, rows * (ch + pad));
+  const g = canvas.getContext('2d');
+  g.fillStyle = '#0D2020'; g.fillRect(0, 0, canvas.width, canvas.height);
+  g.font = '600 18px system-ui'; g.fillStyle = '#e8f0ef';
+  for (let i = 0; i < spec.cells.length; i++) {
+    const c = spec.cells[i];
+    const x0 = (i % cols) * cw * views.length, y0 = Math.floor(i / cols) * (ch + pad);
+    await pose(c.clip, c.t);
+    for (let v = 0; v < views.length; v++) {
+      const img = await snap(views[v]);
+      g.drawImage(img, x0 + v * cw, y0 + pad, cw, ch);
+    }
+    g.fillText(c.label || `${c.clip} @${c.t}`, x0 + 6, y0 + 19);
+    status(`sheet ${spec.name}: ${i + 1}/${spec.cells.length}`);
+  }
+  const out = await canvas.convertToBlob({ type: 'image/png' });
+  await fetch(`/save/${spec.name}.png`, { method: 'POST', body: out });
+  status(`saved ${spec.name}.png`);
+  return `${spec.name}.png ${canvas.width}x${canvas.height}`;
+};
+
+/** Hand / fingertip world path of a clip (for J and Z checks), sampled every dt seconds. */
+window.trace = async function (clip, bone, dt = 0.05) {
+  await pose(clip, 0);
+  const sym = Object.getOwnPropertySymbols(mv).find((s) => s.description === 'scene');
+  const scene = mv[sym];
+  let node = null; scene.traverse((o) => { if (o.name === bone) node = o; });
+  const out = [];
+  for (let t = 0; t <= mv.duration + 1e-6; t += dt) {
+    await pose(clip, t);
+    scene.updateMatrixWorld(true);
+    const e = node.matrixWorld.elements;
+    out.push([+t.toFixed(2), +e[12].toFixed(3), +e[13].toFixed(3), +e[14].toFixed(3)]);
+  }
+  return out;
+};
+</script>
+</body>
+</html>

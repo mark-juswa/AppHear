@@ -35,6 +35,16 @@ android {
     require(!aslAlphabetFallback || (aslNewIdle && aslCharacterSelection)) {
         "aslAlphabetFallback requires aslNewIdle=true and aslCharacterSelection=true"
     }
+    // Avatar signs v2: re-authored A-Z + WHAT/WHERE/WHEN/WHO/WHY/HOW (docs/avatar-signs-v2.md). The GLB is built
+    // locally (git-ignored) by tools/avatar_signs_v2/build.py into src/avatarSignsV2/assets. Off = the v1 clips.
+    val avatarSignsV2 = providers.gradleProperty("avatarSignsV2")
+        .map { it.equals("true", ignoreCase = true) }.getOrElse(false)
+    require(!avatarSignsV2 || (aslOriginalWords && aslAlphabetFallback)) {
+        "avatarSignsV2 requires aslOriginalWords=true and aslAlphabetFallback=true"
+    }
+    require(!avatarSignsV2 || file("src/avatarSignsV2/assets/asl_animations/original_words_v1/fingerspelling-avatar-v2.glb").exists()) {
+        "avatarSignsV2: build the GLB first: python -I tools/avatar_signs_v2/build.py android/app/src/avatarSignsV2/assets/asl_animations/original_words_v1"
+    }
     if (aslSharedCharacter) {
         val sharedAssets = tasks.register<Sync>("prepareAslSharedAssets") {
             from("src/aslPilot/assets") { exclude("asl_animations/vnext/**") }
@@ -324,6 +334,7 @@ android {
             buildConfigField("boolean", "ASL_CHARACTER_SELECTION_ENABLED", aslCharacterSelection.toString())
             buildConfigField("boolean", "ASL_NEW_IDLE_ENABLED", aslNewIdle.toString())
             buildConfigField("boolean", "ASL_ALPHABET_FALLBACK_ENABLED", aslAlphabetFallback.toString())
+            buildConfigField("boolean", "AVATAR_SIGNS_V2_ENABLED", avatarSignsV2.toString())
             buildConfigField("String", "APP_PHONE_S2_PACKAGE", "\"$phoneS2DebugPackage\"")
             buildConfigField("boolean", "CONTEXT_PHRASE_ASSIST_ENABLED", contextPhraseAssistDebug.toString())
             buildConfigField("boolean", "CONTEXT_PHRASE_CAPTURE_ENABLED", contextPhraseCaptureDebug.toString())
@@ -395,6 +406,7 @@ android {
             buildConfigField("boolean", "ASL_CHARACTER_SELECTION_ENABLED", "false")
             buildConfigField("boolean", "ASL_NEW_IDLE_ENABLED", "false")
             buildConfigField("boolean", "ASL_ALPHABET_FALLBACK_ENABLED", "false")
+            buildConfigField("boolean", "AVATAR_SIGNS_V2_ENABLED", "false")
             buildConfigField("String", "APP_PHONE_S2_PACKAGE", "\"S2_R2_CANDIDATE\"")
             buildConfigField("boolean", "CONTEXT_PHRASE_ASSIST_ENABLED", "false")
             buildConfigField("boolean", "CONTEXT_PHRASE_CAPTURE_ENABLED", "false")
@@ -434,6 +446,7 @@ android {
     }
     if (aslOriginalWords) {
         sourceSets.getByName("debug").assets.srcDir("src/aslOriginalWords/assets")
+        if (avatarSignsV2) sourceSets.getByName("debug").assets.srcDir("src/avatarSignsV2/assets")
     }
     providers.gradleProperty("recognitionV3FixtureDir").orNull?.let {
         sourceSets.getByName("androidTest").assets.srcDir(it)

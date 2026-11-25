@@ -101,6 +101,8 @@ class TextToAslPlaybackController(
                 // Alphabet clips hold a raised signing posture; the WebView
                 // blends only these transitions, never full lexical actions.
                 put("fingerspelling", asset.type == AslAnimationAsset.Type.LETTER)
+                // Avatar signs v2: a short blend when the phrase moves between a word and a letter (arm up/down).
+                if (BuildConfig.AVATAR_SIGNS_V2_ENABLED) put("entryFade", 0.3)
             }
             webView.evaluateJavascript("playSign(${JSONObject.quote(BASE_URL + asset.assetPath)}, $options)", null)
         } else {

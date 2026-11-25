@@ -66,3 +66,10 @@ Settings chosen on VAL signers. Held-out DEV (15 signers, held letters, 12 fps),
 91.4 -> 91.8 (P -2.2, X -5.3 = 1 of 19), extra letters 0.89 -> 0.67 %; word signing 0.07 -> 0.05 letters/min.
 Phone replays: repeats gone (MARRRRU -> MAR, QQ -> Q, TT -> T). Python = Kotlin: PreciseParityTest
 (`fixes_parity_fixture.json`, git-ignored, `tools/live/provision_live_assets.py`).
+
+## Avatar signs v2 (2026-11-25, branch `claude/avatar-fingerspell-questions-78e6bc`)
+
+Flag `-PavatarSignsV2=true` (on top of the fingerspelling fixes): re-authored A–Z and WHAT/WHERE/WHEN/WHO/WHY/HOW on
+the same avatar, a 0.3 s blend between words and letters, and the receiver pack option `--signs-v2`. The v2 GLB is
+git-ignored and built by `tools/avatar_signs_v2/build.py`. Build: `I:\AppHear-AvatarSignsV2\build-lab.ps1 -Private`
+with `I:\AppHear-AvatarSignsV2\flags.txt`. Details: [avatar-signs-v2.md](avatar-signs-v2.md).

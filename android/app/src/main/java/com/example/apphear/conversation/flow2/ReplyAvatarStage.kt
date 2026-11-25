@@ -20,7 +20,7 @@ import com.example.apphear.R
 import com.example.apphear.conversation.ConversationTimeline
 import com.example.apphear.domain.texttoasl.AslAnimationAsset
 import com.example.apphear.domain.texttoasl.AslAnimationCatalog
-import com.example.apphear.domain.texttoasl.AslFingerspellingBundle
+import com.example.apphear.domain.texttoasl.AslAvatarSignsV2
 import com.example.apphear.domain.texttoasl.AslPhrasePlanner
 import com.example.apphear.domain.texttoasl.AslResidentAvatarBundle
 import com.example.apphear.domain.texttoasl.AslSingleAvatarPolicy
@@ -221,7 +221,8 @@ class ReplyAvatarStage(
                 }
             })
             // Same warm-up as the Text-to-ASL screen.
-            controller.warmUp(if (BuildConfig.ASL_ALPHABET_FALLBACK_ENABLED) AslFingerspellingBundle.PATH
+            controller.warmUp(if (BuildConfig.ASL_ALPHABET_FALLBACK_ENABLED)
+                AslAvatarSignsV2.warmUpPath(BuildConfig.AVATAR_SIGNS_V2_ENABLED)
                 else AslResidentAvatarBundle.PATH)
         }
         if (planner == null && loadJob?.isActive != true) {

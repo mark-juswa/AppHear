@@ -10,6 +10,7 @@ import com.example.apphear.domain.texttoasl.AslAvatarCatalogPolicy
 import com.example.apphear.domain.texttoasl.SignDictionaryMetadata
 import com.example.apphear.domain.texttoasl.AslResidentAvatarBundle
 import com.example.apphear.domain.texttoasl.AslFingerspellingBundle
+import com.example.apphear.domain.texttoasl.AslAvatarSignsV2
 import com.example.apphear.domain.texttoasl.AslVocabularyExpansion
 import org.json.JSONObject
 import java.io.BufferedReader
@@ -96,9 +97,37 @@ class AndroidAssetAslCatalogLoader(
             val unified = AslVocabularyExpansion.merge(resident.map { it.copy(assetPath = AslFingerspellingBundle.PATH) }, additions)
             val clocks = root.optJSONObject("durationOverridesMs")
             val overrides = clocks?.keys()?.asSequence()?.associateWith { clocks.getLong(it) }.orEmpty()
-            return AslAnimationCatalog.fromAssets(AslFingerspellingBundle.withDurations(unified, overrides), alphabet)
+            val v1 = AslFingerspellingBundle.withDurations(unified, overrides)
+            if (BuildConfig.AVATAR_SIGNS_V2_ENABLED) {
+                loadSignsV2(v1, alphabet)?.let { (assets, letters) -> return AslAnimationCatalog.fromAssets(assets, letters) }
+            }
+            return AslAnimationCatalog.fromAssets(v1, alphabet)
         }
         return AslAnimationCatalog.fromAssets(resident, letters)
+    }
+
+    /** Avatar signs v2 overlay; null (v1 catalog kept, logged) when the v2 GLB or manifest does not verify. */
+    private fun loadSignsV2(
+        assets: List<AslAnimationAsset>,
+        letters: Map<Char, AslAnimationAsset>,
+    ): Pair<List<AslAnimationAsset>, Map<Char, AslAnimationAsset>>? = try {
+        val root = JSONObject(readAssetText(AslAvatarSignsV2.MANIFEST))
+        require(root.getInt("schemaVersion") == 1 && root.getString("language") == "ASL" &&
+            root.getString("avatarProfile") == "ORIGINAL_HUMAN" && root.getString("asset") == AslAvatarSignsV2.PATH &&
+            root.getString("status") == AslAvatarSignsV2.STATUS &&
+            root.getString("sourceSha256") == AslFingerspellingBundle.SHA256)
+        require(AslAssetDigests.of(context, AslAvatarSignsV2.PATH).sha256 == root.getString("sha256"))
+        fun clips(key: String, id: String) = root.getJSONArray(key).let { raw ->
+            (0 until raw.length()).map { index ->
+                val e = raw.getJSONObject(index)
+                AslAvatarSignsV2.Clip(e.getString(id), e.getString("animationName"), e.getLong("durationMs"),
+                    e.getString("fallbackAnimationName"))
+            }
+        }
+        AslAvatarSignsV2.apply(assets, letters, clips("letters", "letter"), clips("words", "id"))
+    } catch (exception: Exception) {
+        Log.w("TextToAslAssets", "Avatar signs v2 rejected; using the v1 clips", exception)
+        null
     }
 
     private fun loadResidentBundle(base: List<AslAnimationAsset>): List<AslAnimationAsset> {

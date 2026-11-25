@@ -34,7 +34,7 @@ import com.example.apphear.conversation.ConversationFlowPolicy
 import com.example.apphear.conversation.ConversationScreens
 import com.example.apphear.conversation.ConversationTimeline
 import com.example.apphear.domain.texttoasl.AslSingleAvatarPolicy
-import com.example.apphear.domain.texttoasl.AslFingerspellingBundle
+import com.example.apphear.domain.texttoasl.AslAvatarSignsV2
 import com.example.apphear.domain.texttoasl.AslResidentAvatarBundle
 import com.example.apphear.domain.texttoasl.AslCharacterChoice
 import com.example.apphear.domain.texttoasl.AslAnimationAsset
@@ -253,7 +253,8 @@ class TextToAslFragment : Fragment(R.layout.fragment_text_to_asl) {
                     )
                 }
                 // Start the viewer and the resident avatar download while the catalog verifies.
-                avatarController?.warmUp(if (BuildConfig.ASL_ALPHABET_FALLBACK_ENABLED) AslFingerspellingBundle.PATH
+                avatarController?.warmUp(if (BuildConfig.ASL_ALPHABET_FALLBACK_ENABLED)
+                AslAvatarSignsV2.warmUpPath(BuildConfig.AVATAR_SIGNS_V2_ENABLED)
                     else AslResidentAvatarBundle.PATH)
                 val catalogStartMs = SystemClock.elapsedRealtime()
                 val (catalog, grammar) = withContext(Dispatchers.IO) {

@@ -5836,3 +5836,13 @@ one-letter-per-hold lock (finger-only changes S->T, U->R never released it), J/Z
 at real speed). Fixes chosen on VAL; DEV held letters CER 12.1 -> 10.1 %, T 86.9 -> 93.3, R 81.2 -> 86.0,
 J 68.5 -> 74.0, Z 64.3 -> 76.2; P and X slightly lower; word signing 0.05 letters/min. Phone replays: no repeated
 letters. Targets not fully met (T 95, J/Z 80). G (P/L confusion) and R/U need the letter model (depth), not rules.
+
+## Avatar signs v2: A-Z + WHAT/WHERE/WHEN/WHO/WHY/HOW re-authored - 2026-11-25
+
+Branch `claude/avatar-fingerspell-questions-78e6bc` (from `claude/fingerspell-fixes` 552570ce), flag
+`-PavatarSignsV2` (debug; needs aslOriginalWords + aslAlphabetFallback). Animation/avatar only; recognition untouched.
+32 new actions authored from explicit joint specs on the resident rig (letters beside the shoulder with arm IK,
+J/Z traced paths, two-handed WHAT/WHEN/HOW, WH-question brows), appended to a copy of the v1 GLB (all 863 v1 actions
+byte-identical inside, v1 catalog kept when the v2 manifest/SHA does not verify). WHAT/WHERE report: tables were
+right, the v1 WHAT clip content was wrong (one-handed V -> fist). Receiver pack `--signs-v2` + word/letter entry blend.
+Details, previews and build: docs/avatar-signs-v2.md. Unreviewed by a fluent signer; phone check pending.
