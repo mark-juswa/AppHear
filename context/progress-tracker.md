@@ -5846,4 +5846,4 @@ J/Z traced paths, two-handed WHAT/WHEN/HOW, WH-question brows), appended to a co
 byte-identical inside, v1 catalog kept when the v2 manifest/SHA does not verify). WHAT/WHERE report: tables were
 right, the v1 WHAT clip content was wrong (one-handed V -> fist). Receiver pack `--signs-v2` + word/letter entry blend.
 Unit tests 529/537 (7 = known GLB OOM, 1 skipped); APK `I:/AppHear-AvatarSignsV2/apks/apphear-livelab-avatarv2-private-v1.apk`
-not installed (phone not on adb). Details, previews and build: docs/avatar-signs-v2.md. Unreviewed by a fluent signer.
+installed on the Redmi 2026-11-25 22:07 (starts, no crash; rollback = the 11-15 combined APK). Details, previews and build: docs/avatar-signs-v2.md. Unreviewed by a fluent signer.

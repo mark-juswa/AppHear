@@ -85,7 +85,8 @@ the two-device sign plan share this catalog.
 - Receiver: pack with `--signs-v2` (13.4 MB, 388 clips) loaded by the real `avatar.js` in a browser; all 32 v2 clips
   present; a WHAT, WHERE, Q, Z, HELLO plan played to the end.
 - APK: `I:\AppHear-AvatarSignsV2pkspphear-livelab-avatarv2-private-v1.apk` (1.03 GB, private keys: stays on I:
-  and the phone). Contains the v2 GLB (SHA matches its manifest) and the v1 GLB. **Not installed**: the phone was not
-  connected over adb. Rollback: `I:\AppHear-LiveDeploypkspphear-livelab-fixes-private-v1.apk`.
+  and the phone). Contains the v2 GLB (SHA matches its manifest) and the v1 GLB. Installed over the Live Lab on the
+  Redmi (USB) at 22:07; it starts without a crash. The phone had the 11-15 combined build before, so rollback:
+  `I:\AppHear-TwoDevicepkspphear-livelab-combined-private-v1.apk`.
 - Phone check still needed: type `What where when who why how QZ` in Text-to-ASL (and a reply via SIGN IT), watch
   the letters beside the shoulder, J/Z paths, the word<->letter blend, and the brows on the questions.
