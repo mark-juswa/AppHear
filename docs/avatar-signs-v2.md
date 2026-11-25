@@ -73,4 +73,19 @@ the two-device sign plan share this catalog.
   (no coarticulation, no double-letter bounce yet).
 - Hands on this rig are large relative to the arms (wrist-to-fingertip ~20 cm); contact points (WHO chin,
   WHY forehead, WHEN tips) come from the mesh but may graze slightly; no collision solving.
-- Results of the unit tests, APK and phone check: see the progress tracker entry of 2026-11-25.
+
+## Verification (2026-11-25)
+
+- Unit tests (Live Lab flags + `-PfingerspellFixes -PavatarSignsV2`): 537 run, 529 passed, 1 skipped, 7 failed =
+  the 7 known avatar-GLB tests (OutOfMemoryError parsing the 22 MB GLB JSON), same as every Live Lab branch.
+  `AslAvatarSignsV2Test` 4/4 (text in -> v2 clip out for the 6 questions and Q/Z, fallback-name mismatch rejected,
+  question-word tables, built pack SHA). Note: this worktree's checkout had written 32 `-text` assets with CRLF
+  (e.g. `asl_animations/manifest.json`, which failed `OriginalWordBatchTest`); restored to the exact index bytes.
+- v2 GLB: 895 actions = 863 v1 actions byte-identical + 32 new; nodes, skin and mesh unchanged; build deterministic.
+- Receiver: pack with `--signs-v2` (13.4 MB, 388 clips) loaded by the real `avatar.js` in a browser; all 32 v2 clips
+  present; a WHAT, WHERE, Q, Z, HELLO plan played to the end.
+- APK: `I:\AppHear-AvatarSignsV2pkspphear-livelab-avatarv2-private-v1.apk` (1.03 GB, private keys: stays on I:
+  and the phone). Contains the v2 GLB (SHA matches its manifest) and the v1 GLB. **Not installed**: the phone was not
+  connected over adb. Rollback: `I:\AppHear-LiveDeploypkspphear-livelab-fixes-private-v1.apk`.
+- Phone check still needed: type `What where when who why how QZ` in Text-to-ASL (and a reply via SIGN IT), watch
+  the letters beside the shoulder, J/Z paths, the word<->letter blend, and the brows on the questions.
