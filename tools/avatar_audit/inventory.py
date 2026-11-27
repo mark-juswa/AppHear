@@ -72,6 +72,17 @@ def main(out_dir):
             add('original', 'letter', c, [c.upper()], l['animationName'], l['durationMs'], 'active')
     add('original', 'pose', 'idle', ['(neutral)'], 'SIGN_RELAXED_NEUTRAL', 1000, 'active', 'rest pose between messages')
 
+    # v3 fixes (build.py --words): the fixed clip becomes the live one, the clip it replaces stays for comparison
+    fixes = {f['fallbackAnimationName']: f for f in v2.get('fixesV3', [])}
+    for c in list(clips):
+        f = fixes.get(c['animation'])
+        if c['character'] == 'original' and f and c['status'] in ('active', 'active-v2'):
+            clips.append(dict(c, key=f"original:{f['animationName']}", animation=f['animationName'],
+                              durationMs=f['durationMs'], status='active-v3',
+                              note=f"v3 {f['method']}; replaces {c['animation']}"))
+            c['status'] = 'replaced-v3'
+            c['note'] = 'before v3 (audit 2026-11-27); ' + c['note']
+
     # ---------------------------------------------------------------- New
     vnext = load(os.path.join(VNEXT, 'manifest.json'))
     for c in vnext['clips'] + vnext['newClips']:

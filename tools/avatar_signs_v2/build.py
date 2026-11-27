@@ -29,7 +29,32 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def main(out_dir, preview=False, only=None):
+TARGETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'v3_targets.json')
+CACHE = os.environ.get('AVATAR_V3_CACHE', 'I:/AppHear-AvatarSignsV2/v3-cache')  # outside the repo
+
+
+def add_v3(app, rig, mesh_node, only=None):
+    """Appends the v3 word / letter fixes (words.py) and returns their manifest entries."""
+    import words as WV
+    targets = json.load(open(TARGETS, encoding='utf-8'))['clips']
+    builder = WV.Words()
+    fixes = []
+    for entry in targets:
+        old = entry['animation']
+        if only and old not in only:
+            continue
+        t, Q, W, info = builder.build_cached(old, CACHE)
+        frames = [(float(t[k]), {b: q[k] for b, q in Q.items()}) for k in range(len(t))]
+        weights = None if W is None else [(float(t[k]), W[k]) for k in range(len(t))]
+        name = old.replace('_V2', '') + WV.V3
+        app.add_clip(rig, name, frames, weights, mesh_node if weights is not None else None)
+        fixes.append({'animationName': name, 'durationMs': int(round(float(t[-1]) * 1000)),
+                      'fallbackAnimationName': old, 'method': info['method']})
+        print(f'{name}: {info["method"]} {t[-1]:.2f}s', flush=True)
+    return fixes
+
+
+def main(out_dir, preview=False, only=None, words_v3=False):
     raw = open(SOURCE, 'rb').read()
     assert sha(raw) == SOURCE_SHA256, 'unexpected source GLB'
     gltf, binary = load_glb(SOURCE)
@@ -54,6 +79,9 @@ def main(out_dir, preview=False, only=None):
         app.add_clip(rig, name, frames, weights, mesh_node)
         words.append({'id': w, 'animationName': name, 'durationMs': int(round(dur * 1000)),
                       'fallbackAnimationName': f'SIGN_{w.upper()}'})
+    fixes = []
+    if words_v3:
+        fixes = add_v3(app, rig, mesh_node, only)
     os.makedirs(out_dir, exist_ok=True)
     glb = app.glb()
     path = os.path.join(out_dir, 'fingerspelling-avatar-v2.glb')
@@ -75,6 +103,8 @@ def main(out_dir, preview=False, only=None):
         'letters': letters, 'words': words,
         'thumbMissMm': author.report,
     }
+    if words_v3:
+        manifest['fixesV3'] = fixes
     json.dump(manifest, open(os.path.join(out_dir, 'fingerspelling-avatar-v2.json'), 'w', encoding='utf-8'), indent=1)
     print(f'{path}: {len(glb) / 2**20:.1f} MB, {len(letters)} letters, {len(words)} words, sha {sha(glb)[:12]}')
     print('thumb miss (mm):', author.report)
@@ -91,4 +121,4 @@ def main(out_dir, preview=False, only=None):
 if __name__ == '__main__':
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     only = next((a.split('=', 1)[1] for a in sys.argv if a.startswith('--only=')), None)
-    main(args[0], '--preview' in sys.argv, only.split(',') if only else None)
+    main(args[0], '--preview' in sys.argv, only.split(',') if only else None, '--words' in sys.argv)

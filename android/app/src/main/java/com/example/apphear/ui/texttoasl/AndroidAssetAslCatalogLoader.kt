@@ -11,6 +11,7 @@ import com.example.apphear.domain.texttoasl.SignDictionaryMetadata
 import com.example.apphear.domain.texttoasl.AslResidentAvatarBundle
 import com.example.apphear.domain.texttoasl.AslFingerspellingBundle
 import com.example.apphear.domain.texttoasl.AslAvatarSignsV2
+import com.example.apphear.domain.texttoasl.AslAvatarWordsV3
 import com.example.apphear.domain.texttoasl.AslVocabularyExpansion
 import org.json.JSONObject
 import java.io.BufferedReader
@@ -124,10 +125,27 @@ class AndroidAssetAslCatalogLoader(
                     e.getString("fallbackAnimationName"))
             }
         }
-        AslAvatarSignsV2.apply(assets, letters, clips("letters", "letter"), clips("words", "id"))
+        val v2 = AslAvatarSignsV2.apply(assets, letters, clips("letters", "letter"), clips("words", "id"))
+        if (BuildConfig.AVATAR_WORDS_V3_ENABLED) loadWordsV3(root, v2) else v2
     } catch (exception: Exception) {
         Log.w("TextToAslAssets", "Avatar signs v2 rejected; using the v1 clips", exception)
         null
+    }
+
+    /** Avatar words v3 fixes inside the v2 manifest; the v2 catalog is kept (logged) when they do not verify. */
+    private fun loadWordsV3(
+        root: JSONObject,
+        v2: Pair<List<AslAnimationAsset>, Map<Char, AslAnimationAsset>>,
+    ): Pair<List<AslAnimationAsset>, Map<Char, AslAnimationAsset>> = try {
+        val raw = root.getJSONArray("fixesV3")
+        val fixes = (0 until raw.length()).map { index ->
+            val e = raw.getJSONObject(index)
+            AslAvatarWordsV3.Fix(e.getString("animationName"), e.getLong("durationMs"), e.getString("fallbackAnimationName"))
+        }
+        AslAvatarWordsV3.apply(v2.first, v2.second, fixes)
+    } catch (exception: Exception) {
+        Log.w("TextToAslAssets", "Avatar words v3 rejected; using the v2 clips", exception)
+        v2
     }
 
     private fun loadResidentBundle(base: List<AslAnimationAsset>): List<AslAnimationAsset> {

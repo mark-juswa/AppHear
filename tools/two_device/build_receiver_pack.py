@@ -11,7 +11,8 @@ shared. Clip durations are kept exactly. Writes:
 
 Usage: python -I tools/two_device/build_receiver_pack.py <original_words_v1 dir> <out dir> [--signs-v2=<dir>]
 
---signs-v2: also pack avatar signs v2 (<dir>/fingerspelling-avatar-v2.glb + .json, tools/avatar_signs_v2/build.py).
+--signs-v2: also pack avatar signs v2 (<dir>/fingerspelling-avatar-v2.glb + .json, tools/avatar_signs_v2/build.py),
+            including the v3 word fixes when the GLB was built with --words.
 The phone then names that file for every clip, so every v1 name is aliased under it too; the index gets
 "entryFadeS" (the receiver blends the arm when a message moves between words and letters).
 """
@@ -171,7 +172,7 @@ def main(source_dir, out_dir, signs_v2=None):
         v2, v2_bin = load(os.path.join(signs_v2, 'fingerspelling-avatar-v2.glb'))
         assert names(v2) == names(spelling) and poses(v2) == poses(spelling), 'v2 rig differs'
         v2_manifest = json.load(open(os.path.join(signs_v2, 'fingerspelling-avatar-v2.json'), encoding='utf-8'))
-        v2_names = [c['animationName'] for c in v2_manifest['letters'] + v2_manifest['words']]
+        v2_names = [c['animationName'] for c in v2_manifest['letters'] + v2_manifest['words'] + v2_manifest.get('fixesV3', [])]
         sources += [('fingerspelling-avatar-v2.glb', 'v', v2, v2_bin, a) for a in v2['animations']
                     if a['name'] in set(v2_names)]
         assert sum(1 for src in sources if src[1] == 'v') == len(v2_names), 'v2 clips missing'

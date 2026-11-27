@@ -9,6 +9,7 @@ import numpy as np
 from rig import qmat, read_accessor
 
 VIEWS = {  # (eye, target, vertical fov degrees) in world metres; the avatar faces +Z, right side -X
+    'upper': ((-0.05, 1.30, 2.05), (-0.05, 1.22, 0.0), 32),
     'front': ((-0.05, 1.32, 1.55), (-0.05, 1.22, 0.0), 30),
     'side': ((-1.45, 1.32, 0.55), (-0.05, 1.22, 0.05), 30),
     'close': ((-0.12, 1.36, 0.78), (-0.17, 1.32, 0.2), 30),

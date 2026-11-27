@@ -1,0 +1,845 @@
+{
+ "note": "Audit 2026-11-27 (Original character): clips rated fix / minor get a v3 clip; OK-rated clips are kept as they are.",
+ "clips": [
+  {
+   "animation": "SIGN_AFTERNOON",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_AGAIN_HUMAN_RETARGETED_PREVIEW",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_ANY",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_ASK",
+   "verdict": "minor"
+  },
+  {
+   "animation": "SIGN_BABY",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_BAD",
+   "verdict": "minor"
+  },
+  {
+   "animation": "SIGN_BAG",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_BE",
+   "verdict": "minor"
+  },
+  {
+   "animation": "SIGN_BEAUTIFUL",
+   "verdict": "minor"
+  },
+  {
+   "animation": "SIGN_BECOME",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_BED",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_BEGIN",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_BEST_HUMAN_RETARGETED_PREVIEW",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_BETTER_HUMAN_RETARGETED_PREVIEW",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_BIG",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_BOOK",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_BOSS",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_BROTHER",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_BUY",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_CALL",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_CALL__TO_CALL_SOMEONE_S_NAME",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_CAR",
+   "verdict": "minor"
+  },
+  {
+   "animation": "SIGN_CHAIR",
+   "verdict": "minor"
+  },
+  {
+   "animation": "SIGN_CHILD",
+   "verdict": "minor"
+  },
+  {
+   "animation": "SIGN_CITY",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_CLASS_HUMAN_RETARGETED_PREVIEW",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_CLEAN",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_CLOSE",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_CLOTHES",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_COLD",
+   "verdict": "minor"
+  },
+  {
+   "animation": "SIGN_COME",
+   "verdict": "minor"
+  },
+  {
+   "animation": "SIGN_COMPUTER",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_COOK",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_COUNTRY",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_DAY",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_DO",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_DOOR",
+   "verdict": "minor"
+  },
+  {
+   "animation": "SIGN_DRINK",
+   "verdict": "minor"
+  },
+  {
+   "animation": "SIGN_DRIVE",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_EASY",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_EAT",
+   "verdict": "minor"
+  },
+  {
+   "animation": "SIGN_EVENING",
+   "verdict": "minor"
+  },
+  {
+   "animation": "SIGN_EVERY",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_EXCUSE_ME",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_EXHAUSTED",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_FAMILY",
+   "verdict": "minor"
+  },
+  {
+   "animation": "SIGN_FAST",
+   "verdict": "minor"
+  },
+  {
+   "animation": "SIGN_FATHER",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_FEW",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_FIND",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_FINGERSPELL_HUMAN_RETARGETED_PREVIEW",
+   "verdict": "minor"
+  },
+  {
+   "animation": "SIGN_FINISH_HUMAN_AUTHORED_PREVIEW",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_FRIEND",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_FROM_HUMAN_RETARGETED_PREVIEW",
+   "verdict": "minor"
+  },
+  {
+   "animation": "SIGN_GET",
+   "verdict": "minor"
+  },
+  {
+   "animation": "SIGN_GIVE",
+   "verdict": "minor"
+  },
+  {
+   "animation": "SIGN_GO",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_GOOD",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_GRANDMA_HUMAN_RETARGETED_PREVIEW",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_GRANDPA_HUMAN_RETARGETED_PREVIEW",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_GUY",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_HAPPY",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_HARD",
+   "verdict": "minor"
+  },
+  {
+   "animation": "SIGN_HARD__SOLID",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_HAVE",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_HE",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_HEAR",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_HEARING_HUMAN_AUTHORED_PREVIEW",
+   "verdict": "minor"
+  },
+  {
+   "animation": "SIGN_HELLO",
+   "verdict": "minor"
+  },
+  {
+   "animation": "SIGN_HELP",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_HERE_HUMAN_RETARGETED_PREVIEW",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_HOME",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_HOSPITAL",
+   "verdict": "minor"
+  },
+  {
+   "animation": "SIGN_HOT",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_HOUR",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_HOUSE",
+   "verdict": "minor"
+  },
+  {
+   "animation": "SIGN_HOW_V2",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_HUNGRY_HUMAN_AUTHORED_PREVIEW",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_HUSBAND",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_I",
+   "verdict": "minor"
+  },
+  {
+   "animation": "SIGN_IMPORTANT",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_IN",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_KEEP__PRESERVE",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_KEY",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_KNOW",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_LEARN_HUMAN_AUTHORED_PREVIEW",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_LET",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_LETTER",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_LETTER_G_V2",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_LETTER_H_V2",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_LETTER_K_V2",
+   "verdict": "minor"
+  },
+  {
+   "animation": "SIGN_LETTER__MAIL",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_LIKE",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_LISTEN",
+   "verdict": "minor"
+  },
+  {
+   "animation": "SIGN_LITTLE",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_LIVE",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_LOOK",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_LOVE",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_MAN",
+   "verdict": "minor"
+  },
+  {
+   "animation": "SIGN_MANY",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_MEAN",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_MEAN__MEANING_OR_DEFINITION_OF_SOMETHING",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_MEET__TO_MEET_MANY_PEOPLE",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_MOMENT",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_MONEY",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_MONTH",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_MORE",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_MORNING",
+   "verdict": "minor"
+  },
+  {
+   "animation": "SIGN_MOST",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_MOTHER",
+   "verdict": "minor"
+  },
+  {
+   "animation": "SIGN_MOVE",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_MOVE__TO_MOVE_TO_NEW_LOCATION",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_MUCH",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_MUST_HUMAN_RETARGETED_PREVIEW",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_MY",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_NEED",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_NEIGHBOR",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_NEW",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_NO",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_OLD",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_OPEN",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_OUR",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_PAPER",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_PARENTS_HUMAN_RETARGETED_PREVIEW",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_PAY",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_PAY__TO_PAY_SOMEONE",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_PEOPLE",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_PERSON",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_PHONE",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_PLAY",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_PLAY__TO_PLAY_A_GAME",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_PLEASE",
+   "verdict": "minor"
+  },
+  {
+   "animation": "SIGN_PREFER_HUMAN_RETARGETED_PREVIEW",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_READ",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_READY",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_RESTAURANT",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_RIGHT",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_RIGHT__DIRECTION",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_ROAD",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_ROOM",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_RUN",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_SAD",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_SAME",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_SCHOOL",
+   "verdict": "minor"
+  },
+  {
+   "animation": "SIGN_SEE",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_SEEM",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_SELL",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_SEND",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_SHOES",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_SHOP__GOING_TO_STORE_TO_BUY_GOODS",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_SHOW__TO_SHOW_SOMEONE",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_SICK",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_SINGLE_HUMAN_RETARGETED_PREVIEW",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_SISTER",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_SIT",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_SLEEP",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_SLOW",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_SORRY",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_SO_SO_HUMAN_RETARGETED_PREVIEW",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_SPEAK",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_STAY",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_STOP_HUMAN_AUTHORED_PREVIEW",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_STORE__TO_SAVE",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_STRONG",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_STUDENT",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_SURE",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_TABLE",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_TAKE",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_TELL",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_THANKS",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_THEM",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_THING",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_THINK",
+   "verdict": "minor"
+  },
+  {
+   "animation": "SIGN_TIME",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_TIRED_HUMAN_AUTHORED_PREVIEW",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_TOMORROW",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_TRY",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_TURN__TURN_AROUND",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_UNDERSTAND_HUMAN_AUTHORED_PREVIEW",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_US",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_USE",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_VISIT",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_WAIT",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_WAKE",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_WALK",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_WANT",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_WASH",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_WATCH",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_WATER",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_WEEK",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_WELCOME",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_WHAT_V2",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_WHAT__RHETORICAL_WHAT",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_WHEN_V2",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_WHICH",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_WHO_V2",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_WHY_V2",
+   "verdict": "minor"
+  },
+  {
+   "animation": "SIGN_WIFE",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_WINDOW",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_WOMAN",
+   "verdict": "minor"
+  },
+  {
+   "animation": "SIGN_WORK",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_WORLD",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_WRITE",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_WRONG",
+   "verdict": "minor"
+  },
+  {
+   "animation": "SIGN_YEAR",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_YES",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_YESTERDAY",
+   "verdict": "minor"
+  },
+  {
+   "animation": "SIGN_YOUR",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_YOU_ALL_HUMAN_RETARGETED_PREVIEW",
+   "verdict": "fix"
+  },
+  {
+   "animation": "SIGN_YOU_HUMAN_RETARGETED_PREVIEW",
+   "verdict": "fix"
+  }
+ ]
+}

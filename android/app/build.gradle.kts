@@ -45,6 +45,11 @@ android {
     require(!avatarSignsV2 || file("src/avatarSignsV2/assets/asl_animations/original_words_v1/fingerspelling-avatar-v2.glb").exists()) {
         "avatarSignsV2: build the GLB first: python -I tools/avatar_signs_v2/build.py android/app/src/avatarSignsV2/assets/asl_animations/original_words_v1"
     }
+    // Avatar words v3: the audited word clips cleaned / re-authored + fixed v2 letters and questions
+    // (docs/avatar-words-v3.md). Lives in the v2 GLB (built with build.py --words). Off = the v2 catalog.
+    val avatarWordsV3 = providers.gradleProperty("avatarWordsV3")
+        .map { it.equals("true", ignoreCase = true) }.getOrElse(false)
+    require(!avatarWordsV3 || avatarSignsV2) { "avatarWordsV3 requires avatarSignsV2=true" }
     if (aslSharedCharacter) {
         val sharedAssets = tasks.register<Sync>("prepareAslSharedAssets") {
             from("src/aslPilot/assets") { exclude("asl_animations/vnext/**") }
@@ -335,6 +340,7 @@ android {
             buildConfigField("boolean", "ASL_NEW_IDLE_ENABLED", aslNewIdle.toString())
             buildConfigField("boolean", "ASL_ALPHABET_FALLBACK_ENABLED", aslAlphabetFallback.toString())
             buildConfigField("boolean", "AVATAR_SIGNS_V2_ENABLED", avatarSignsV2.toString())
+            buildConfigField("boolean", "AVATAR_WORDS_V3_ENABLED", avatarWordsV3.toString())
             buildConfigField("String", "APP_PHONE_S2_PACKAGE", "\"$phoneS2DebugPackage\"")
             buildConfigField("boolean", "CONTEXT_PHRASE_ASSIST_ENABLED", contextPhraseAssistDebug.toString())
             buildConfigField("boolean", "CONTEXT_PHRASE_CAPTURE_ENABLED", contextPhraseCaptureDebug.toString())
@@ -407,6 +413,7 @@ android {
             buildConfigField("boolean", "ASL_NEW_IDLE_ENABLED", "false")
             buildConfigField("boolean", "ASL_ALPHABET_FALLBACK_ENABLED", "false")
             buildConfigField("boolean", "AVATAR_SIGNS_V2_ENABLED", "false")
+            buildConfigField("boolean", "AVATAR_WORDS_V3_ENABLED", "false")
             buildConfigField("String", "APP_PHONE_S2_PACKAGE", "\"S2_R2_CANDIDATE\"")
             buildConfigField("boolean", "CONTEXT_PHRASE_ASSIST_ENABLED", "false")
             buildConfigField("boolean", "CONTEXT_PHRASE_CAPTURE_ENABLED", "false")
