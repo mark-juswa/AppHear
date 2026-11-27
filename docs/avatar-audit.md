@@ -36,7 +36,11 @@ Open http://127.0.0.1:8770/tools/avatar_audit/audit.html in Chrome (a wide windo
   review: OK / Minor / Needs fix / Wrong sign, issue tags (handshape, fingers, thumb, palm, location, movement,
   timing, two hands, wrist twist, hand through body, mesh distortion, face, start/end pose, wrong sign) and notes.
   Saved automatically to `reviews.json` (previous copy kept as `.bak`). **Export CSV** = everything in one table.
-- Keys: ↑/↓ clip, space play, `,` `.` frame, 1–4 verdict, f follow hand, c compare.
+- **◀ Prev / Next ▶ / Next unreviewed ▶▶** (keys ↑/↓ or p/n, u): walk the list as filtered and sorted. Every move saves
+  the current review first (verdict and tags save at once, notes after 0.5 s or on leaving the box; "saved ✓ time"
+  shows it). Closing the tab saves too, and the browser keeps a copy that is merged back if a save failed.
+- The tool reopens on the clip you were on, with the same character, filters, sort and search.
+- Other keys: space play, `,` `.` frame, 1–4 verdict, f follow hand, c compare, r then rest.
 
 ## Automatic checks ("Run checks", ~30 s per character)
 

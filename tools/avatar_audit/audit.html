@@ -51,6 +51,8 @@
   .tags label { display:inline-block; margin:2px 8px 2px 0; font-size:12px; }
   textarea { width:100%; min-height:70px; }
   #status { color:var(--dim); margin-left:auto; }
+  .nav { display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin:12px 0 0; padding:8px 0; border-top:1px solid var(--line); }
+  .nav button { padding:6px 10px; font-weight:600; } #saved.ok { color:var(--ok); } #saved.err { color:var(--fix); }
   a { color:#7cc7ff; } .hint { color:var(--dim); font-size:11px; }
 </style>
 </head>
@@ -94,6 +96,12 @@
   <div id="side">
     <div id="info"><p class="hint">Pick a clip on the left.</p></div>
     <h3>Automatic checks</h3><div id="flags" class="hint">Not checked yet: press “Run checks”.</div>
+    <div class="nav">
+      <button id="prevClip" title="save and go to the previous clip (up arrow or p)">&#9664; Prev</button>
+      <button id="nextClip" title="save and go to the next clip (down arrow or n)">Next &#9654;</button>
+      <button id="nextOpen" title="save and go to the next clip you have not reviewed (u)">Next unreviewed &#9654;&#9654;</button>
+      <span id="saved" class="hint"></span>
+    </div>
     <h3>Your review</h3>
     <div class="verdicts">
       <button data-v="ok" title="1">OK</button><button data-v="minor" title="2">Minor issue</button>
@@ -101,7 +109,7 @@
     </div>
     <div class="tags" id="tags"></div>
     <textarea id="notes" placeholder="What is wrong, at what time, what it should look like"></textarea>
-    <p class="hint">Saved automatically to the data folder. Keys: ↑/↓ clip · space play · , . frame · 1–4 verdict · f follow · c compare · r then rest</p>
+    <p class="hint">Saved automatically to the data folder. Keys: ↑/↓ or p/n clip · u next unreviewed · space play · , . frame · 1–4 verdict · f follow · c compare · r then rest</p>
   </div>
 </main>
 <script src="audit.js"></script>

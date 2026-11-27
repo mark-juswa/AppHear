@@ -47,19 +47,55 @@ const angle = (a, b) => Math.acos(Math.max(-1, Math.min(1, dot(norm(a), norm(b))
 async function getJson(url, fallback) {
   try { const r = await fetch(url, { cache: 'no-store' }); return r.ok ? await r.json() : fallback; } catch { return fallback; }
 }
-let saveTimer = null;
-function saveReviews() {
+let saveTimer = null, dirty = false;
+function showSaved(ok) {
+  const el = $('saved'); if (!el) return;
+  el.textContent = ok ? `saved ✓ ${new Date().toLocaleTimeString()}` : 'save failed: kept in this browser, will retry';
+  el.className = 'hint ' + (ok ? 'ok' : 'err');
+}
+/** Writes all reviews to the data folder now (and to this browser as a backup). */
+async function flushReviews() {
+  clearTimeout(saveTimer);
+  localStorage.setItem('apphear-audit-reviews', JSON.stringify(reviews));
+  if (!dirty) return true;
+  try {
+    const r = await fetch('/api/save/reviews.json', { method: 'POST', body: JSON.stringify(reviews, null, 1) });
+    if (r.ok) dirty = false;
+    showSaved(r.ok);
+    return r.ok;
+  } catch { showSaved(false); return false; }
+}
+function saveReviews(now) {
+  dirty = true;
   localStorage.setItem('apphear-audit-reviews', JSON.stringify(reviews));
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => fetch('/api/save/reviews.json', { method: 'POST', body: JSON.stringify(reviews, null, 1) })
-    .then((r) => status(r.ok ? 'review saved' : 'save failed (kept in the browser)')), 600);
+  if (now) flushReviews(); else saveTimer = setTimeout(flushReviews, 500);
 }
+// Closing the tab: last chance to save.
+window.addEventListener('beforeunload', () => {
+  localStorage.setItem('apphear-audit-reviews', JSON.stringify(reviews));
+  if (dirty) navigator.sendBeacon('/api/save/reviews.json', new Blob([JSON.stringify(reviews, null, 1)], { type: 'application/json' }));
+});
+
+// Where you were: character, filters, sort, search and the selected clip.
+const STATE_KEY = 'apphear-audit-position';
+function saveState() {
+  localStorage.setItem(STATE_KEY, JSON.stringify({ character, sel: sel && sel.key,
+    filters: Object.fromEntries(['fType', 'fStatus', 'fFlag', 'fReview', 'sort', 'q'].map((id) => [id, $(id).value])) }));
+}
+function loadState() { try { return JSON.parse(localStorage.getItem(STATE_KEY) || 'null'); } catch { return null; } }
 function status(s) { $('status').textContent = s; }
 
 async function init() {
   inv = await getJson('/data/inventory.json', null);
   if (!inv) { status('No /data/inventory.json: run tools/avatar_audit/inventory.py first'); return; }
-  reviews = await getJson('/data/reviews.json', null) || JSON.parse(localStorage.getItem('apphear-audit-reviews') || '{}');
+  const server = await getJson('/data/reviews.json', null) || {};
+  const local = JSON.parse(localStorage.getItem('apphear-audit-reviews') || '{}');
+  reviews = { ...server };
+  for (const [k, v] of Object.entries(local)) {  // keep whichever copy was edited last
+    if (!reviews[k] || (v.updated || '') > (reviews[k].updated || '')) { reviews[k] = v; dirty = true; }
+  }
+  if (dirty) flushReviews();
   metrics.original = await getJson('/data/metrics_original.json', {});
   metrics.new = await getJson('/data/metrics_new.json', {});
   $('character').innerHTML = Object.entries(inv.characters).map(([k, c]) => `<option value="${k}">${c.label}</option>`).join('');
@@ -68,16 +104,22 @@ async function init() {
   $('q').oninput = renderList;
   $('character').onchange = () => setCharacter($('character').value);
   await customElements.whenDefined('model-viewer');
-  await setCharacter('original');
+  const st = loadState();
+  if (st && st.filters) for (const [id, v] of Object.entries(st.filters)) if ($(id)) $(id).value = v;
+  const ch = st && inv.characters[st.character] ? st.character : 'original';
+  $('character').value = ch;
+  await setCharacter(ch, st && st.sel);
 }
 
-async function setCharacter(c) {
+async function setCharacter(c, resumeKey) {
+  await flushReviews();
   character = c;
   clips = inv.clips.filter((x) => x.character === c);
   sel = null;
   renderList();
   await ensureModel();
-  const first = view[0];
+  const resume = resumeKey && clips.find((x) => x.key === resumeKey);
+  const first = resume || view[0];
   if (first) select(first.key);
 }
 
@@ -147,11 +189,16 @@ async function setAnimation(name) {
   mv.currentTime = 0;
 }
 
+let selIndex = 0;
 async function select(key) {
   clearTimeout(restTimer);
   const c = clips.find((x) => x.key === key) || inv.clips.find((x) => x.key === key);
   if (!c) return;
+  if (sel && sel.key !== key) await flushReviews();  // moving on: the current clip's review is saved first
   sel = c;
+  const i = view.findIndex((x) => x.key === key);
+  if (i >= 0) selIndex = i;
+  saveState();
   await ensureModel();
   await setAnimation(c.animation);
   $('scrub').max = mv.duration || 1;
@@ -264,7 +311,7 @@ function review(patch) {
   const r = { ...(reviews[sel.key] || {}), ...patch, updated: new Date().toISOString(),
     animation: sel.animation, character: sel.character, words: sel.words };
   reviews[sel.key] = r;
-  saveReviews();
+  saveReviews(true);
   renderInfo();
   renderList();
 }
@@ -480,14 +527,35 @@ $('follow').onclick = () => { follow = !follow; $('follow').classList.toggle('on
 $('compare').onclick = () => { const c = sel, o = c && inv.clips.find((x) => x.character === c.character && x.id === c.id && x.type === c.type && x.key !== c.key); if (o) select(o.key); };
 document.querySelectorAll('.verdicts button').forEach((b) => b.onclick = () => review({ verdict: (reviews[sel?.key] || {}).verdict === b.dataset.v ? '' : b.dataset.v }));
 $('tags').onchange = () => review({ tags: [...$('tags').querySelectorAll('input:checked')].map((i) => i.value) });
-$('notes').oninput = () => { if (!sel) return; reviews[sel.key] = { ...(reviews[sel.key] || {}), notes: $('notes').value, updated: new Date().toISOString(), animation: sel.animation, character: sel.character, words: sel.words }; saveReviews(); };
+$('notes').oninput = () => { if (!sel) return; reviews[sel.key] = { ...(reviews[sel.key] || {}), notes: $('notes').value, updated: new Date().toISOString(), animation: sel.animation, character: sel.character, words: sel.words }; saveReviews(false); };
+$('notes').onblur = () => flushReviews();
+// Prev / Next walk the list as shown (filters + sort). If the current clip just left the list (e.g. the
+// "not reviewed" filter after giving a verdict), Next goes to the clip now at its old position.
+function go(dir) {
+  if (!view.length) return;
+  let i = view.findIndex((c) => sel && c.key === sel.key);
+  if (i < 0) i = dir > 0 ? selIndex - 1 : selIndex;
+  const j = Math.max(0, Math.min(view.length - 1, i + dir));
+  if (view[j] && (!sel || view[j].key !== sel.key)) select(view[j].key);
+}
+function goUnreviewed() {
+  const i = Math.max(0, view.findIndex((c) => sel && c.key === sel.key));
+  const order = [...view.slice(i + 1), ...view.slice(0, i)];
+  const next = order.find((c) => !(reviews[c.key] && reviews[c.key].verdict));
+  if (next) select(next.key); else status('every clip in this list has a verdict');
+}
+$('prevClip').onclick = () => go(-1);
+$('nextClip').onclick = () => go(1);
+$('nextOpen').onclick = goUnreviewed;
+for (const id of ['fType', 'fStatus', 'fFlag', 'fReview', 'sort']) $(id).addEventListener('change', saveState);
+$('q').addEventListener('input', saveState);
 $('runChecks').onclick = () => runChecks();
 $('exportCsv').onclick = exportCsv;
 document.addEventListener('keydown', (e) => {
   if (['TEXTAREA', 'INPUT', 'SELECT'].includes(e.target.tagName)) return;
-  const i = view.findIndex((c) => sel && c.key === sel.key);
-  if (e.key === 'ArrowDown' && view[i + 1]) { e.preventDefault(); select(view[i + 1].key); }
-  else if (e.key === 'ArrowUp' && i > 0) { e.preventDefault(); select(view[i - 1].key); }
+  if (e.key === 'ArrowDown' || e.key === 'n') { e.preventDefault(); go(1); }
+  else if (e.key === 'ArrowUp' || e.key === 'p') { e.preventDefault(); go(-1); }
+  else if (e.key === 'u') { e.preventDefault(); goUnreviewed(); }
   else if (e.key === ' ') { e.preventDefault(); togglePlay(); }
   else if (e.key === ',') step(-1); else if (e.key === '.') step(1);
   else if ('1234'.includes(e.key)) document.querySelector(`.verdicts button[data-v=${['ok', 'minor', 'fix', 'wrong'][+e.key - 1]}]`).click();
