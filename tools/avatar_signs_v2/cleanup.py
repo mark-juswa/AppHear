@@ -180,7 +180,7 @@ def fingers(Q, rig, side, fc=5.0):
                 lim = LIMITS['pip' if j == 2 else 'dip']
                 flex = lowpass(np.clip(despike(ang[:, None])[:, 0], *lim), fc)
                 q = (R.from_quat(np.tile(z0, (len(flex), 1))) * _axis_q(0, flex)).as_quat()
-            out[n] = _qalign(q)
+            out[n] = speed_limit(_qalign(q), 18.0)  # no finger joint turns > 18 deg in one frame (540 deg/s)
     # thumb: no roll about the bone itself, limited bend, smoothed
     for j, lim in ((1, 75.0), (2, 70.0), (3, 80.0)):
         n = f'{side}HandThumb{j}'

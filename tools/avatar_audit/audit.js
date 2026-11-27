@@ -366,7 +366,7 @@ function analyzeFrames(c, data, neutral) {
   let fingerMin = {}, fingerMax = {}, maxSpeed = 0, maxSpeedT = 0, maxPen = 0, maxPenT = 0, penWhere = '';
   let worstHyper = 0, worstHyperT = 0, worstHyperJ = '', worstFlex = 0, worstFlexT = 0, worstFlexJ = '', maxWrist = 0, maxWristT = 0;
   let maxSplay = 0, maxSplayT = 0, splayPair = '', crossT = null, jumpT = null, jump = 0, jumpJ = '', flip = 0, flipT = null;
-  const prevAng = {}, prevHand = {};
+  const prevAng = {}, prevHand = {}, prevSeg = {};
   for (let i = 0; i < frames.length; i++) {
     const f = frames[i], p = i ? frames[i - 1] : null;
     let speed = 0, pen = 0, hyper = 0;
@@ -387,8 +387,15 @@ function analyzeFrames(c, data, neutral) {
           const a = segs[q], b = segs[q + 1];
           const ang = angle(a, b) * Math.sign(dot(cross(a, b), radial) * sign || 1);
           const key = `${sd}${name}${jn}`;
-          if (prevAng[key] != null && Math.abs(ang - prevAng[key]) > jump) {  // joint angle change in one frame
-            jump = Math.abs(ang - prevAng[key]); jumpT = f.t; jumpJ = `${sd === 'R' ? 'right' : 'left'} ${name.toLowerCase()} ${jn}`; }
+          // joint change in one frame: the bone's direction in a frame fixed to its parent segment (the signed bend
+          // above flips sign when a finger bends sideways, which is not a snap)
+          const ax = norm(a), ay = norm(sub(radial, mul(ax, dot(radial, ax)))), az = cross(ax, ay);
+          const local = [dot(b, ax), dot(b, ay), dot(b, az)];
+          if (prevSeg[key]) {
+            const d = angle(prevSeg[key], local);
+            if (d > jump) { jump = d; jumpT = f.t; jumpJ = `${sd === 'R' ? 'right' : 'left'} ${name.toLowerCase()} ${jn}`; }
+          }
+          prevSeg[key] = local;
           prevAng[key] = ang;
           fingerMin[key] = Math.min(fingerMin[key] ?? ang, ang); fingerMax[key] = Math.max(fingerMax[key] ?? ang, ang);
           const lim = jn === 'MCP' ? -35 : -25;

@@ -52,7 +52,7 @@ whether the sign is correct ASL.
 | finger bends backwards | a finger joint is hyperextended (MCP < -35°, PIP/DIP < -25°) |
 | finger over-bent | MCP > 105°, PIP > 125°, DIP > 100° |
 | fingers spread apart | neighbouring straight fingers > 40° apart in the palm plane |
-| finger snaps | a finger joint changes > 40° in one frame |
+| finger snaps | a finger bone turns > 40° in one frame relative to its parent segment (2026-11-27: was a signed bend angle, which flipped sign on sideways bends and over-reported) |
 | hand turns | the hand rotates > 45° in one frame |
 | arm jumps | wrist faster than 3 m/s (natural signing peaks ~1–2.5) |
 | wrist bent | hand > 80° from the forearm line |
@@ -76,3 +76,9 @@ THING, LET, BECOME show broken finger rotations. The v2 letters and questions ha
 
 Next: review the flagged clips by eye in the tool (sort "worst checks first"), mark verdicts, then fix in priority
 order (pops and broken fingers first, they read as glitches).
+
+## v3 fixes (2026-11-27)
+
+The audited clips rated needs fix / minor have v3 versions ([avatar-words-v3.md](avatar-words-v3.md)). After
+rebuilding the inventory the list shows them with the badge **v3** (filter "fixed v3 only"); the clips they replace
+are "before v3" and hidden from "in the app now". **Compare versions** (c) switches between them.

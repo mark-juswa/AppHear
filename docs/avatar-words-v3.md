@@ -46,6 +46,33 @@ the spec (all contacts within 3 cm, most within 1 cm).
 **Letters G / H / K.** G and H are held further left with the elbow out, so the wrist bend drops from 81 to 38 deg
 (the bind pose itself is 18); K is turned slightly so the middle finger and thumb read.
 
+## Results (build sha 9fb124ce, 2026-11-27)
+
+Measured on the 210 clips as the app plays them (`tracker.py`, per clip in the tracker):
+
+| Metric | Before (median / worst) | After (median / worst) |
+|---|---|---|
+| wrist jitter above 7 Hz (mm) | 2.7 / 8 | 0.4 / 1 |
+| hand-to-forearm bend (deg; bind pose = 18) | 57 / 175 | 31 / 82 |
+| sideways twist of finger hinges (deg) | 34 / 180 | 0 / 0 |
+| largest hand turn between two frames (deg) | 38 / 180 | 16 / 29 |
+
+Audit tool automatic checks, run in model-viewer (the app's player) on the same GLB:
+
+| | Clean | Warnings only | Errors |
+|---|---|---|---|
+| the 210 clips before v3 | 32 | 50 | 128 |
+| the 210 v3 clips | 207 | 3 | 0 |
+
+Remaining warnings: OUR (middle fingertip 1.6 cm into the chest at the left-chest touch), BABY (cradling arm pressed
+to the torso, a pinky knuckle at -36 deg), LEARN (wrist 86 deg while the flat-O reaches the forehead).
+Tracker status: 119 re-authored and 80 cleaned clips resolved pending your review; 11 cleaned clips "partial"
+(motion fixed, but your note questioned the sign itself and the capture's shape is kept).
+
+APK: `I:\AppHear-AvatarSignsV2pkspphear-livelab-avatarv3-private-v1.apk` (Live Lab combined flags +
+`-PavatarSignsV2=true -PavatarWordsV3=true`, private keys: stays on I: and the phone). Unit tests: 540 run, the same
+7 known GLB out-of-memory failures as before, the new `AslAvatarWordsV3Test` passes. Phone check pending.
+
 ## Build and check
 
 ```
