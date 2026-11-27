@@ -27,7 +27,10 @@ Open http://127.0.0.1:8770/tools/avatar_audit/audit.html in Chrome (a wide windo
   sort, 4-frame thumbnails (Original).
 - Centre: the clip in model-viewer 4.3.1 (the app's player): play/pause, 0.1–1× speed, frame step, scrubber, loop,
   cameras (front, sides, 3/4, hand close-up, face), **Follow hand** (camera tracks the dominant hand) and
-  **Compare v1/v2**. The timeline shows wrist speed (cyan), hand-in-body depth (red) and finger hyperextension
+  **Compare v1/v2**, and **then rest** (r): after the clip, blend into the relaxed pose the way the app does after the
+  last sign. Letter clips end with the hand still raised on purpose (letters chain without dropping the arm); the
+  return to rest is played by the app: Text-to-ASL and the two-device receiver blend to rest in ~0.22 s after the last
+  sign; the SIGN IT / conversation reply hides the avatar when it finishes. The timeline shows wrist speed (cyan), hand-in-body depth (red) and finger hyperextension
   (yellow); flag ticks on top; click to seek.
 - Right: references (Lifeprint, HandSpeak, SigningSavvy), automatic flags (click = jump to that moment), and your
   review: OK / Minor / Needs fix / Wrong sign, issue tags (handshape, fingers, thumb, palm, location, movement,

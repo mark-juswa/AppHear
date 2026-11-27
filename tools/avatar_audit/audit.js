@@ -31,7 +31,7 @@ const RIGS = {
 
 let inv = null, character = 'original', clips = [], view = [], sel = null;
 let reviews = {}, metrics = { original: {}, new: {} };
-let scene = null, nodes = {}, loadedGlb = null, follow = false, loop = true, busy = false;
+let scene = null, nodes = {}, loadedGlb = null, follow = false, loop = true, busy = false, thenRest = false, restTimer = null;
 
 // ------------------------------------------------------------------ vector helpers
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -148,6 +148,7 @@ async function setAnimation(name) {
 }
 
 async function select(key) {
+  clearTimeout(restTimer);
   const c = clips.find((x) => x.key === key) || inv.clips.find((x) => x.key === key);
   if (!c) return;
   sel = c;
@@ -163,10 +164,27 @@ async function select(key) {
 }
 
 function playNow() {
+  clearTimeout(restTimer);
+  if (sel && mv.animationName !== sel.animation) { setAnimation(sel.animation).then(playNow); return; }
   mv.timeScale = Number($('speed').value);
   if (clipTime() >= mv.duration - 0.01) mv.currentTime = 0;
-  mv.play({ repetitions: loop ? Infinity : 1 });
+  mv.play({ repetitions: loop && !thenRest ? Infinity : 1 });
 }
+
+// "then rest": like the app after the last sign (pilot_player.js): blend 0.22 s into the relaxed pose, hold, repeat.
+async function goRest() {
+  const neutral = inv.characters[character].neutral;
+  if (!thenRest || !sel || !neutral || busy) return;
+  mv.animationCrossfadeDuration = 220;
+  mv.animationName = neutral;
+  await mv.updateComplete;
+  mv.play({ repetitions: Infinity });
+  restTimer = setTimeout(async () => {
+    mv.animationCrossfadeDuration = 0;
+    if (loop && thenRest && sel) { await setAnimation(sel.animation); playNow(); }
+  }, 1200);
+}
+// model-viewer 4.3.1 does not reliably fire 'finished' (see pilot_player.js): watch the timeline in tick().
 function togglePlay() { if (mv.paused) playNow(); else mv.pause(); }
 // model-viewer's currentTime is in timeScale units; convert so the scrubber and frame steps use clip seconds.
 const clipTime = () => mv.currentTime * (mv.timeScale || 1);
@@ -207,6 +225,7 @@ function tick() {
     $('time').textContent = `${clipTime().toFixed(2)} / ${mv.duration.toFixed(2)} s · frame ${Math.round(clipTime() * 30)}`;
     $('play').textContent = mv.paused ? '▶' : '❚❚';
     if (follow && !busy) mv.cameraTarget = handTargetString();
+    if (thenRest && !busy && !mv.paused && mv.animationName === sel.animation && clipTime() >= mv.duration - 0.03) goRest();
     drawTimeline();
   }
   requestAnimationFrame(tick);
@@ -452,6 +471,7 @@ $('play').onclick = togglePlay;
 $('prevFrame').onclick = () => step(-1);
 $('nextFrame').onclick = () => step(1);
 $('speed').onchange = () => { mv.timeScale = Number($('speed').value); };
+$('rest').onclick = () => { thenRest = !thenRest; $('rest').classList.toggle('on', thenRest); if (sel) setAnimation(sel.animation).then(playNow); };
 $('loop').onclick = () => { loop = !loop; $('loop').classList.toggle('on', loop); if (!mv.paused) playNow(); };
 $('scrub').oninput = () => seek(Number($('scrub').value));
 $('timeline').onclick = (e) => { if (mv.duration) seek(e.offsetX / e.target.clientWidth * mv.duration); };
@@ -471,7 +491,7 @@ document.addEventListener('keydown', (e) => {
   else if (e.key === ' ') { e.preventDefault(); togglePlay(); }
   else if (e.key === ',') step(-1); else if (e.key === '.') step(1);
   else if ('1234'.includes(e.key)) document.querySelector(`.verdicts button[data-v=${['ok', 'minor', 'fix', 'wrong'][+e.key - 1]}]`).click();
-  else if (e.key === 'f') $('follow').click(); else if (e.key === 'c') $('compare').click();
+  else if (e.key === 'f') $('follow').click(); else if (e.key === 'c') $('compare').click(); else if (e.key === 'r') $('rest').click();
 });
 requestAnimationFrame(tick);
 init();
