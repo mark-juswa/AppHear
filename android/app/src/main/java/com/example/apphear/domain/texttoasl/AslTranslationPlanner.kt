@@ -33,10 +33,19 @@ class AslTranslationPlanner(
                     analysis, phrase.gloss, phrase.nonManualMarkers, ruleId = phrase.id)
             }
         }
+        // Token positions are counted on the text the word planner sees (v4 contractions expanded).
+        val signed = wordPlanner.glossRules?.let { normalizer.normalizeSequence(it.prepare(text)) } ?: normalized
         val namePrefix = registry.everydayExpressions.flatMap { it.namePrefixes }.map { normalizer.normalizeSequence(it) }
-            .filter { normalized == it || normalized.startsWith("$it ") }.maxByOrNull { it.length }
+            .filter { signed == it || signed.startsWith("$it ") }.maxByOrNull { it.length }
         // A person's name can also be a dictionary word (Hope, Rose). Never substitute its lexical sign.
-        val fallback = wordPlanner.plan(text, forceSpellingFromToken = namePrefix?.split(' ')?.size)
+        // v4 rules: filler right after the prefix ("my name IS Anna") is dropped, the name itself is spelled.
+        val nameStart = namePrefix?.split(' ')?.size?.let { start ->
+            val tokens = signed.split(' ')
+            var index = start
+            while (wordPlanner.glossRules != null && index < tokens.size - 1 && wordPlanner.glossRules.isDropped(tokens[index])) index++
+            index
+        }
+        val fallback = wordPlanner.plan(text, forceSpellingFromToken = nameStart)
         val spellingAvailable = ('a'..'z').all { catalog.findLetter(it)?.let { letter ->
             AslSingleAvatarPolicy.permits(letter) && letter.replacement != null } == true }
         val mixedNotice = "English word-sign/fingerspelling preview; not a validated ASL sentence" +

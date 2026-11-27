@@ -12,6 +12,7 @@ import com.example.apphear.domain.texttoasl.AslResidentAvatarBundle
 import com.example.apphear.domain.texttoasl.AslFingerspellingBundle
 import com.example.apphear.domain.texttoasl.AslAvatarSignsV2
 import com.example.apphear.domain.texttoasl.AslAvatarWordsV3
+import com.example.apphear.domain.texttoasl.AslAvatarVocabV4
 import com.example.apphear.domain.texttoasl.AslVocabularyExpansion
 import org.json.JSONObject
 import java.io.BufferedReader
@@ -100,7 +101,8 @@ class AndroidAssetAslCatalogLoader(
             val overrides = clocks?.keys()?.asSequence()?.associateWith { clocks.getLong(it) }.orEmpty()
             val v1 = AslFingerspellingBundle.withDurations(unified, overrides)
             if (BuildConfig.AVATAR_SIGNS_V2_ENABLED) {
-                loadSignsV2(v1, alphabet)?.let { (assets, letters) -> return AslAnimationCatalog.fromAssets(assets, letters) }
+                loadSignsV2(v1, alphabet)?.let { (assets, letters) -> return AslAnimationCatalog.fromAssets(
+                    if (BuildConfig.AVATAR_VOCAB_V4_ENABLED) loadVocabV4(assets) else assets, letters) }
             }
             return AslAnimationCatalog.fromAssets(v1, alphabet)
         }
@@ -146,6 +148,25 @@ class AndroidAssetAslCatalogLoader(
     } catch (exception: Exception) {
         Log.w("TextToAslAssets", "Avatar words v3 rejected; using the v2 clips", exception)
         v2
+    }
+
+    /** Avatar vocabulary v4 synonyms / removed aliases; the v3 catalog is kept (logged) when they do not verify. */
+    private fun loadVocabV4(assets: List<AslAnimationAsset>): List<AslAnimationAsset> = try {
+        val root = JSONObject(readAssetText(AslAvatarVocabV4.MANIFEST))
+        require(root.getInt("schemaVersion") == 1 && root.getString("language") == "ASL" &&
+            root.getString("avatarProfile") == "ORIGINAL_HUMAN" && root.getString("status") == AslAvatarVocabV4.STATUS)
+        fun changes(key: String) = root.getJSONArray(key).let { raw ->
+            (0 until raw.length()).map { index ->
+                val e = raw.getJSONObject(index)
+                val forms = e.getJSONArray("english")
+                AslAvatarVocabV4.AliasChange(e.getString("signId"), (0 until forms.length()).map(forms::getString),
+                    e.getString("reference"))
+            }
+        }
+        AslAvatarVocabV4.apply(assets, changes("synonyms"), changes("removedAliases"))
+    } catch (exception: Exception) {
+        Log.w("TextToAslAssets", "Avatar vocabulary v4 rejected; using the v3 catalog", exception)
+        assets
     }
 
     private fun loadResidentBundle(base: List<AslAnimationAsset>): List<AslAnimationAsset> {

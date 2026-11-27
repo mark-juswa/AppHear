@@ -5,6 +5,8 @@ class AslPhrasePlanner(
     private val normalizer: AslTextNormalizer = AslTextNormalizer(),
     private val completeWordFallback: Boolean = false,
     private val dictionarySequenceMode: Boolean = false,
+    /** Avatar vocabulary v4 text rules (dictionary sequence mode only); null = every word is signed or spelled. */
+    val glossRules: AslGlossRules? = null,
 ) {
     fun plan(input: String?, forceSpellingFromToken: Int? = null): TextToAslPlan {
         val requestedText = input?.trim().orEmpty()
@@ -48,8 +50,9 @@ class AslPhrasePlanner(
         )
     }
 
-    private fun planDictionarySequence(input: String, forceSpellingFromToken: Int?): TextToAslPlan {
-        val normalized = normalizer.normalizeSequence(input, preserveSymbols = completeWordFallback)
+    private fun planDictionarySequence(input: String, forceSpellingFromToken: Int?,
+                                       rules: AslGlossRules? = glossRules): TextToAslPlan {
+        val normalized = normalizer.normalizeSequence(rules?.prepare(input) ?: input, preserveSymbols = completeWordFallback)
         // Match declared text forms, never internal IDs or partial characters of a word.
         val entries = catalog.getAssets().filter { it.type != AslAnimationAsset.Type.POSE }
             .flatMap { asset -> asset.aliases.map { normalizer.normalizeSequence(it) to asset } }
@@ -72,9 +75,27 @@ class AslPhrasePlanner(
         val aliases = byAlias.keys.sortedByDescending { it.length }
         var tokenIndex = 0
         while (remaining.isNotEmpty()) {
+            // Text rules stop where a name is forced to be spelled ("my name is Hope").
+            val ruled = rules != null && (forceSpellingFromToken == null || tokenIndex < forceSpellingFromToken)
+            val head = remaining.substringBefore(' ')
+            if (ruled && rules!!.isQuestionAuxiliary(head, remaining.split(' ').getOrNull(1))) {
+                remaining = consume(remaining, head.length)
+                tokenIndex++
+                continue
+            }
             val alias = aliases.firstOrNull { (remaining == it || remaining.startsWith("$it ")) &&
                 (forceSpellingFromToken == null || tokenIndex + it.split(' ').size <= forceSpellingFromToken) }
-            if (alias != null) {
+            if (ruled && rules!!.isDropped(alias ?: head) && (alias == null || !alias.contains(' '))) {
+                remaining = consume(remaining, head.length)
+                tokenIndex++
+                continue
+            }
+            val base = if (alias == null && ruled) rules!!.baseForm(head) { it in byAlias } else null
+            if (base != null) {
+                queue += byAlias.getValue(base)
+                remaining = consume(remaining, head.length)
+                tokenIndex++
+            } else if (alias != null) {
                 queue += byAlias.getValue(alias)
                 remaining = consume(remaining, alias.length)
                 tokenIndex += alias.split(' ').size
@@ -92,6 +113,9 @@ class AslPhrasePlanner(
                 tokenIndex++
             }
         }
+        // Input made only of dropped words ("the"): spell it rather than play nothing.
+        if (rules != null && queue.isEmpty() && unsupported.isEmpty() && normalized.isNotEmpty())
+            return planDictionarySequence(input, forceSpellingFromToken, rules = null)
         if (queue.size > 256) return TextToAslPlan(input, normalized, emptyList(), unsupported,
             TextToAslPlan.Mode.BLOCKED_MEANING, translationNotice = "Input too long; use shorter word groups")
         return TextToAslPlan(input, normalized, queue, unsupported,

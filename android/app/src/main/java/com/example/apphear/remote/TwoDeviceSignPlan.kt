@@ -82,7 +82,8 @@ internal class TwoDeviceSignPlanner(context: Context) {
         val grammar = AndroidAslGrammarLoader(app).load()
         AslTranslationPlanner(catalog, grammar, AslPhrasePlanner(catalog,
             completeWordFallback = com.example.apphear.BuildConfig.ASL_ALPHABET_FALLBACK_ENABLED,
-            dictionarySequenceMode = com.example.apphear.BuildConfig.ASL_ASSET_PILOT_ENABLED)).also { planner = it }
+            dictionarySequenceMode = com.example.apphear.BuildConfig.ASL_ASSET_PILOT_ENABLED,
+                    glossRules = if (com.example.apphear.BuildConfig.AVATAR_VOCAB_V4_ENABLED) com.example.apphear.domain.texttoasl.AslGlossRules() else null)).also { planner = it }
     } catch (error: Exception) {
         Log.w(TAG, "[two-device] avatar catalog unavailable; sending text only", error)
         unavailable = true

@@ -50,6 +50,11 @@ android {
     val avatarWordsV3 = providers.gradleProperty("avatarWordsV3")
         .map { it.equals("true", ignoreCase = true) }.getOrElse(false)
     require(!avatarWordsV3 || avatarSignsV2) { "avatarWordsV3 requires avatarSignsV2=true" }
+    // Avatar vocabulary v4: text rules (ASL drops a / the / is / to ...), synonyms onto existing signs, and later the
+    // new authored signs and phrases (docs/avatar-vocab-v4.md). Data in src/avatarVocabV4/assets. Off = the v3 catalog.
+    val avatarVocabV4 = providers.gradleProperty("avatarVocabV4")
+        .map { it.equals("true", ignoreCase = true) }.getOrElse(false)
+    require(!avatarVocabV4 || avatarWordsV3) { "avatarVocabV4 requires avatarWordsV3=true" }
     if (aslSharedCharacter) {
         val sharedAssets = tasks.register<Sync>("prepareAslSharedAssets") {
             from("src/aslPilot/assets") { exclude("asl_animations/vnext/**") }
@@ -341,6 +346,7 @@ android {
             buildConfigField("boolean", "ASL_ALPHABET_FALLBACK_ENABLED", aslAlphabetFallback.toString())
             buildConfigField("boolean", "AVATAR_SIGNS_V2_ENABLED", avatarSignsV2.toString())
             buildConfigField("boolean", "AVATAR_WORDS_V3_ENABLED", avatarWordsV3.toString())
+            buildConfigField("boolean", "AVATAR_VOCAB_V4_ENABLED", avatarVocabV4.toString())
             buildConfigField("String", "APP_PHONE_S2_PACKAGE", "\"$phoneS2DebugPackage\"")
             buildConfigField("boolean", "CONTEXT_PHRASE_ASSIST_ENABLED", contextPhraseAssistDebug.toString())
             buildConfigField("boolean", "CONTEXT_PHRASE_CAPTURE_ENABLED", contextPhraseCaptureDebug.toString())
@@ -414,6 +420,7 @@ android {
             buildConfigField("boolean", "ASL_ALPHABET_FALLBACK_ENABLED", "false")
             buildConfigField("boolean", "AVATAR_SIGNS_V2_ENABLED", "false")
             buildConfigField("boolean", "AVATAR_WORDS_V3_ENABLED", "false")
+            buildConfigField("boolean", "AVATAR_VOCAB_V4_ENABLED", "false")
             buildConfigField("String", "APP_PHONE_S2_PACKAGE", "\"S2_R2_CANDIDATE\"")
             buildConfigField("boolean", "CONTEXT_PHRASE_ASSIST_ENABLED", "false")
             buildConfigField("boolean", "CONTEXT_PHRASE_CAPTURE_ENABLED", "false")
@@ -454,6 +461,7 @@ android {
     if (aslOriginalWords) {
         sourceSets.getByName("debug").assets.srcDir("src/aslOriginalWords/assets")
         if (avatarSignsV2) sourceSets.getByName("debug").assets.srcDir("src/avatarSignsV2/assets")
+        if (avatarVocabV4) sourceSets.getByName("debug").assets.srcDir("src/avatarVocabV4/assets")
     }
     providers.gradleProperty("recognitionV3FixtureDir").orNull?.let {
         sourceSets.getByName("androidTest").assets.srcDir(it)

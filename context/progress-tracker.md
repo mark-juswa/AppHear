@@ -5847,3 +5847,12 @@ byte-identical inside, v1 catalog kept when the v2 manifest/SHA does not verify)
 right, the v1 WHAT clip content was wrong (one-handed V -> fist). Receiver pack `--signs-v2` + word/letter entry blend.
 Unit tests 529/537 (7 = known GLB OOM, 1 skipped); APK `I:/AppHear-AvatarSignsV2/apks/apphear-livelab-avatarv2-private-v1.apk`
 installed on the Redmi 2026-11-25 22:07 (starts, no crash; rollback = the 11-15 combined APK). Details, previews and build: docs/avatar-signs-v2.md. Unreviewed by a fluent signer.
+
+## Avatar vocabulary v4, phase 0: text rules + synonyms - 2026-11-27
+
+Branch `claude/avatar-vocab-expansion-4e76d4` (from 664e51c8), flag `-PavatarVocabV4` (debug; needs avatarWordsV3).
+Plan approved 2026-11-27 (5 phases, 141 authored signs). Phase 0 adds no clips: `AslGlossRules` (contractions, ASL-dropped
+filler, base word forms; negation and names untouched) and `vocab-v4.json` synonyms (FINISH, CLEAN, SURE, BEGIN, RIGHT,
+OK, SAME; checked on Lifeprint) + "for" no longer plays LIKE. Real-planner fallback: words fingerspelled 44 -> 26 %
+(everyday/school set), 52 -> 30 % (held-out guided-demo sentences). Details: docs/avatar-vocab-v4.md. Next: phase 1
+(conversation core) after the user's review of phase 0.

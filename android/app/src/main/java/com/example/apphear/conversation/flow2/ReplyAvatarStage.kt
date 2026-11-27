@@ -239,7 +239,8 @@ class ReplyAvatarStage(
                     catalog = loaded
                     planner = AslTranslationPlanner(loaded, grammar, AslPhrasePlanner(loaded,
                         completeWordFallback = BuildConfig.ASL_ALPHABET_FALLBACK_ENABLED,
-                        dictionarySequenceMode = BuildConfig.ASL_ASSET_PILOT_ENABLED))
+                        dictionarySequenceMode = BuildConfig.ASL_ASSET_PILOT_ENABLED,
+                    glossRules = if (com.example.apphear.BuildConfig.AVATAR_VOCAB_V4_ENABLED) com.example.apphear.domain.texttoasl.AslGlossRules() else null))
                     tryPlay()
                 } catch (cancelled: CancellationException) {
                     throw cancelled

@@ -266,7 +266,8 @@ class TextToAslFragment : Fragment(R.layout.fragment_text_to_asl) {
                 animationCatalog = catalog
                 phrasePlanner = AslPhrasePlanner(catalog,
                     completeWordFallback = BuildConfig.ASL_ALPHABET_FALLBACK_ENABLED,
-                    dictionarySequenceMode = BuildConfig.ASL_ASSET_PILOT_ENABLED)
+                    dictionarySequenceMode = BuildConfig.ASL_ASSET_PILOT_ENABLED,
+                    glossRules = if (com.example.apphear.BuildConfig.AVATAR_VOCAB_V4_ENABLED) com.example.apphear.domain.texttoasl.AslGlossRules() else null)
                 translationPlanner = AslTranslationPlanner(catalog, grammar, requireNotNull(phrasePlanner))
                 idleAsset = catalog.findByAlias("idle")
                 Log.d("TextToAslAssets", "Character=${choice.preferenceValue} entries=${catalog.getAssets().size} " +

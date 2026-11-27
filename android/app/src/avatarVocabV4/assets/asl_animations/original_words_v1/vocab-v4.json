@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "language": "ASL",
+  "avatarProfile": "ORIGINAL_HUMAN",
+  "status": "UNREVIEWED_V4",
+  "note": "Avatar vocabulary v4 (docs/avatar-vocab-v4.md). Phase 0: English words that ASL signs with an existing sign, and one wrong alias removed. Reference links only; no reference media copied.",
+  "synonyms": [
+    {"signId": "finish", "english": ["done", "finished", "already"],
+     "reference": "https://www.lifeprint.com/asl101/pages-signs/f/finish.htm",
+     "note": "Lifeprint lists FINISH for over / done / already"},
+    {"signId": "clean", "english": ["nice"],
+     "reference": "https://www.lifeprint.com/asl101/pages-signs/n/nice.htm",
+     "note": "NICE and CLEAN are one sign"},
+    {"signId": "sure", "english": ["true", "really"],
+     "reference": "https://www.lifeprint.com/asl101/pages-signs/t/true.htm",
+     "note": "SURE uses the TRUE sign; REALLY is a version of it"},
+    {"signId": "begin", "english": ["start"],
+     "reference": "https://www.lifeprint.com/asl101/pages-signs/s/start.htm",
+     "note": "Lifeprint: BEGIN or START, one sign"},
+    {"signId": "right", "english": ["correct"],
+     "reference": "https://www.lifeprint.com/asl101/pages-signs/r/right.htm",
+     "note": "RIGHT / CORRECT / ACCURATE, one sign (our RIGHT clip is that sense)"},
+    {"signId": "ok", "english": ["okay"],
+     "reference": "https://www.lifeprint.com/asl101/pages-signs/o/ok.htm",
+     "note": "English spelling variant of OK"},
+    {"signId": "same", "english": ["me too", "same here"],
+     "reference": "https://www.lifeprint.com/asl101/pages-signs/s/same.htm",
+     "note": "SAME moved between you and me means me too"}
+  ],
+  "removedAliases": [
+    {"signId": "like_affection_for", "english": ["for"],
+     "reference": "https://www.lifeprint.com/asl101/pages-signs/f/for.htm",
+     "note": "FOR is its own sign, not LIKE; until it exists, 'for' is fingerspelled"}
+  ]
+}

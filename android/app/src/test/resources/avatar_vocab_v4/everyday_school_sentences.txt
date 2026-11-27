@@ -1,0 +1,370 @@
+# greetings / everyday
+Hello
+Hi, how are you?
+How are you doing?
+I'm fine, thank you.
+I'm good, and you?
+Good morning!
+Good afternoon.
+Good night.
+Nice to meet you.
+Nice to meet you too.
+What's your name?
+My name is Anna.
+See you later.
+See you tomorrow.
+Goodbye!
+Bye, take care.
+Have a nice day.
+Thank you so much.
+Thanks for your help.
+You're welcome.
+No problem.
+Excuse me.
+I'm sorry.
+That's okay.
+It's okay.
+Yes, please.
+No, thank you.
+Welcome back.
+Long time no see.
+How was your weekend?
+What's up?
+Not much.
+Where are you from?
+I am from Manila.
+Where do you live?
+How old are you?
+I am twenty years old.
+Do you sign?
+I am deaf.
+I am hearing.
+I am learning sign language.
+Please sign slowly.
+Can you repeat that?
+I don't understand.
+I understand.
+What does that mean?
+How do you sign that?
+Can you fingerspell it?
+Please write it down.
+Let's go.
+Wait a minute.
+Hold on.
+Just a moment.
+Come here.
+Sit down please.
+Are you ready?
+I'm ready.
+Of course.
+Me too.
+I agree.
+I disagree.
+I think so.
+I don't know.
+I know.
+Maybe.
+Really?
+That's great!
+Good job!
+Congratulations!
+Happy birthday!
+Be careful.
+Take care.
+Have fun.
+Good luck.
+Hurry up.
+Slow down.
+Call me later.
+Text me.
+Can I help you?
+Do you need help?
+I need help.
+Help me please.
+# questions and responses
+What time is it?
+What day is it today?
+What is this?
+What is that?
+Who is that?
+Who is your teacher?
+Where is the bathroom?
+Where is the library?
+Where are you going?
+When is the test?
+When is lunch?
+Why are you late?
+Why not?
+How much does it cost?
+How many students are there?
+Which one?
+Which class are you in?
+Do you have a pencil?
+Can I borrow your pen?
+Can I go to the bathroom?
+May I come in?
+Is this right?
+Is that correct?
+Is it hard?
+Is it easy?
+Did you finish?
+Did you eat?
+Are you hungry?
+Are you tired?
+Are you okay?
+Are you sick?
+Do you like it?
+Do you want to come?
+Do you want some water?
+Can you help me?
+Can you show me?
+Can you explain it again?
+What do you want?
+What do you need?
+What are you doing?
+What happened?
+What's wrong?
+What do you think?
+Yes, I do.
+No, I don't.
+I can't.
+I can.
+I will.
+I won't.
+Not yet.
+Already done.
+I finished.
+Almost done.
+Sure.
+Okay, no problem.
+I'm not sure.
+I forgot.
+I remember.
+It doesn't matter.
+# classroom
+Good morning, class.
+Please sit down.
+Stand up please.
+Open your books.
+Close your books.
+Turn to page ten.
+Read the question.
+Read aloud.
+Write your name.
+Write your name on the paper.
+Listen carefully.
+Look at the board.
+Look at me.
+Pay attention.
+Raise your hand.
+Raise your hand if you have a question.
+Any questions?
+Do you have any questions?
+I have a question.
+Work with a partner.
+Work in groups.
+Make a group of four.
+Take out your homework.
+Hand in your homework.
+Turn in your assignment.
+The homework is due tomorrow.
+Do the exercise.
+Answer the questions.
+Copy this.
+Take notes.
+Study for the test.
+We have a quiz today.
+The test is on Friday.
+Put your phone away.
+Be quiet please.
+Line up.
+Clean up.
+Time is up.
+Stop writing.
+Pass your papers forward.
+Check your answers.
+Try again.
+Well done.
+Very good.
+Excellent work.
+Let's start.
+Let's begin.
+Let's review.
+Class is over.
+See you next week.
+Don't forget your homework.
+Bring your book tomorrow.
+Who is absent today?
+Who knows the answer?
+Who wants to try?
+What is the answer?
+What page?
+Can you say it again?
+Can you speak louder?
+Can you write it on the board?
+May I ask a question?
+I need more time.
+I'm done.
+I didn't finish.
+I lost my pencil.
+I forgot my book.
+Can I sharpen my pencil?
+Can I get a drink of water?
+# school life
+I go to school.
+I am a student.
+I am in grade five.
+I am in high school.
+I am a college student.
+My teacher is nice.
+My favorite subject is math.
+I like science.
+I like art.
+I don't like history.
+English is hard.
+Math is easy.
+We have class at eight.
+Lunch is at noon.
+I have to study.
+I have a test tomorrow.
+I passed the test.
+I failed the exam.
+My grade is good.
+I am late for class.
+The bus is late.
+I walk to school.
+My mom drives me to school.
+Where is the cafeteria?
+Where is the principal's office?
+Where is the nurse?
+The library is closed.
+The library is open.
+I want to go home.
+School starts at seven.
+School ends at three.
+I have practice after school.
+I play basketball.
+My friend is sick.
+My best friend is here.
+Let's eat lunch together.
+Do you want to study together?
+What is your major?
+My major is computer science.
+I live in the dorm.
+I have a project.
+The project is due Monday.
+I need to go to the library.
+Can I use the computer?
+I need a pen.
+I need paper.
+The professor is here.
+Office hours are on Tuesday.
+I have to register for classes.
+My schedule is full.
+I'm busy this week.
+I'm free tomorrow.
+# feelings / needs / requests / actions
+I am happy.
+I am sad.
+I am tired.
+I am hungry.
+I am thirsty.
+I am cold.
+I am hot.
+I am sick.
+I feel sick.
+I feel better.
+I am scared.
+I am angry.
+I am excited.
+I am bored.
+I am nervous.
+I am confused.
+I am worried.
+I am fine.
+I am okay.
+I love you.
+I like you.
+I miss you.
+I need water.
+I need to eat.
+I need to go to the bathroom.
+I need a break.
+I want to sleep.
+I want to go.
+I want to play.
+Please help me.
+Please wait.
+Please stop.
+Please come here.
+Please give me the book.
+Give it to me.
+Show me.
+Tell me.
+Let me see.
+Let me try.
+I can do it.
+I need your help.
+Can you call my mom?
+My head hurts.
+My stomach hurts.
+I don't feel good.
+I want more.
+That's enough.
+I'm full.
+I'm sleepy.
+I'm cold, can I close the window?
+Can you open the door?
+Turn on the light.
+Turn off the light.
+I need to go now.
+I have to go.
+Let's play.
+Let's eat.
+I'm going home.
+I'm coming.
+Wait for me.
+Follow me.
+Be nice.
+Share please.
+Clean your room.
+Wash your hands.
+# frequent conversational phrases
+How about you?
+What about you?
+That's right.
+That's wrong.
+I think so too.
+I hope so.
+It depends.
+Same here.
+You're right.
+Don't worry.
+Never mind.
+It's fine.
+I'm sorry, I'm late.
+Thank you for waiting.
+Sorry to bother you.
+Let me know.
+I'll be right back.
+I'll see you soon.
+Talk to you later.
+What time do we meet?
+Let's meet tomorrow.
+I have a question for you.
+I'm looking for my friend.
+My phone is dead.
+Do you understand?
+Do you know sign language?
+Can you sign slower?
+I'm still learning.
+Please be patient.
+Nice work.
+Have a good weekend.
+Happy new year.
+Merry Christmas.
+I'm hungry, let's eat.
+What do you want to eat?
+I want pizza.
+Do you want to go with me?
+I'll call you.
