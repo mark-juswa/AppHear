@@ -216,8 +216,8 @@ def pay2():
 @sign('money')
 def money():
     S = Sign('money')
-    on = H('flatO', palm(LBASE, 0.05) + np.array([-0.0, 0.03, 0.0]), mix((FWD, 1), (DOWN, 0.5), (LEFT, 0.3)),
-           mix((DOWN, 1), (BACK, 0.3)), tip='Middle4')
+    # the BACK of the flat O taps the left palm (Lifeprint MONEY); v3 review: wrist bent (it hung fingertips-down)
+    on = H('flatO', palm(LBASE, 0.03) + np.array([0.0, 0.035, 0.0]), mix((FWD, 1), (LEFT, 0.45)), mix((UP, 1), (BACK, 0.25)))
     seq(S, 0, 0.2, [at(on, y=0.05), on, at(on, y=0.05), on, on], LBASE)
     return S
 
@@ -262,7 +262,8 @@ def help_():
 def buy():
     S = Sign('buy')
     on = H('flatO', palm(LBASE, 0.05) + np.array([0, 0.03, 0]), mix((FWD, 1), (LEFT, 0.3)), mix((UP, 1), (LEFT, 0.3)))
-    off = H('flatO', on.at + np.array([-0.02, 0.06, 0.14]), mix((FWD, 1), (UP, 0.2)), mix((UP, 1), (LEFT, 0.3)))
+    # v3 review (movement path): a short arc forward-up, the arm not thrown out straight
+    off = H('flatO', on.at + np.array([-0.02, 0.07, 0.09]), mix((FWD, 1), (UP, 0.1)), mix((UP, 1), (FWD, 0.5), (LEFT, 0.2)))
     S.key(0, on, LBASE).key(0.25, on, LBASE).key(0.6, off, LBASE).key(0.95, off, LBASE)
     return S
 
@@ -361,8 +362,10 @@ def right_dir():
 @sign('read')
 def read():
     S = Sign('read')
-    L = H('flat', (0.05, 1.24, 0.28), mix((UP, 1), (FWD, 0.5)), mix((BACK, 1), (RIGHT, 0.4)))
-    top = H('V', palm(L, 0.14) + np.array([-0.03, 0.02, -0.12]), mix((FWD, 1), (DOWN, 0.5), (LEFT, 0.2)), mix((DOWN, 1), (BACK, 0.5)))
+    # v3 review (wrist bent): the V's fingertips stop ~3 cm short of the left palm (they reached into it, and the hands'
+    # separation then pushed the right hand into the chest); left palm further out
+    L = H('flat', (0.05, 1.25, 0.32), mix((UP, 1), (FWD, 0.5)), mix((BACK, 1), (RIGHT, 0.4)))
+    top = H('V', palm(L, 0.11) + np.array([-0.03, 0.02, -0.19]), mix((FWD, 1), (DOWN, 0.5), (LEFT, 0.2)), mix((DOWN, 1), (BACK, 0.5)))
     low = at(top, y=-0.10)
     seq(S, 0, 0.3, [top, low, top, low, low], L)
     return S
@@ -417,9 +420,12 @@ def open_():
 
 @sign('more')
 def more():
+    """Flat-O hands, fingertips tap together twice (Lifeprint MORE). v3 review: hand through the other hand. A flat O's
+    fingertips point along its palm normal, so the palms face each other."""
     S = Sign('more')
-    Ra, La = pair('flatO', 0.07, 1.25, 0.30, mix((LEFT, 1), (FWD, 0.5), (UP, 0.3)), mix((DOWN, 1), (BACK, 0.3)))
-    Rb, Lb = pair('flatO', 0.025, 1.25, 0.30, mix((LEFT, 1), (FWD, 0.5), (UP, 0.3)), mix((DOWN, 1), (BACK, 0.3)))
+    f, p = mix((FWD, 1), (UP, 0.45)), mix((LEFT, 1), (DOWN, 0.35))
+    Ra, La = pair('flatO', 0.04, 1.30, 0.31, f, p, tip='Middle4')
+    Rb, Lb = pair('flatO', 0.006, 1.30, 0.31, f, p, tip='Middle4')
     S.key(0, Ra, La).key(0.2, Rb, Lb).key(0.38, Ra, La).key(0.56, Rb, Lb).key(0.9, Rb, Lb)
     return S
 
@@ -468,10 +474,13 @@ def what_rh():
 
 @sign('shop', 'SIGN_SHOP__GOING_TO_STORE_TO_BUY_GOODS')
 def shop():
+    """STORE = the SELL movement (v3 review: wrists looked fractured -- same fix as SELL)."""
+    from signs_b2 import _sell_pair
     S = Sign('store')
-    R0, L0 = pair('flatO', 0.13, 1.23, 0.30, mix((DOWN, 1), (FWD, 0.5)), mix((BACK, 1), (LEFT, 0.3)))
-    R1, L1 = pair('flatO', 0.13, 1.23, 0.32, mix((DOWN, 0.3), (FWD, 1)), mix((BACK, 0.3), (DOWN, 1)))
-    S.key(0, R0, L0).key(0.22, R1, L1).key(0.42, R0, L0).key(0.64, R1, L1).key(0.95, R1, L1)
+    R0, L0 = _sell_pair(0)
+    R1, L1 = _sell_pair(1)
+    S.key(0, R0, L0).key(0.22, R1, L1).key(0.42, R0, L0).key(0.64, R1, L1).key(0.84, R0, L0).key(1.04, R1, L1)
+    S.key(1.3, R1, L1)
     return S
 
 
@@ -497,7 +506,8 @@ def thanks():
 def tomorrow():
     S = Sign('tomorrow')
     on = H('A', P('cheek', -0.035, -0.01, 0.0), mix((UP, 1), (FWD, 0.5)), mix((LEFT, 1), (BACK, 0.2)), tip='Thumb4')
-    off = H('A', on.at + np.array([-0.01, -0.02, 0.10]), mix((UP, 0.6), (FWD, 1)), LEFT, tip='Thumb4')
+    # v3 review ("wrong movement"): a clear arc forward from the cheek, the thumb turning to point forward
+    off = H('A', on.at + np.array([-0.04, -0.05, 0.17]), mix((UP, 0.35), (FWD, 1)), mix((LEFT, 1), (DOWN, 0.2)), tip='Thumb4')
     S.key(0, on).key(0.25, on).key(0.65, off).key(0.95, off)
     return S
 
@@ -617,7 +627,11 @@ def take():
 def turn():
     S = Sign('turn around')
     c = np.array(P('space', 0.03, 0.04, -0.02))
-    mk = lambda cx, sz: H('1', c + [0.04 * cx, 0.0, 0.04 * sz], mix((DOWN, 1), (FWD, 0.5)), mix((BACK, 1), (LEFT, 0.3)))
+    # v3 review (arm through the body, wrist bent): index down-forward (not straight down from a level forearm), the
+    # circle further out in front
+    c = c + np.array([0.0, -0.02, 0.05])
+    mk = lambda cx, sz: H('1', c + [0.04 * cx, 0.0, 0.04 * sz], mix((DOWN, 1), (FWD, 1.1), (LEFT, 0.15)),
+                          mix((BACK, 1), (LEFT, 0.4), (DOWN, 0.3)))
     t = circle(S, 0, 8, 0.7, mk, turns=1.5)
     S.key(t + 0.2, mk(-1, 0))
     return S

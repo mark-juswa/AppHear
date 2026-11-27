@@ -69,9 +69,36 @@ to the torso, a pinky knuckle at -36 deg), LEARN (wrist 86 deg while the flat-O 
 Tracker status: 119 re-authored and 80 cleaned clips resolved pending your review; 11 cleaned clips "partial"
 (motion fixed, but your note questioned the sign itself and the capture's shape is kept).
 
-APK: `I:\AppHear-AvatarSignsV2pkspphear-livelab-avatarv3-private-v1.apk` (Live Lab combined flags +
+APK: `I:/AppHear-AvatarSignsV2/apks/apphear-livelab-avatarv3-private-v1.apk` (Live Lab combined flags +
 `-PavatarSignsV2=true -PavatarWordsV3=true`, private keys: stays on I: and the phone). Unit tests: 540 run, the same
 7 known GLB out-of-memory failures as before, the new `AslAvatarWordsV3Test` passes. Phone check pending.
+
+## v3 review round 2 (2026-11-27)
+
+Your review of the 210 v3 clips: 160 OK, 25 fix, 19 minor, 1 wrong, 1 tags only; 4 not reviewed (G, H, K, OLD).
+The 164 clips rated OK or not reviewed are **frozen**: `v3_targets.json` marks them `"keep": true` and the build
+reuses them byte-for-byte from `I:/AppHear-AvatarSignsV2/v3-frozen` (the build checks: 1059 of 1105 actions
+identical to the first v3 build; only the 46 reworked clips differ). The 46 others were reworked.
+
+Shared causes found in the 46 (and fixed once, in the toolkit):
+
+| Your notes | Root cause | Fix |
+|---|---|---|
+| "wrist bent / fractured" (20 clips) | Authored keys asked for a hand direction the forearm cannot follow from that wrist position (e.g. fingers down at the waist, a roof at chest height), so the wrist bent 50-115 deg; flat-O fingers were curled 92 deg, so a level hand already looked like it was hanging | Authoring kit moves the wrist (<= 10 cm, half-way) to where the forearm can carry the hand; contact keys keep their exact place, two hands move together. Wrist limits now anatomical (flex 38, extension 40, toward the thumb 12, toward the little finger 22 deg from the bind). Elbow choice scores the wrist angles it leaves and avoids elbows near shoulder height. Flat O re-shaped (knuckle bend, thumb on the finger pads: thumb miss 36 -> 1 mm) and flat-O keys re-aimed |
+| "thumb looks broken" (7 clips) | The flat-B thumb target was 5 cm from the thumb base, so the solver folded the thumb joints 50-60 deg (hooked) | Thumb target straight alongside the index (joint bends 23-27 deg); same for bent-B |
+| "hand goes through the other hand" (10 clips) | No hand-to-hand collision at all | Capsule model of both hands (palm rays, every finger and thumb bone); overlaps pushed apart with arm IK, the moving hand taking 70 %; then the body check runs again |
+| "arm / hand through the body" | The hands' push could move a hand into the torso after the body check | Body check runs again after the hands' separation |
+| "remake" / "wrong sign" / "different sign" | Captured clips that are not the sign | Re-authored from Lifeprint: BABY, BECOME, EVENING (two hands now), HOSPITAL, FEW, LET, ROAD, STORE (save), COLD, HOUSE, FAMILY, MEANING |
+
+Signs re-aimed individually: CITY (a real roof, tips touching, tapping to the side), SELL / STORE (shop), NEED, MUST,
+EAT, HOW (bent hands pivot on the touching knuckles), MONEY (back of the flat O on the palm), MORE (fingertips meet),
+LEARN (flat O sideways to the forehead), TIRED (hands droop on the chest, elbows down), TOMORROW (clear arc forward),
+TURN, WHY (Y lands at the chin), YOUR (chest height), BUY (short arc), READ (V stops short of the palm), MEANING.
+
+Validation: every reworked clip rendered from the front and three-quarter view (and hand close-ups for the thumbs)
+and compared with the note; checked in model-viewer with the audit tool's checks (see the tracker).
+Known partial: HOSPITAL -- the hanging left arm sits beside the chest, so the H-fingers reach the front of the left
+shoulder but stop ~3 cm short of touching it.
 
 ## Build and check
 
@@ -92,4 +119,6 @@ clips (badge **v3**, filter "fixed v3 only"); **Compare versions** (c) jumps to 
   not authored. Sign variants (e.g. regional) follow Lifeprint's main entry.
 - Cleaned clips keep the captured handshape and path. Where your note said the sign itself was unclear and the clip
   was cleaned rather than re-authored, the tracker marks it "partial".
-- Hand-to-hand contact is authored for re-authored signs; in cleaned clips only hand-to-body collision is resolved.
+- Hand-to-hand collision is resolved in the clips rebuilt in round 2 (and only there: the frozen clips were approved
+  as they are). The collision model is capsules, so touching hands end ~1-2 cm apart surface to surface at most.
+- Forearms are not in the collision model (hands and fingers are).

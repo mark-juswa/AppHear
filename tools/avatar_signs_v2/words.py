@@ -75,15 +75,19 @@ class Words:
         t = np.array([tt for tt, _ in frames])
         return t, Q, None, {'method': 'authored', 'durationS': round(float(t[-1]), 3)}
 
+    @staticmethod
+    def load_npz(path):
+        z = np.load(path, allow_pickle=False)
+        names = json.loads(str(z['names']))
+        Q = {b: z['Q'][:, i] for i, b in enumerate(names)}
+        W = z['W'] if z['W'].size else None
+        return z['t'], Q, W, json.loads(str(z['info']))
+
     def build_cached(self, anim, cache_dir):
         """build() with an on-disk cache (npz per clip, keyed by the toolkit source hash)."""
         path = os.path.join(cache_dir, f'{anim}-{self.version}.npz')
         if os.path.exists(path):
-            z = np.load(path, allow_pickle=False)
-            names = json.loads(str(z['names']))
-            Q = {b: z['Q'][:, i] for i, b in enumerate(names)}
-            W = z['W'] if z['W'].size else None
-            return z['t'], Q, W, json.loads(str(z['info']))
+            return self.load_npz(path)
         t, Q, W, info = self.build(anim)
         os.makedirs(cache_dir, exist_ok=True)
         names = sorted(Q)

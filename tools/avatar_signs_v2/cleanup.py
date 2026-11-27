@@ -27,7 +27,24 @@ FINGERS = ('Index', 'Middle', 'Ring', 'Pinky')
 PARALLEL = {'Index': -7.0, 'Middle': 0.5, 'Ring': 8.5, 'Pinky': 14.5}
 SPREAD = {'Index': (-10, 16), 'Middle': (-10, 10), 'Ring': (-12, 10), 'Pinky': (-14, 22)}  # vs parallel, + thumbward
 LIMITS = {'mcp': (-12, 95), 'pip': (-4, 110), 'dip': (-6, 80)}
-WRIST = {'flex': 70.0, 'ext': 55.0, 'dev': 28.0, 'twist': 35.0}  # degrees from the bind pose
+WRIST = {'flex': 70.0, 'ext': 55.0, 'dev': 28.0, 'twist': 35.0}  # degrees from the bind pose (v3 first build)
+# v3 review: wrists at 40-70 deg flexion or ~28 deg sideways read as "fractured" on this mesh. Real wrists deviate
+# ~15 deg toward the thumb and ~30 toward the little finger; comfortable signing stays well inside the range.
+WRIST_V3B = {'flex': 38.0, 'ext': 40.0, 'radial': 12.0, 'ulnar': 22.0, 'twist': 30.0}
+_W = {'limits': WRIST_V3B}  # use_wrist(None) = the first-build limits
+
+
+def use_wrist(limits):
+    """Select the wrist limits for the following clips (WRIST_V3B for the clips rebuilt after the v3 review)."""
+    _W['limits'] = limits
+
+
+def _wl():
+    w = _W['limits']
+    if w is None:
+        return {'flex': WRIST['flex'], 'ext': WRIST['ext'], 'radial': WRIST['dev'], 'ulnar': WRIST['dev'],
+                'twist': WRIST['twist']}
+    return w
 
 
 # ---------------------------------------------------------------- sampling
@@ -205,21 +222,25 @@ def wrist_limits(hand_l, fore_l, rig, side, share=0.75):
     hand_l / fore_l: (N, 4) local rotations. Moving twist keeps the hand's world orientation exactly (the forearm
     turns about its own axis, the hand counter-turns); only the bend limits change where the hand points."""
     n = len(hand_l)
+    WL = _wl()
     rest = R.from_quat(np.tile(rig.rest_r[rig.index[f'{side}Hand']], (n, 1)))
     H, F = R.from_quat(hand_l), R.from_quat(fore_l)
     for _ in range(2):
         tw, _ = _twist((rest.inv() * H).as_quat(), 1)
         tw = np.degrees(np.unwrap(np.radians(tw)))
-        keep = np.clip(tw * (1 - share), -WRIST['twist'], WRIST['twist'])
+        keep = np.clip(tw * (1 - share), -WL['twist'], WL['twist'])
         move = tw - keep
         F = F * _axis_q(1, move)
         H = _axis_q(1, -move) * H
     # bend limits on the swing part (twist is already small): rotation vector x = flex(+)/extension(-), z = deviation
+    # (+z turns the fingers toward local -X: the little-finger side of the right hand, the thumb side of the left)
     tw, sw = _twist((rest.inv() * H).as_quat(), 1)
     rv = R.from_quat(sw).as_rotvec()
     x, z = np.degrees(rv[:, 0]), np.degrees(rv[:, 2])
-    lim_x = np.where(x >= 0, WRIST['flex'], WRIST['ext'])
-    k = np.sqrt((x / lim_x) ** 2 + (z / WRIST['dev']) ** 2)  # elliptic limit
+    lim_x = np.where(x >= 0, WL['flex'], WL['ext'])
+    radial = -z * (1 if side == 'Right' else -1) > 0
+    lim_z = np.where(radial, WL['radial'], WL['ulnar'])
+    k = np.sqrt((x / lim_x) ** 2 + (z / lim_z) ** 2)  # elliptic limit
     scale = np.where(k > 1, 1 / np.maximum(k, 1e-9), 1.0)
     rv2 = np.radians(np.c_[x * scale, np.zeros(n), z * scale])
     H = rest * R.from_rotvec(rv2) * _axis_q(1, tw)
@@ -288,13 +309,28 @@ def natural_elbow(rig, Q, side, wrist, hand_w, elbow_orig, fc=2.5):
     phis = np.radians(np.arange(-180, 180, 5.0))
     mirror = 1 if side == 'Right' else -1
     best = np.zeros(n)
+    WL = _W['limits']
+    a0 = R.from_quat(rest).inv().apply([0, 1, 0])  # forearm axis in the hand frame at a straight wrist
     for k in range(n):
         E = C0[k] + hh[k] * (np.cos(phis)[:, None] * u1[k] + np.sin(phis)[:, None] * u2[k])
         fd = wrist[k] - E
         fd /= np.linalg.norm(fd, axis=1, keepdims=True)
-        bend = np.degrees(np.arccos(np.clip(fd @ ideal[k], -1, 1)))
-        cost = np.maximum(bend - 30, 0) * 1.0 + np.maximum(bend - 65, 0) * 4.0
+        if WL is None:
+            bend = np.degrees(np.arccos(np.clip(fd @ ideal[k], -1, 1)))
+            cost = np.maximum(bend - 30, 0) * 1.0 + np.maximum(bend - 65, 0) * 4.0
+        else:
+            # wrist angles this forearm leaves (hand frame): flexion when the forearm leans to the back of the hand
+            ah = hand_w[k].inv().apply(fd)
+            flex = -np.degrees(np.arctan2(ah[:, 2], ah[:, 1]) - np.arctan2(a0[2], a0[1]))
+            dev = np.degrees(np.arctan2(ah[:, 0], ah[:, 1]) - np.arctan2(a0[0], a0[1]))
+            radial = -dev * mirror  # > 0: toward the thumb
+            ex = np.where(flex >= 0, flex / WL['flex'], -flex / WL['ext'])
+            ez = np.where(radial >= 0, radial / WL['radial'], -radial / WL['ulnar'])
+            kk = np.sqrt(ex ** 2 + ez ** 2)
+            cost = np.maximum(kk - 0.35, 0) * 40 + np.maximum(kk - 1, 0) * 200
         cost += np.maximum(E[:, 1] - (S[k, 1] - 0.14), 0) * 900        # elbow raised toward shoulder height
+        if WL is not None:  # v3 review: elbows lifted to shoulder height read as strained ("arm raised")
+            cost += np.maximum(E[:, 1] - (S[k, 1] - 0.14), 0) * 5000
         cost += np.maximum(mirror * (E[:, 0]) + 0.10, 0) * 300            # elbow across the body midline
         cost += np.maximum(S[k, 2] - 0.12 - E[:, 2], 0) * 300              # elbow far behind the back
         cost += np.degrees(np.abs(np.angle(np.exp(1j * phis)))) * 0.25     # stay near the captured elbow
@@ -411,6 +447,9 @@ def clean_clip(gltf, binary, rig, name, mesh, **kw):
     Q2 = smooth_pose(rig, Q, **kw)
     t, Q3, W3, info = retime(rig, times, Q2, W)
     Q3, info['pushedOutMm'] = resolve_body(rig, Q3, mesh)
+    Q3, info['handsApartMm'] = resolve_hands(rig, Q3)
+    Q3, again = resolve_body(rig, Q3, mesh)  # the hands' push may have moved a hand into the body
+    info['pushedOutMm'] = {s: max(info['pushedOutMm'][s], again[s]) for s in again}
     for side in ('Right', 'Left'):  # IK may have bent the wrist again
         Q3[f'{side}Hand'], Q3[f'{side}ForeArm'] = wrist_limits(Q3[f'{side}Hand'], Q3[f'{side}ForeArm'], rig, side)
     Q3 = final_smooth(Q3)
@@ -572,6 +611,84 @@ def resolve_body(rig, Q, mesh, rounds=3):
     return Q, report
 
 
+# ---------------------------------------------------------------- hand vs hand (v3 review: "hand goes through the other hand")
+HAND_R = {'palm': 0.013, 'finger': 0.0085, 'thumb': 0.0095}
+
+
+def hand_capsules(rig, Q, n, side):
+    """Capsules (A (N, 3), B (N, 3), radius) approximating one hand: four palm rays + every finger / thumb bone."""
+    pre = f'{side}Hand'
+    names = [pre] + [f'{pre}{f}{j}' for f in FINGERS + ('Thumb',) for j in (1, 2, 3, 4)]
+    names = [x for x in names if x in rig.index]
+    _, wp = fk(rig, Q, n, names)
+    caps = []
+    for f in FINGERS:
+        caps.append((wp[pre], wp[f'{pre}{f}1'], HAND_R['palm']))
+        for j in (1, 2, 3):
+            caps.append((wp[f'{pre}{f}{j}'], wp[f'{pre}{f}{j + 1}'], HAND_R['finger']))
+    for j in (1, 2, 3):
+        caps.append((wp[f'{pre}Thumb{j}'], wp[f'{pre}Thumb{j + 1}'], HAND_R['thumb']))
+    return caps
+
+
+def _seg_closest(p1, q1, p2, q2):
+    """Closest points between segments p1-q1 and p2-q2 (rows). Returns (c1, c2)."""
+    d1, d2, r = q1 - p1, q2 - p2, p1 - p2
+    a = np.sum(d1 * d1, 1); e = np.sum(d2 * d2, 1); f = np.sum(d2 * r, 1)
+    c = np.sum(d1 * r, 1); b = np.sum(d1 * d2, 1)
+    den = np.maximum(a * e - b * b, 1e-12)
+    sN = np.clip((b * f - c * e) / den, 0, 1)
+    t = (b * sN + f) / np.maximum(e, 1e-12)
+    t2 = np.clip(t, 0, 1)
+    sN = np.where(t != t2, np.clip((b * t2 - c) / np.maximum(a, 1e-12), 0, 1), sN)
+    return p1 + d1 * sN[:, None], p2 + d2 * t2[:, None]
+
+
+def hands_overlap(rig, Q, n):
+    """Per frame: (depth m, unit push for the right hand (N, 3)) of the deepest right/left capsule overlap."""
+    cr, cl = hand_capsules(rig, Q, n, 'Right'), hand_capsules(rig, Q, n, 'Left')
+    depth = np.zeros(n)
+    push = np.zeros((n, 3))
+    wr, wp = fk(rig, Q, n, ['RightHand', 'LeftHand'])
+    for a1, b1, r1 in cr:
+        for a2, b2, r2 in cl:
+            c1, c2 = _seg_closest(a1, b1, a2, b2)
+            d = c1 - c2
+            dist = np.linalg.norm(d, axis=1)
+            pen = r1 + r2 - dist
+            hit = pen > depth
+            if not hit.any():
+                continue
+            # direction: from the left contact to the right one; when the axes cross (dist ~0) use the side of the
+            # left palm the right wrist is on
+            nl = wr['LeftHand'].apply([0, 0, 1])
+            side = np.sign(np.sum((wp['RightHand'] - wp['LeftHand']) * nl, 1, keepdims=True)) + 1e-9
+            u = np.where(dist[:, None] > 2e-3, d / np.maximum(dist[:, None], 1e-9), nl * side)
+            depth = np.where(hit, pen, depth)
+            push = np.where(hit[:, None], u, push)
+    return depth, push
+
+
+def resolve_hands(rig, Q, rounds=10, share_right=0.7):
+    """Move the hands apart (arm IK, hand orientations kept) wherever their surfaces overlap; the right (moving,
+    dominant) hand takes most of the move so a base hand stays put. Contacts end touching, not inside."""
+    n = len(next(iter(Q.values())))
+    Q = dict(Q)
+    worst = 0.0
+    for _ in range(rounds):
+        depth, u = hands_overlap(rig, Q, n)
+        worst = max(worst, float(depth.max()))
+        if depth.max() < 0.0015:
+            break
+        mv = u * (depth * 1.5 + 0.0015)[:, None] * (depth > 0)[:, None]
+        env = _envelope(mv)
+        for side, sgn, w in (('Right', 1.0, share_right), ('Left', -1.0, 1 - share_right)):
+            wr, wp = fk(rig, Q, n, [f'{side}Hand', f'{side}ForeArm'])
+            Q.update(arm_ik(rig, Q, side, wp[f'{side}Hand'] + sgn * w * env, wr[f'{side}Hand'], wp[f'{side}ForeArm']))
+    depth, _ = hands_overlap(rig, Q, n)
+    return Q, {'worstMm': round(worst * 1000, 1), 'leftMm': round(float(depth.max()) * 1000, 1)}
+
+
 def _hermite_pos(p0, p1, v1, T, n):
     u = np.linspace(0, 1, n)[:, None]
     return (2*u**3 - 3*u**2 + 1) * p0 + (-2*u**3 + 3*u**2) * p1 + (u**3 - u**2) * v1 * T
@@ -667,6 +784,9 @@ def finish_authored(rig, mesh, frames, fc=6.0, anchors=None):
     t, Q, _, info = retime(rig, times, Q, None, bounds=(0, 0))
     info['anchorMissMm'] = miss
     Q, info['pushedOutMm'] = resolve_body(rig, Q, mesh)
+    Q, info['handsApartMm'] = resolve_hands(rig, Q)
+    Q, again = resolve_body(rig, Q, mesh)  # the hands' push may have moved a hand into the body
+    info['pushedOutMm'] = {s: max(info['pushedOutMm'][s], again[s]) for s in again}
     for side in ('Right', 'Left'):
         Q[f'{side}Hand'], Q[f'{side}ForeArm'] = wrist_limits(Q[f'{side}Hand'], Q[f'{side}ForeArm'], rig, side)
     Q = final_smooth(Q)

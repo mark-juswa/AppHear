@@ -68,3 +68,4 @@ def bed():
 import signs_b2  # noqa: E402,F401  (registers batch 2)
 import signs_b3  # noqa: E402,F401  (batch 3: v2 questions)
 import signs_b4  # noqa: E402,F401  (batch 4: major redos)
+import signs_b5  # noqa: E402,F401  (batch 5: v3-review remakes)

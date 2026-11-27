@@ -31,6 +31,7 @@ def sha(data):
 
 TARGETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'v3_targets.json')
 CACHE = os.environ.get('AVATAR_V3_CACHE', 'I:/AppHear-AvatarSignsV2/v3-cache')  # outside the repo
+FROZEN = os.environ.get('AVATAR_V3_FROZEN', 'I:/AppHear-AvatarSignsV2/v3-frozen')  # approved clips, reused as built
 
 
 def add_v3(app, rig, mesh_node, only=None):
@@ -43,13 +44,16 @@ def add_v3(app, rig, mesh_node, only=None):
         old = entry['animation']
         if only and old not in only:
             continue
-        t, Q, W, info = builder.build_cached(old, CACHE)
+        if entry.get('keep'):  # rated OK in the v3 review: the approved clip, unchanged
+            t, Q, W, info = builder.load_npz(os.path.join(FROZEN, f'{old}.npz'))
+        else:
+            t, Q, W, info = builder.build_cached(old, CACHE)
         frames = [(float(t[k]), {b: q[k] for b, q in Q.items()}) for k in range(len(t))]
         weights = None if W is None else [(float(t[k]), W[k]) for k in range(len(t))]
         name = old.replace('_V2', '') + WV.V3
         app.add_clip(rig, name, frames, weights, mesh_node if weights is not None else None)
         fixes.append({'animationName': name, 'durationMs': int(round(float(t[-1]) * 1000)),
-                      'fallbackAnimationName': old, 'method': info['method']})
+                      'fallbackAnimationName': old, 'method': info['method'], 'kept': bool(entry.get('keep'))})
         print(f'{name}: {info["method"]} {t[-1]:.2f}s', flush=True)
     return fixes
 

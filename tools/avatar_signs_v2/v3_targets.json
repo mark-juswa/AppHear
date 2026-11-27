@@ -3,843 +3,1218 @@
  "clips": [
   {
    "animation": "SIGN_AFTERNOON",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_AGAIN_HUMAN_RETARGETED_PREVIEW",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_ANY",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_ASK",
-   "verdict": "minor"
+   "verdict": "minor",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_BABY",
-   "verdict": "fix"
+   "verdict": "fix",
+   "v3Review": "fix"
   },
   {
    "animation": "SIGN_BAD",
-   "verdict": "minor"
+   "verdict": "minor",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_BAG",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_BE",
-   "verdict": "minor"
+   "verdict": "minor",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_BEAUTIFUL",
-   "verdict": "minor"
+   "verdict": "minor",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_BECOME",
-   "verdict": "fix"
+   "verdict": "fix",
+   "v3Review": "fix"
   },
   {
    "animation": "SIGN_BED",
-   "verdict": "fix"
+   "verdict": "fix",
+   "v3Review": "fix"
   },
   {
    "animation": "SIGN_BEGIN",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_BEST_HUMAN_RETARGETED_PREVIEW",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_BETTER_HUMAN_RETARGETED_PREVIEW",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_BIG",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_BOOK",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_BOSS",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_BROTHER",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_BUY",
-   "verdict": "fix"
+   "verdict": "fix",
+   "v3Review": "minor"
   },
   {
    "animation": "SIGN_CALL",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_CALL__TO_CALL_SOMEONE_S_NAME",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_CAR",
-   "verdict": "minor"
+   "verdict": "minor",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_CHAIR",
-   "verdict": "minor"
+   "verdict": "minor",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_CHILD",
-   "verdict": "minor"
+   "verdict": "minor",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_CITY",
-   "verdict": "fix"
+   "verdict": "fix",
+   "v3Review": "fix"
   },
   {
    "animation": "SIGN_CLASS_HUMAN_RETARGETED_PREVIEW",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_CLEAN",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_CLOSE",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_CLOTHES",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_COLD",
-   "verdict": "minor"
+   "verdict": "minor",
+   "v3Review": "minor"
   },
   {
    "animation": "SIGN_COME",
-   "verdict": "minor"
+   "verdict": "minor",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_COMPUTER",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_COOK",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_COUNTRY",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_DAY",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_DO",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_DOOR",
-   "verdict": "minor"
+   "verdict": "minor",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_DRINK",
-   "verdict": "minor"
+   "verdict": "minor",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_DRIVE",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_EASY",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_EAT",
-   "verdict": "minor"
+   "verdict": "minor",
+   "v3Review": "fix"
   },
   {
    "animation": "SIGN_EVENING",
-   "verdict": "minor"
+   "verdict": "minor",
+   "v3Review": "wrong"
   },
   {
    "animation": "SIGN_EVERY",
-   "verdict": "fix"
+   "verdict": "fix",
+   "v3Review": "fix"
   },
   {
    "animation": "SIGN_EXCUSE_ME",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_EXHAUSTED",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_FAMILY",
-   "verdict": "minor"
+   "verdict": "minor",
+   "v3Review": "minor"
   },
   {
    "animation": "SIGN_FAST",
-   "verdict": "minor"
+   "verdict": "minor",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_FATHER",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_FEW",
-   "verdict": "fix"
+   "verdict": "fix",
+   "v3Review": "fix"
   },
   {
    "animation": "SIGN_FIND",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_FINGERSPELL_HUMAN_RETARGETED_PREVIEW",
-   "verdict": "minor"
+   "verdict": "minor",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_FINISH_HUMAN_AUTHORED_PREVIEW",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_FRIEND",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_FROM_HUMAN_RETARGETED_PREVIEW",
-   "verdict": "minor"
+   "verdict": "minor",
+   "v3Review": "fix"
   },
   {
    "animation": "SIGN_GET",
-   "verdict": "minor"
+   "verdict": "minor",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_GIVE",
-   "verdict": "minor"
+   "verdict": "minor",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_GO",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_GOOD",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_GRANDMA_HUMAN_RETARGETED_PREVIEW",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_GRANDPA_HUMAN_RETARGETED_PREVIEW",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_GUY",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_HAPPY",
-   "verdict": "fix"
+   "verdict": "fix",
+   "v3Review": "minor"
   },
   {
    "animation": "SIGN_HARD",
-   "verdict": "minor"
+   "verdict": "minor",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_HARD__SOLID",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_HAVE",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_HE",
-   "verdict": "fix"
+   "verdict": "fix",
+   "v3Review": "minor"
   },
   {
    "animation": "SIGN_HEAR",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_HEARING_HUMAN_AUTHORED_PREVIEW",
-   "verdict": "minor"
+   "verdict": "minor",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_HELLO",
-   "verdict": "minor"
+   "verdict": "minor",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_HELP",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_HERE_HUMAN_RETARGETED_PREVIEW",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_HOME",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_HOSPITAL",
-   "verdict": "minor"
+   "verdict": "minor",
+   "v3Review": "fix"
   },
   {
    "animation": "SIGN_HOT",
-   "verdict": "fix"
+   "verdict": "fix",
+   "v3Review": "minor"
   },
   {
    "animation": "SIGN_HOUR",
-   "verdict": "fix"
+   "verdict": "fix",
+   "v3Review": "minor"
   },
   {
    "animation": "SIGN_HOUSE",
-   "verdict": "minor"
+   "verdict": "minor",
+   "v3Review": "minor"
   },
   {
    "animation": "SIGN_HOW_V2",
-   "verdict": "fix"
+   "verdict": "fix",
+   "v3Review": "fix"
   },
   {
    "animation": "SIGN_HUNGRY_HUMAN_AUTHORED_PREVIEW",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_HUSBAND",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_I",
-   "verdict": "minor"
+   "verdict": "minor",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_IMPORTANT",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_IN",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_KEEP__PRESERVE",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_KEY",
-   "verdict": "fix"
+   "verdict": "fix",
+   "v3Review": "minor"
   },
   {
    "animation": "SIGN_KNOW",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_LEARN_HUMAN_AUTHORED_PREVIEW",
-   "verdict": "fix"
+   "verdict": "fix",
+   "v3Review": "fix"
   },
   {
    "animation": "SIGN_LET",
-   "verdict": "fix"
+   "verdict": "fix",
+   "v3Review": "fix"
   },
   {
    "animation": "SIGN_LETTER",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_LETTER_G_V2",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "not reviewed"
   },
   {
    "animation": "SIGN_LETTER_H_V2",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "not reviewed"
   },
   {
    "animation": "SIGN_LETTER_K_V2",
-   "verdict": "minor"
+   "verdict": "minor",
+   "keep": true,
+   "v3Review": "not reviewed"
   },
   {
    "animation": "SIGN_LETTER__MAIL",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_LIKE",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_LISTEN",
-   "verdict": "minor"
+   "verdict": "minor",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_LITTLE",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_LIVE",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_LOOK",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_LOVE",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_MAN",
-   "verdict": "minor"
+   "verdict": "minor",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_MANY",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_MEAN",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_MEAN__MEANING_OR_DEFINITION_OF_SOMETHING",
-   "verdict": "fix"
+   "verdict": "fix",
+   "v3Review": "minor"
   },
   {
    "animation": "SIGN_MEET__TO_MEET_MANY_PEOPLE",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_MOMENT",
-   "verdict": "fix"
+   "verdict": "fix",
+   "v3Review": "minor"
   },
   {
    "animation": "SIGN_MONEY",
-   "verdict": "fix"
+   "verdict": "fix",
+   "v3Review": "minor"
   },
   {
    "animation": "SIGN_MONTH",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_MORE",
-   "verdict": "fix"
+   "verdict": "fix",
+   "v3Review": "unrated-with-tags"
   },
   {
    "animation": "SIGN_MORNING",
-   "verdict": "minor"
+   "verdict": "minor",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_MOST",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_MOTHER",
-   "verdict": "minor"
+   "verdict": "minor",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_MOVE",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_MOVE__TO_MOVE_TO_NEW_LOCATION",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_MUCH",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_MUST_HUMAN_RETARGETED_PREVIEW",
-   "verdict": "fix"
+   "verdict": "fix",
+   "v3Review": "minor"
   },
   {
    "animation": "SIGN_MY",
-   "verdict": "fix"
+   "verdict": "fix",
+   "v3Review": "minor"
   },
   {
    "animation": "SIGN_NEED",
-   "verdict": "fix"
+   "verdict": "fix",
+   "v3Review": "fix"
   },
   {
    "animation": "SIGN_NEIGHBOR",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_NEW",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_NO",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_OLD",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "not reviewed"
   },
   {
    "animation": "SIGN_OPEN",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_OUR",
-   "verdict": "fix"
+   "verdict": "fix",
+   "v3Review": "fix"
   },
   {
    "animation": "SIGN_PAPER",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_PARENTS_HUMAN_RETARGETED_PREVIEW",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_PAY",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_PAY__TO_PAY_SOMEONE",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_PEOPLE",
-   "verdict": "fix"
+   "verdict": "fix",
+   "v3Review": "minor"
   },
   {
    "animation": "SIGN_PERSON",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_PHONE",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_PLAY",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_PLAY__TO_PLAY_A_GAME",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_PLEASE",
-   "verdict": "minor"
+   "verdict": "minor",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_PREFER_HUMAN_RETARGETED_PREVIEW",
-   "verdict": "fix"
+   "verdict": "fix",
+   "v3Review": "minor"
   },
   {
    "animation": "SIGN_READ",
-   "verdict": "fix"
+   "verdict": "fix",
+   "v3Review": "fix"
   },
   {
    "animation": "SIGN_READY",
-   "verdict": "fix"
+   "verdict": "fix",
+   "v3Review": "minor"
   },
   {
    "animation": "SIGN_RESTAURANT",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_RIGHT",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_RIGHT__DIRECTION",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_ROAD",
-   "verdict": "fix"
+   "verdict": "fix",
+   "v3Review": "fix"
   },
   {
    "animation": "SIGN_ROOM",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_RUN",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_SAD",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_SAME",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_SCHOOL",
-   "verdict": "minor"
+   "verdict": "minor",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_SEE",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_SEEM",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_SELL",
-   "verdict": "fix"
+   "verdict": "fix",
+   "v3Review": "fix"
   },
   {
    "animation": "SIGN_SEND",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_SHOES",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_SHOP__GOING_TO_STORE_TO_BUY_GOODS",
-   "verdict": "fix"
+   "verdict": "fix",
+   "v3Review": "fix"
   },
   {
    "animation": "SIGN_SHOW__TO_SHOW_SOMEONE",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_SICK",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_SINGLE_HUMAN_RETARGETED_PREVIEW",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_SISTER",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_SIT",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_SLEEP",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_SLOW",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_SORRY",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_SO_SO_HUMAN_RETARGETED_PREVIEW",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_SPEAK",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_STAY",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_STOP_HUMAN_AUTHORED_PREVIEW",
-   "verdict": "fix"
+   "verdict": "fix",
+   "v3Review": "fix"
   },
   {
    "animation": "SIGN_STORE__TO_SAVE",
-   "verdict": "fix"
+   "verdict": "fix",
+   "v3Review": "minor"
   },
   {
    "animation": "SIGN_STRONG",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_STUDENT",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_SURE",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_TABLE",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_TAKE",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_TELL",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_THANKS",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_THEM",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_THING",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_THINK",
-   "verdict": "minor"
+   "verdict": "minor",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_TIME",
-   "verdict": "fix"
+   "verdict": "fix",
+   "v3Review": "fix"
   },
   {
    "animation": "SIGN_TIRED_HUMAN_AUTHORED_PREVIEW",
-   "verdict": "fix"
+   "verdict": "fix",
+   "v3Review": "fix"
   },
   {
    "animation": "SIGN_TOMORROW",
-   "verdict": "fix"
+   "verdict": "fix",
+   "v3Review": "fix"
   },
   {
    "animation": "SIGN_TRY",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_TURN__TURN_AROUND",
-   "verdict": "fix"
+   "verdict": "fix",
+   "v3Review": "fix"
   },
   {
    "animation": "SIGN_UNDERSTAND_HUMAN_AUTHORED_PREVIEW",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_US",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_USE",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_VISIT",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_WAIT",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_WAKE",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_WALK",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_WANT",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_WASH",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_WATCH",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_WATER",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_WEEK",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_WELCOME",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_WHAT_V2",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_WHAT__RHETORICAL_WHAT",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_WHEN_V2",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_WHICH",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_WHO_V2",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_WHY_V2",
-   "verdict": "minor"
+   "verdict": "minor",
+   "v3Review": "fix"
   },
   {
    "animation": "SIGN_WIFE",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_WINDOW",
-   "verdict": "fix"
+   "verdict": "fix",
+   "v3Review": "fix"
   },
   {
    "animation": "SIGN_WOMAN",
-   "verdict": "minor"
+   "verdict": "minor",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_WORK",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_WORLD",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_WRITE",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_WRONG",
-   "verdict": "minor"
+   "verdict": "minor",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_YEAR",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_YES",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_YESTERDAY",
-   "verdict": "minor"
+   "verdict": "minor",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_YOUR",
-   "verdict": "fix"
+   "verdict": "fix",
+   "v3Review": "minor"
   },
   {
    "animation": "SIGN_YOU_ALL_HUMAN_RETARGETED_PREVIEW",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   },
   {
    "animation": "SIGN_YOU_HUMAN_RETARGETED_PREVIEW",
-   "verdict": "fix"
+   "verdict": "fix",
+   "keep": true,
+   "v3Review": "ok"
   }
- ]
+ ],
+ "note2": "v3 review 2026-11-27: clips with \"keep\" were rated OK (or not reviewed) and are reused byte-for-byte from the frozen first v3 build (I:/AppHear-AvatarSignsV2/v3-frozen); the others are rebuilt."
 }

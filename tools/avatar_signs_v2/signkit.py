@@ -12,7 +12,7 @@ hinge fingers, smoothing; body collision) and get the rest -> sign -> rest trans
 """
 import numpy as np
 
-from rig import frame_q, qrot, qslerp, qmul, qaxis
+from rig import frame_q, qrot, qslerp, qmul, qaxis, qinv
 from clips import Author, blend, hand_joints
 import letters as LT
 
@@ -58,11 +58,14 @@ _SH = {
     '5': ({'Index': (2, 3, 2, 12), 'Middle': (2, 3, 2, 0), 'Ring': (2, 3, 2, -10), 'Pinky': (3, 4, 2, -20)},
           (0.095, 0.070, 0.030)),
     'flat': ({'Index': (2, 3, 2, 0), 'Middle': (2, 3, 2, 0), 'Ring': (2, 3, 2, 0), 'Pinky': (3, 4, 2, 0)},
-             (0.040, 0.085, 0.012)),                                    # B with the thumb alongside
+             (0.040, 0.118, 0.012)),     # B with the thumb straight alongside the index (v3 review: 0.085 folded it)
     'bentB': ({'Index': (72, 6, 4, 0), 'Middle': (72, 6, 4, 0), 'Ring': (72, 6, 4, 0), 'Pinky': (72, 6, 4, 0)},
-              (0.040, 0.075, 0.020)),
-    'flatO': ({'Index': (50, 26, 16), 'Middle': (50, 26, 16), 'Ring': (52, 26, 16), 'Pinky': (54, 26, 16)},
-              LT.mid(LT.R + 'Index4', LT.R + 'Middle4')),
+              (0.047, 0.112, 0.018)),   # thumb alongside, softly bent (v3 review: was folded back)
+    # flat O: fingers bent mostly at the knuckles, thumb pad on the finger pads (v3 review: the first build's fingers
+    # curled 92 deg and the thumb missed them by 36 mm, so it read as a dangling claw). Fingertips point ~along the
+    # palm normal: aim the PALM where the fingertips should go.
+    'flatO': ({'Index': (75, 35, 21, 4), 'Middle': (75, 35, 21, 0), 'Ring': (77, 35, 21, -4), 'Pinky': (79, 35, 21, -8)},
+              lambda p: (p[LT.R + 'Index4'] + p[LT.R + 'Middle4']) / 2 + np.array([0.004, -0.004, 0.010])),
     'claw': ({'Index': (18, 70, 48, 12), 'Middle': (18, 70, 48, 0), 'Ring': (18, 70, 48, -10),
               'Pinky': (18, 70, 48, -18)}, (0.085, 0.080, 0.050)),
     '1': ({'Index': (0, 2, 1), 'Middle': FIST, 'Ring': FIST, 'Pinky': FIST}, LT.at(LT.R + 'Middle3', (0.010, 0.012, 0.022))),
@@ -97,6 +100,12 @@ class H:
         self.p = v(*q)
 
 
+def fixed(h):
+    """Mark a key as placed on purpose: no comfort shift."""
+    h.fixed = True
+    return h
+
+
 class Sign:
     def __init__(self, name, brows=None):
         self.name, self.keys, self.brows = name, [], brows
@@ -112,10 +121,35 @@ class Sign:
 
 
 class Kit:
-    def __init__(self, rig):
+    MAX_COMFORT_M = 0.10
+    COMFORT_SHARE = 0.55
+
+    def __init__(self, rig, comfort=True):
         self.rig = rig
         self.author = Author(rig)
         self.cache = {}
+        self.comfort = comfort
+        wr, wp = rig.world(self.author.neutral)
+        i = rig.index
+        self.shoulder = {s: np.asarray(wp[i[f'{s}Arm']]) for s in ('Right', 'Left')}
+        self.l1 = {s: float(np.linalg.norm(rig.base_t[i[f'{s}ForeArm']])) for s in ('Right', 'Left')}
+        self.l2 = {s: float(np.linalg.norm(rig.base_t[i[f'{s}Hand']])) for s in ('Right', 'Left')}
+        self.rest_y = {s: qrot(qinv(rig.rest_r[i[f'{s}Hand']]), [0, 1.0, 0]) for s in ('Right', 'Left')}
+
+    def comfort_shift(self, side, w, q):
+        """v3 review ("wrist looks fractured"): many keys put the wrist where no elbow lets the forearm follow the
+        hand, so the wrist had to bend 50-90 deg. The world move (<= MAX_COMFORT_M) that puts the wrist where the
+        forearm can point along the hand (straight wrist) with the upper arm still reaching the elbow."""
+        d = np.asarray(qrot(q, self.rest_y[side]))  # forearm direction for a straight wrist
+        S, l1, l2 = self.shoulder[side], self.l1[side], self.l2[side]
+        v = w - l2 * d - S                           # where the elbow would have to be, from the shoulder
+        e = v / max(np.linalg.norm(v), 1e-9)
+        e[1] = min(e[1], -0.6)                       # upper arm hangs >= ~37 deg below horizontal (no raised wing)
+        e = e / np.linalg.norm(e)
+        shift = (S + l1 * e + l2 * d - w) * self.COMFORT_SHARE  # half-way: a softly bent wrist is natural
+        shift[1] = max(shift[1], -0.03)  # never drop the hands toward the hips (fingers-down signs)
+        n = np.linalg.norm(shift)
+        return shift * min(1.0, self.MAX_COMFORT_M / max(n, 1e-9))
 
     def shape(self, name, side):
         if (name, side) not in self.cache:
@@ -145,6 +179,34 @@ class Kit:
         anchors = {'Right': [], 'Left': []}
         keys = sign.keys
         n = int(round(sign.duration * fps)) + 1
+        # per-key comfort shift (contact keys: none; hands working together: one shared move)
+        kshift = []
+        for kk in keys:
+            sh = {}
+            for si, side in ((1, 'Right'), (2, 'Left')):
+                h = kk[si]
+                if h is None:
+                    continue
+                qk = frame_q(np.array([0, 1.0, 0]), np.array([0, 0, 1.0]), h.f, h.p)
+                fixed = bool(h.tip) or getattr(h, 'fixed', False) or not self.comfort
+                move = np.zeros(3) if not self.comfort else self.comfort_shift(side, h.at - self.tip_offset(h, side), qk)
+                sh[side] = (move, fixed)
+            if len(sh) == 2 and np.linalg.norm(kk[1].at - kk[2].at) < 0.25 and self.comfort:
+                # hands working together move as one (keeps their relation). A tip touching the OTHER hand is a
+                # hand-hand contact: still free to move together; a tip on the body pins both.
+                def on_body(si):
+                    h, o = kk[si], kk[3 - si]
+                    return bool(h.tip) and np.linalg.norm(h.at - o.at) > 0.10 and getattr(h, 'fixed', True)
+                pinned = on_body(1) or on_body(2) or getattr(kk[1], 'fixed', False) or getattr(kk[2], 'fixed', False)
+                together = np.zeros(3) if pinned else (sh['Right'][0] + sh['Left'][0]) / 2
+                sh = {sd: (together, False) for sd in sh}
+            else:
+                sh = {sd: (np.zeros(3) if fx else mv, fx) for sd, (mv, fx) in sh.items()}
+            kshift.append({sd: v for sd, (v, _) in sh.items()})
+
+        def last_key(j, si):
+            return next((i for i in range(j, -1, -1) if keys[i][si] is not None), None)
+
         m = np.array([-1.0, 1, 1])
         for k in range(n):
             t = k / fps
@@ -161,16 +223,20 @@ class Kit:
                 half = qslerp(np.array([0, 0, 0, 1.0]), hq, 0.4)
                 pose['Neck'] = qmul(neutral['Neck'], half)
                 pose['Head'] = qmul(neutral['Head'], qslerp(np.array([0, 0, 0, 1.0]), hq, 0.6))
+            hands = {}
             for si, side in ((1, 'Right'), (2, 'Left')):
                 a, b = keys[j][si], keys[j2][si]
+                ja, jb = j, j2
                 if a is None and b is None:
                     # a hand that stops being used holds its last place (the clip's end returns it to rest)
-                    a = next((kk[si] for kk in reversed(keys[:j + 1]) if kk[si] is not None), None)
-                    b = a
+                    ja = jb = last_key(j, si)
+                    a = b = keys[ja][si] if ja is not None else None
                 if a is None and b is None:
                     continue
-                a = a or b
-                b = b or a
+                if a is None:
+                    a, ja = b, jb
+                if b is None:
+                    b, jb = a, ja
                 sa, sb = self.shape(a.shape, side), self.shape(b.shape, side)
                 pose.update(blend(sa, sb, u) if a.shape != b.shape else sa)
                 wa = a.at - self.tip_offset(a, side)
@@ -179,11 +245,17 @@ class Kit:
                 qa = frame_q(np.array([0, 1.0, 0]), np.array([0, 0, 1.0]), a.f, a.p)
                 qb = frame_q(np.array([0, 1.0, 0]), np.array([0, 0, 1.0]), b.f, b.p)
                 q = qslerp(qa, qb, u)
+                tip = (a.tip if u < 0.5 else b.tip) or ''
+                target = a.at + (b.at - a.at) * u
+                sa_, sb_ = kshift[ja].get(side, np.zeros(3)), kshift[jb].get(side, np.zeros(3))
+                shift = sa_ + (sb_ - sa_) * u
+                hands[side] = (w, q, tip, target, shift)
+            for side, (w, q, tip, target, shift) in hands.items():
+                w = w + shift
                 f, p = qrot(q, [0, 1.0, 0]), qrot(q, [0, 0, 1.0])
                 mm = m if side == 'Left' else np.ones(3)
                 pose = A.arm[side].solve(pose, w * mm, f * mm, p * mm)
-                tip = (a.tip if u < 0.5 else b.tip) or ''
-                anchors[side].append((k, f'{side}Hand{tip}', a.at + (b.at - a.at) * u))
+                anchors[side].append((k, f'{side}Hand{tip}', target + shift))
             out.append((t, pose))
         self.anchors = anchors
         return out

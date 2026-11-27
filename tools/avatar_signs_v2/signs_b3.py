@@ -66,18 +66,25 @@ def why():
     S = q('why')
     on = H('bentB', P('forehead', -0.03, -0.01, 0.018), mix((UP, 1), (LEFT, 0.5), (FWD, 0.2)),
            mix((BACK, 1), (LEFT, 0.8)), tip='Middle4')
-    y = H('Y', P('forehead', -0.06, -0.10, 0.16), mix((UP, 1), (FWD, 0.5)), mix((BACK, 1), (LEFT, 0.6)))
+    # v3 review (wrist "fractured", hand ended above the face): the Y lands in front of the chin
+    y = H('Y', P('chin', -0.05, -0.09, 0.16), mix((UP, 1), (FWD, 0.55), (LEFT, 0.2)), mix((BACK, 1), (LEFT, 0.5)))
+    y.fixed = True
     S.key(0, at(on, z=0.03)).key(0.2, on).key(0.4, on).key(0.8, y).key(1.15, y)
     return S
 
 
 @sign('how', 'SIGN_HOW_V2')
 def how():
-    # bent hands back to back (knuckles touching, fingers down), roll forward/up to palms up; brows down
+    # bent hands, palms down, the knuckles (backs of the bent fingers) together; roll forward until the palms face up;
+    # brows down. v3 review: wrists / hands / fingers wrong -- the hands now pivot about the touching knuckles.
     S = q('how')
-    R0 = H('bentB', (-0.035, 1.25, 0.27), mix((DOWN, 0.3), (FWD, 1), (LEFT, 0.2)), mix((BACK, 1), (DOWN, 0.6)))
-    L0 = H('bentB', (0.035, 1.25, 0.27), mix((DOWN, 0.3), (FWD, 1), (RIGHT, 0.2)), mix((BACK, 1), (DOWN, 0.6)))
-    R1 = H('bentB', (-0.04, 1.27, 0.31), mix((UP, 0.5), (FWD, 1), (LEFT, 0.1)), mix((UP, 1), (BACK, 0.4)))
-    L1 = H('bentB', (0.04, 1.27, 0.31), mix((UP, 0.5), (FWD, 1), (RIGHT, 0.1)), mix((UP, 1), (BACK, 0.4)))
-    S.key(0, R0, L0).key(0.25, R0, L0).key(0.75, R1, L1).key(1.15, R1, L1)
+    f = mix((LEFT, 1), (FWD, 0.55))
+    c = np.array([0.0, 1.28, 0.30])
+    keys = ((mix((DOWN, 1), (BACK, 0.45)), 0.0), (FWD, 0.01), (mix((UP, 1), (BACK, 0.35)), 0.02))
+    RL = []
+    for p, dy in keys:
+        R = H('bentB', c + (-0.012, dy, 0), f, p, tip='Middle1')
+        L = H('bentB', c + (0.012, dy, 0), np.asarray(f) * (-1, 1, 1), np.asarray(p) * (-1, 1, 1), tip='Middle1')
+        RL.append((R, L))
+    S.key(0, *RL[0]).key(0.25, *RL[0]).key(0.5, *RL[1]).key(0.78, *RL[2]).key(1.15, *RL[2])
     return S

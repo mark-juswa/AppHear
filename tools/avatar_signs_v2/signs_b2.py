@@ -69,8 +69,10 @@ def us():
 @sign('your')
 def your():
     S = Sign('your')
-    h = H('flat', P('space', 0.02, 0.06, -0.06), mix((UP, 1), (FWD, 0.2)), FWD)
-    S.key(0, h).key(0.3, at(h, z=0.07)).key(0.75, at(h, z=0.07))
+    h = H('flat', P('space', 0.02, 0.03, -0.04), mix((UP, 1), (FWD, 0.35)), FWD)
+    h2 = at(h, z=0.07)
+    h.fixed = h2.fixed = True  # v3 review: the hand rose to the face; palm toward the addressee at chest height
+    S.key(0, h).key(0.3, h2).key(0.75, h2)
     return S
 
 
@@ -121,7 +123,8 @@ def _taps(S, on, away, n=2, step=0.19):
 
 @sign('eat')
 def eat():
-    on = H('flatO', P('mouth', -0.005, -0.005, 0.02), mix((LEFT, 1), (BACK, 0.6), (UP, 0.45)), mix((DOWN, 1), (BACK, 0.3)),
+    # fingertips to the lips: palm (= fingertip side of the flat O) toward the mouth, hand rising from the forearm
+    on = H('flatO', P('mouth', -0.005, -0.008, 0.018), mix((UP, 1), (LEFT, 0.6), (FWD, 0.2)), mix((BACK, 1), (DOWN, 0.3), (LEFT, 0.2)),
            tip='Middle4')
     return _taps(Sign('eat'), on, at(on, z=0.05))
 
@@ -205,18 +208,21 @@ def hungry():
 # ---------------------------------------------------------------- neutral space, one hand
 @sign('need')
 def need():
+    """X hand, palm down, bends down twice (Lifeprint NEED). v3 review: wrist bent ~90 deg at the belly -- now at the
+    chest, a 35 deg nod carried by wrist and forearm together."""
     S = Sign('need')
-    h = H('X', P('space', 0.03, 0.0, -0.03), FWD, DOWN)
-    dn = H('X', at(h, y=-0.03, z=0.01).at, mix((FWD, 1), (DOWN, 0.9)), mix((DOWN, 1), (BACK, 0.9)))
+    h = H('X', (-0.10, 1.31, 0.32), mix((FWD, 1), (LEFT, 0.25)), DOWN)
+    dn = H('X', (-0.10, 1.27, 0.33), mix((FWD, 1), (DOWN, 0.7), (LEFT, 0.25)), mix((DOWN, 1), (BACK, 0.7)))
     S.key(0, h).key(0.2, dn).key(0.38, h).key(0.56, dn).key(0.9, dn)
     return S
 
 
 @sign('must', 'SIGN_MUST_HUMAN_RETARGETED_PREVIEW')
 def must():
+    """MUST: the NEED movement, once and firmer (v3 review: wrist bent up)."""
     S = Sign('must')
-    h = H('X', P('space', 0.03, 0.02, -0.03), FWD, DOWN)
-    dn = H('X', at(h, y=-0.05, z=0.01).at, mix((FWD, 1), (DOWN, 1.2)), mix((DOWN, 1), (BACK, 1.2)))
+    h = H('X', (-0.10, 1.32, 0.32), mix((FWD, 1), (LEFT, 0.25)), DOWN)
+    dn = H('X', (-0.10, 1.26, 0.33), mix((FWD, 1), (DOWN, 0.8), (LEFT, 0.25)), mix((DOWN, 1), (BACK, 0.8)))
     S.key(0, h).key(0.25, dn).key(0.75, dn)
     return S
 
@@ -352,13 +358,24 @@ def in_():
 
 @sign('sell')
 def sell():
+    """Flat-O hands, fingertips down, swing forward from the wrists twice (Lifeprint SELL). v3 review: the hands hung
+    straight down at the hips ("fractured") -- now at the waist-chest, fingertips down-forward, a short swing."""
     S = Sign('sell')
-    R0 = H('flatO', (-0.13, 1.23, 0.30), mix((DOWN, 1), (FWD, 0.5)), mix((BACK, 1), (LEFT, 0.3)))
-    L0 = H('flatO', (0.13, 1.23, 0.30), mix((DOWN, 1), (FWD, 0.5)), mix((BACK, 1), (RIGHT, 0.3)))
-    R1 = H('flatO', (-0.13, 1.23, 0.32), mix((DOWN, 0.3), (FWD, 1)), mix((BACK, 0.3), (DOWN, 1)))
-    L1 = H('flatO', (0.13, 1.23, 0.32), mix((DOWN, 0.3), (FWD, 1)), mix((BACK, 0.3), (DOWN, 1)))
+    R0, L0 = _sell_pair(0)
+    R1, L1 = _sell_pair(1)
     S.key(0, R0, L0).key(0.22, R1, L1).key(0.42, R0, L0).key(0.64, R1, L1).key(0.95, R1, L1)
     return S
+
+
+def _sell_pair(k):
+    m = np.array([-1.0, 1, 1])
+    if k == 0:
+        # fingertips (~ the palm normal of a flat O) down: hand level, palm down-back
+        f, p, pos = mix((FWD, 1), (DOWN, 0.2), (LEFT, 0.15)), mix((DOWN, 1), (BACK, 0.35)), (-0.13, 1.30, 0.31)
+    else:
+        # wrists swing the fingertips forward / out
+        f, p, pos = mix((FWD, 1), (UP, 0.75), (LEFT, 0.1)), mix((FWD, 1), (DOWN, 0.9)), (-0.13, 1.30, 0.33)
+    return H('flatO', pos, f, p), H('flatO', np.array(pos) * m, f * m, p * m)
 
 
 @sign('big')
@@ -374,14 +391,20 @@ def big():
 
 @sign('city')
 def city():
+    """Two flat hands form a roof, fingertips touching; tap twice while moving to the side (Lifeprint CITY).
+    v3 review: the hands crossed / overlapped -- now tips meet at the apex, wrists apart (a triangle)."""
     S = Sign('city')
     t = 0.0
-    for dx in (0.0, -0.06, -0.12):
-        R = H('flat', (-0.06 + dx, 1.30, 0.30), mix((UP, 1), (LEFT, 0.7), (FWD, 0.3)), mix((LEFT, 1), (DOWN, 0.7)))
-        L = H('flat', (0.06 + dx, 1.30, 0.30), mix((UP, 1), (RIGHT, 0.7), (FWD, 0.3)), mix((RIGHT, 1), (DOWN, 0.7)))
-        S.key(t, R, L).key(t + 0.12, at(R, x=-0.012), at(L, x=0.012))
-        t += 0.3
-    S.key(t, R, L)
+    for k, dx in enumerate((0.0, -0.07, -0.14)):
+        apex = np.array([-0.02 + dx, 1.45, 0.25])
+        R = H('flat', apex, mix((UP, 1), (LEFT, 1.05), (FWD, 0.15)), mix((LEFT, 1), (DOWN, 0.9)), tip='Middle4')
+        L = H('flat', apex, mix((UP, 1), (RIGHT, 1.05), (FWD, 0.15)), mix((RIGHT, 1), (DOWN, 0.9)), tip='Middle4')
+        Ro, Lo = at(R, x=-0.025, y=-0.015), at(L, x=0.025, y=-0.015)  # tips part a little between taps
+        if k:
+            S.key(t - 0.14, Ro, Lo)
+        S.key(t, R, L).key(t + 0.12, R, L)
+        t += 0.34
+    S.key(t - 0.1, R, L)
     return S
 
 
@@ -413,7 +436,8 @@ def learn():
     grab = H('5', palm(L) + np.array([-0.03, 0.03, -0.05]), mix((DOWN, 1), (FWD, 0.5)), mix((DOWN, 1), (BACK, 0.6)),
              tip='Middle4')
     pick = H('flatO', grab.at, grab.f, grab.p, tip='Middle4')
-    head = H('flatO', P('forehead', -0.01, 0.0, 0.02), mix((UP, 1), (LEFT, 0.5), (BACK, 0.35)), mix((BACK, 1), (LEFT, 0.7)),
+    # v3 review (arm twisted / raised): hand sideways, palm (= the flat O's fingertips) to the forehead
+    head = H('flatO', P('forehead', -0.01, -0.005, 0.02), mix((LEFT, 1), (UP, 0.55), (FWD, 0.1)), mix((BACK, 1), (LEFT, 0.15)),
              tip='Middle4')
     S.key(0, grab, L).key(0.25, grab, L).key(0.45, pick, L).key(0.95, head, None).key(1.3, head, None)
     return S
@@ -424,9 +448,11 @@ def tired():
     S = Sign('tired')
     R0 = H('bentB', P('chestR', -0.01, 0.0, 0.03), mix((UP, 1), (LEFT, 0.3)), mix((BACK, 1), (LEFT, 0.3)), tip='Middle4')
     L0 = H('bentB', P('chestL', 0.01, 0.0, 0.03), mix((UP, 1), (RIGHT, 0.3)), mix((BACK, 1), (RIGHT, 0.3)), tip='Middle4')
-    R1 = H('bentB', P('chestR', -0.01, -0.04, 0.03), mix((FWD, 1), (LEFT, 0.3), (UP, 0.2)), mix((DOWN, 1), (LEFT, 0.3)),
+    # v3 review (movement wrong, wrists fractured, elbows rose): the hands droop -- fingertips stay on the chest,
+    # the wrists drop forward / down so the palms turn down
+    R1 = H('bentB', P('chestR', -0.01, -0.035, 0.03), mix((UP, 0.55), (BACK, 1), (LEFT, 0.3)), mix((DOWN, 1), (BACK, 0.25)),
            tip='Middle4')
-    L1 = H('bentB', P('chestL', 0.01, -0.04, 0.03), mix((FWD, 1), (RIGHT, 0.3), (UP, 0.2)), mix((DOWN, 1), (RIGHT, 0.3)),
+    L1 = H('bentB', P('chestL', 0.01, -0.035, 0.03), mix((UP, 0.55), (BACK, 1), (RIGHT, 0.3)), mix((DOWN, 1), (BACK, 0.25)),
            tip='Middle4')
     S.key(0, R0, L0).key(0.25, R0, L0).key(0.7, R1, L1, head=(8, 0, 0)).key(1.1, R1, L1, head=(8, 0, 0))
     return S

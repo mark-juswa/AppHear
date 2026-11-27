@@ -63,7 +63,12 @@ def main(glb, manifest_path, reviews_path, out_md, out_csv=None):
         before = metrics(g, b, rg, old)
         after = metrics(new_g, new_b, new_rig, new)
         rv = reviews.get(old, {})
+        r3 = reviews.get(new, {})  # the user's review of the first v3 build
+        n3 = (r3.get('notes') or '').strip().replace('\n', ' ')
         rows.append({'clip': old, 'v3': new, 'method': f['method'], 'verdict': rv.get('verdict', ''),
+                     'v3verdict': r3.get('verdict') or ('(tags only)' if r3 else 'not reviewed'),
+                     'v3notes': '; '.join(r3.get('tags', [])) + (' -- ' + n3 if n3 else ''),
+                     'kept': bool(f.get('kept')),
                      'tags': '; '.join(rv.get('tags', [])), 'notes': (rv.get('notes') or '').strip().replace('\n', ' '),
                      'before': before, 'after': after, 'durationMs': f['durationMs']})
     # status: what the fix covers and what still needs your eyes
@@ -72,20 +77,24 @@ def main(glb, manifest_path, reviews_path, out_md, out_csv=None):
         ok_metrics = a['shake'] < 1.5 and a['bend'] < 95 and a['twist'] < 5 and a['flip'] < 30
         recog = any(k in r['notes'].lower() for k in ('cannot say', "can't", 'can say', 'limited', 'not this', 'redo',
                                                         'major', 'restart', 'wrong'))
-        if not ok_metrics:
+        if r['kept']:
+            r['status'] = 'approved in the v3 review (unchanged)'
+        elif not ok_metrics:
             r['status'] = 'partial: metric still high'
+        elif r['v3verdict'] != 'not reviewed':
+            r['status'] = f"reworked after the v3 review ({r['method']}) - review again"
         elif r['method'] == 'authored':
             r['status'] = 'resolved (re-authored) - review'
         elif recog:
             r['status'] = 'partial: motion fixed, sign shape is the capture - review'
         else:
             r['status'] = 'resolved (cleaned) - review'
-    hdr = ('| Clip | Your verdict | Fix | Shake mm | Wrist bend deg | Finger twist deg | Hand flip deg | Status |\n'
-           '|---|---|---|---|---|---|---|---|\n')
+    hdr = ('| Clip | Your verdict | v3 review | Fix | Shake mm | Wrist bend deg | Finger twist deg | Hand flip deg | Status |\n'
+           '|---|---|---|---|---|---|---|---|---|\n')
     lines = []
     for r in sorted(rows, key=lambda r: r['clip']):
         b, a = r['before'], r['after']
-        lines.append(f"| {r['clip'][5:]} | {r['verdict']} | {r['method']} | {b['shake']:.1f} -> {a['shake']:.1f} | "
+        lines.append(f"| {r['clip'][5:]} | {r['verdict']} | {r['v3verdict']} | {r['method']} | {b['shake']:.1f} -> {a['shake']:.1f} | "
                      f"{b['bend']:.0f} -> {a['bend']:.0f} | {b['twist']:.0f} -> {a['twist']:.0f} | "
                      f"{b['flip']:.0f} -> {a['flip']:.0f} | {r['status']} |")
     med = lambda key, when: float(np.median([r[when][key] for r in rows]))
@@ -104,10 +113,11 @@ def main(glb, manifest_path, reviews_path, out_md, out_csv=None):
     if out_csv:
         with open(out_csv, 'w', newline='', encoding='utf-8') as fh:
             w = csv.writer(fh)
-            w.writerow(['clip', 'v3', 'method', 'verdict', 'tags', 'notes', 'status'] +
+            w.writerow(['clip', 'v3', 'method', 'verdict', 'tags', 'notes', 'v3_review', 'v3_notes', 'status'] +
                        [f'{p}_{k}' for p in ('before', 'after') for k in ('shake', 'bend', 'twist', 'flip')])
             for r in rows:
-                w.writerow([r['clip'], r['v3'], r['method'], r['verdict'], r['tags'], r['notes'], r['status']] +
+                w.writerow([r['clip'], r['v3'], r['method'], r['verdict'], r['tags'], r['notes'], r['v3verdict'],
+                            r['v3notes'], r['status']] +
                            [r[p][k] for p in ('before', 'after') for k in ('shake', 'bend', 'twist', 'flip')])
     print(summary)
 
