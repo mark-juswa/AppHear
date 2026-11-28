@@ -1,8 +1,11 @@
 """Avatar vocabulary v4: new authored word signs (docs/avatar-vocab-v4.md), added to the round-2 GLB.
 
-The approved round-2 GLB (every v1 / v2 / v3 action, sha 33cee630) is copied as it is and the new `SIGN_<ID>_V4`
-actions are appended, so no existing clip can change. Signs are authored with signkit (signs_v4_*.py) and finished by
-the same pass as the round-2 clips (cleanup.finish_authored).
+The approved round-2 GLB (every v1 / v2 / v3 action, sha 33cee630) is the base. The build (v4b, 2026-11-28):
+1. existing word clips (v4_live_words.json): elbow-only arm repair where an elbow / forearm sits in the torso
+   (cleanup.clear_arms: hands unchanged) and the sign's non-manual markers (nmm.py) -- only those channels change;
+2. new `SIGN_<ID>_V4` signs, authored with signkit (signs_v4_*.py), finished by cleanup.finish_authored (incl. the
+   arm-clearance elbow choice) or taken frozen as approved, plus their non-manual markers.
+`check` proves every other channel is byte-identical and the repaired hands did not move.
 
   python -I tools/avatar_signs_v2/vocab_v4.py verify [id ...]            contact / direction error per key + metrics
   python -I tools/avatar_signs_v2/vocab_v4.py sheet <out.jpg> <id ...>   front, three-quarter, right-hand close-up
@@ -23,7 +26,39 @@ import words as WV  # noqa: E402
 import wordsigns as WS  # noqa: E402
 import signs_v4_p1  # noqa: E402,F401  (registers phase 1)
 import signs_v4_p1b  # noqa: E402,F401  (phase 1, two-hand signs)
+import nmm  # noqa: E402
 from signs_v4_p1 import V4  # noqa: E402
+
+LIVE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'v4_live_words.json')
+ARM_REPAIR_MIN_MM = 10   # a repair must improve the worst elbow / forearm deficit by at least this
+
+
+def clipping_sides(rig, Q, n, elbow_in=0.02, forearm_in=0.0, tol=0.005):
+    """Sides whose elbow (closer than elbow_in to the torso outline) or forearm (inside it) actually enters the body
+    while that hand is not touching the body. Approved clips are repaired only then (not merely for clearance)."""
+    out = []
+    for side in ('Right', 'Left'):
+        de, df = C.arm_clearance(rig, Q, n, side)
+        free = ~C._hand_on_body(rig, Q, n, side)
+        if free.any() and max(float((elbow_in - de[free]).max()), float((forearm_in - df[free]).max())) > tol:
+            out.append(side)
+    return out
+
+
+def repair_arms(rig, Q, n):
+    """Elbow-only repair of the clipping sides: returns (new bones {name: (N, 4)}, {side: [before, after] mm})."""
+    sides = clipping_sides(rig, Q, n)
+    if not sides:
+        return {}, {}
+    Q2, arm = C.clear_arms(rig, Q)
+    bones, rep = {}, {}
+    for side in sides:
+        before, after = arm.get(side, (0, 0))
+        if after <= before - ARM_REPAIR_MIN_MM:
+            for bn in (f'{side}Arm', f'{side}ForeArm', f'{side}Hand'):
+                bones[bn] = Q2[bn]
+            rep[side] = [before, after]
+    return bones, rep
 
 ROUND2_GLB = os.environ.get('AVATAR_ROUND2_GLB', 'I:/AppHear-AvatarSignsV2/v3b-build/fingerspelling-avatar-v2.glb')
 ROUND2_SHA = '33cee630b351b75f'
@@ -61,6 +96,24 @@ class V4Builder(WV.Words):
         t, Q, info = C.finish_authored(self.rig, self.mesh, fr, anchors=self.kit.anchors)
         info['method'] = 'authored'
         return t, Q, self.face(t, info, sgn), info
+
+    def finished(self, word):
+        """The sign as it ships: frozen (approved) or freshly built, plus its non-manual markers (nmm.py)."""
+        name = WS.SIGNS[word][0]
+        frozen = os.path.join(FROZEN, f'{name}.npz')
+        t, Q, W, info = self.load_npz(frozen) if os.path.exists(frozen) else self.cached(word)
+        if os.path.exists(frozen):  # approved clip: elbow-only arm repair where an arm enters the body
+            C.use_torso(self.rig, self.mesh)
+            bones, rep = repair_arms(self.rig, Q, len(t))
+            Q = {**Q, **bones}
+            if rep:
+                info = dict(info, armRepairMm=rep)
+        a, b = info['blendInS'], float(t[-1]) - info['blendOutS']
+        if word in nmm.SIGNS:
+            W = nmm.weights(word, t, a, b, self.mesh.target_names, base=W)
+            Q = nmm.apply_head(Q, nmm.head_offsets(word, t, a, b))
+        info = dict(info, frozen=os.path.exists(frozen), nmm=nmm.SIGNS.get(word, []))
+        return t, Q, W, info
 
     def cached(self, word, cache=CACHE):
         anim = WS.SIGNS[word][0]
@@ -134,10 +187,29 @@ def verify_all(b, words):
         push = max(info['pushedOutMm'].values())
         if push > 15:
             flag += ' <-- body push'
+        ce, cf = arm_gate(b, t, Q)
+        if ce < GATE_ELBOW or cf < GATE_FOREARM:
+            flag += ' <-- arm in body'
         print(f'{w:12s} contact {worst_c}mm dir t={worst_d[0]} {worst_d[1]} f {worst_d[3]}d p {worst_d[4]}d | '
               f'push {push:.0f} apart {info.get("handsApartMm", {}).get("worstMm", 0):.0f} | bend {m["bend"]:.0f} '
               f'flip {m["flip"]:.0f} twist {m["twist"]:.0f} shake {m["shake"]:.1f} | elbow {eh:+.2f} '
-              f'{info["durationS"]:.2f}s{flag}', flush=True)
+              f'arms e{ce:+.3f} f{cf:+.3f} {info["durationS"]:.2f}s{flag}', flush=True)
+
+
+GATE_ELBOW, GATE_FOREARM = 0.05, 0.015  # m from the torso outside intended hand-body contact (v4 review)
+
+
+def arm_gate(b, t, Q):
+    """Smallest elbow / forearm clearance from the torso while no hand touches the body (m)."""
+    C.use_torso(b.rig, b.mesh)
+    n = len(t)
+    ce = cf = 1.0
+    for side in ('Right', 'Left'):
+        de, df = C.arm_clearance(b.rig, Q, n, side)
+        free = ~C._hand_on_body(b.rig, Q, n, side)
+        if free.any():
+            ce, cf = min(ce, float(de[free].min())), min(cf, float(df[free].min()))
+    return ce, cf
 
 
 VIEWS = {
@@ -145,6 +217,7 @@ VIEWS = {
     'q34': ((-1.05, 1.42, 1.25), (-0.06, 1.30, 0.12), 30),
     'face': ((-0.30, 1.50, 0.75), (-0.06, 1.44, 0.12), 30),
     'side': ((-1.30, 1.40, 0.35), (-0.05, 1.38, 0.15), 30),
+    'faceclose': ((-0.10, 1.63, 0.60), (-0.02, 1.60, 0.10), 20),
 }
 
 
@@ -160,7 +233,7 @@ def sheet(b, out, words, cols=6, size=(190, 230), views=('front', 'q34', 'hand')
     from render import render, label, sheet as grid
     rows = []
     for w in words:
-        t, Q, W, info = b.cached(w)
+        t, Q, W, info = b.finished(w)
         lead, tail = info['blendInS'], t[-1] - info['blendOutS']
         ks = np.linspace(np.searchsorted(t, lead * 0.8), np.searchsorted(t, tail), cols).astype(int)
         names = b.mesh.target_names
@@ -194,29 +267,103 @@ def build(out_dir, words=None):
     app = Appender(gltf, binary)
     mesh_node = rig.index['Wolf3D_Avatar']
     b = V4Builder()
+    missing = [e['id'] for e in V4 if e['id'] not in nmm.SIGNS and e['id'] not in nmm.NEUTRAL]
+    assert not missing, f'no non-manual marker decision (nmm.SIGNS / nmm.NEUTRAL) for: {missing}'
+    upgraded = upgrade_existing(app, gltf, binary, rig, b.mesh, mesh_node)
     entries = []
     for e in V4:
         if words and e['id'] not in words:
             continue
-        name = WS.SIGNS[e['id']][0]
-        frozen = os.path.join(FROZEN, f'{name}.npz')
-        t, Q, W, info = b.load_npz(frozen) if os.path.exists(frozen) else b.cached(e['id'])
+        t, Q, W, info = b.finished(e['id'])
         frames = [(float(t[k]), {bn: q[k] for bn, q in Q.items()}) for k in range(len(t))]
         weights = None if W is None else [(float(t[k]), W[k]) for k in range(len(t))]
         name = WS.SIGNS[e['id']][0]
         app.add_clip(rig, name, frames, weights, mesh_node if weights is not None else None)
         entries.append({'id': e['id'], 'english': e['english'], 'gloss': e['gloss'], 'animationName': name,
                         'durationMs': int(round(float(t[-1]) * 1000)), 'reference': e['reference'],
-                        'phase': e['phase'], 'meaning': e['meaning']})
+                        'phase': e['phase'], 'meaning': e['meaning'], 'nmm': info['nmm'],
+                        'frozen': info['frozen'], 'armRepairMm': info.get('armRepairMm', {})})
         print(f'{name}: {t[-1]:.2f}s', flush=True)
     glb = app.glb()
     os.makedirs(out_dir, exist_ok=True)
     open(os.path.join(out_dir, 'fingerspelling-avatar-v2.glb'), 'wb').write(glb)
     manifest['sha256'] = sha(glb)
     manifest['wordsV4'] = entries
+    manifest['upgradesV4'] = upgraded
     manifest['round2Sha256'] = sha(raw)
     json.dump(manifest, open(os.path.join(out_dir, 'fingerspelling-avatar-v2.json'), 'w', encoding='utf-8'), indent=1)
     print(f'{out_dir}: {len(glb) / 2**20:.1f} MB, {len(entries)} v4 words, sha {sha(glb)[:12]}')
+
+
+def upgrade_existing(app, gltf, binary, rig, mesh, mesh_node):
+    """Existing word clips: elbow-only arm repair where needed, non-manual markers where the table has them."""
+    C.use_torso(rig, mesh)
+    names = mesh.target_names
+    _, rest = C.fk(rig, {bn: np.tile(rig.base_r[rig.index[bn]], (1, 1)) for bn in rig.names}, 1,
+                   ['RightHand', 'LeftHand'])
+    out = []
+    for c in json.load(open(LIVE, encoding='utf-8'))['clips']:
+        t, Q, W = C.sample(gltf, binary, rig, c['animation'])
+        n = len(t)
+        bones, rep = repair_arms(rig, Q, n)
+        W2 = None
+        if c['id'] in nmm.SIGNS:
+            _, wp = C.fk(rig, Q, n, ['RightHand', 'LeftHand'])
+            dist = np.max([np.linalg.norm(wp[h] - rest[h][0], axis=1) for h in ('RightHand', 'LeftHand')], 0)
+            a, b = nmm.active_span(t, dist)
+            W2 = nmm.weights(c['id'], t, a, b, names, base=W)
+            off = nmm.head_offsets(c['id'], t, a, b)
+            if off is not None:
+                head = nmm.apply_head(Q, off)
+                bones['Neck'], bones['Head'] = head['Neck'], head['Head']
+        if not bones and W2 is None:
+            continue
+        app.replace_channels(rig, c['animation'], t, bones, W2, mesh_node)
+        out.append({'id': c['id'], 'animationName': c['animation'], 'armRepairMm': rep,
+                    'nmm': nmm.SIGNS.get(c['id'], []), 'bones': sorted(bones)})
+        print(f"{c['animation']}: arms {rep} nmm {nmm.SIGNS.get(c['id'], [])}", flush=True)
+    return out
+
+
+def compare(glb_path, out, anims, faces=False, size=(170, 205)):
+    """Before (round-2 GLB) / after (new GLB) at each clip's worst arm-clearance frame (front, side), or with
+    faces=True the face close-up at the clip's middle frame. One row per clip."""
+    import cv2
+    from rig import load_glb, Rig
+    from render import Mesh, render, label
+    g0, b0 = load_glb(ROUND2_GLB)
+    g1, b1 = load_glb(glb_path)
+    rig, mesh = Rig(g1, b1), Mesh(g1, b1)
+    C.use_torso(rig, mesh)
+    names = mesh.target_names
+    rows = []
+    for a in anims:
+        have0 = a in {x['name'] for x in g0['animations']}
+        t1, Q1, W1 = C.sample(g1, b1, rig, a)
+        n = len(t1)
+        if faces:
+            ks = [int(n * f) for f in (0.35, 0.5, 0.65)]
+        else:
+            dd = [np.minimum(*[x - c for x, c in zip(C.arm_clearance(rig, Q1 if not have0 else C.sample(g0, b0, rig, a)[1],
+                                                                     n, s), (C.ELBOW_CLEAR, C.FOREARM_CLEAR))])
+                  for s in ('Right', 'Left')]
+            ks = [int(np.argmin(np.minimum(*dd)))]
+        cells = []
+        for tag, (g, b) in (('before', (g0, b0)), ('after', (g1, b1))):
+            if tag == 'before' and not have0:
+                continue
+            t, Q, W = C.sample(g, b, rig, a)
+            for k in ks:
+                k = min(k, len(t) - 1)
+                morph = None if W is None else {nm: float(W[k, i]) for i, nm in enumerate(names) if W[k, i] > 0.01}
+                v = mesh.skin(rig, {bn: q[k] for bn, q in Q.items()}, morph)
+                for view in (('faceclose',) if faces else ('front', 'side')):
+                    cells.append(label(render(mesh, v, VIEWS[view], size=size), f'{a[5:15]} {tag} {view} {t[k]:.1f}'))
+        rows.append(np.concatenate(cells, 1))
+    w = max(r.shape[1] for r in rows)
+    rows = [np.pad(r, ((0, 0), (0, w - r.shape[1]), (0, 0))) for r in rows]
+    cv2.imwrite(out, np.concatenate(rows, 0), [cv2.IMWRITE_JPEG_QUALITY, 80])
+    print('wrote', out)
 
 
 def freeze(ids):
@@ -248,16 +395,41 @@ def check(glb_path):
                         read_accessor(g, b, s['input']).tobytes(), read_accessor(g, b, s['output']).tobytes()))
         return out
 
+    from rig import Rig
+    manifest = json.load(open(glb_path[:-4] + '.json', encoding='utf-8'))
+    allowed = {u['animationName']: u for u in manifest.get('upgradesV4', [])}
+    rig = Rig(g1, b1)
     new = {a['name']: a for a in g1['animations']}
-    same = 0
+    same = changed = 0
+    worst_hand = 0.0
     for a in g0['animations']:
         assert a['name'] in new, f'missing {a["name"]}'
-        assert data(g0, b0, a) == data(g1, b1, new[a['name']]), f'changed {a["name"]}'
-        same += 1
+        d0, d1 = data(g0, b0, a), data(g1, b1, new[a['name']])
+        if d0 == d1:
+            same += 1
+            continue
+        u = allowed.get(a['name'])
+        assert u, f'changed without an upgrade entry: {a["name"]}'
+        ok_nodes = {rig.index[bn] for bn in u['bones']}
+        k0 = {(nd, pth): (i, o) for nd, pth, i, o in d0}
+        k1 = {(nd, pth): (i, o) for nd, pth, i, o in d1}
+        for key in set(k0) | set(k1):
+            if k0.get(key) != k1.get(key):
+                assert key[1] == 'weights' or key[0] in ok_nodes, f'{a["name"]}: unexpected change {key}'
+        if any(bn.endswith('Hand') for bn in u['bones']):  # repaired arm: the hands must not move
+            t0, Q0, _ = C.sample(g0, b0, rig, a['name'])
+            t1, Q1, _ = C.sample(g1, b1, rig, a['name'])
+            for side in ('Right', 'Left'):
+                _, p0 = C.fk(rig, Q0, len(t0), [f'{side}HandMiddle4'])
+                _, p1 = C.fk(rig, Q1, len(t1), [f'{side}HandMiddle4'])
+                worst_hand = max(worst_hand, float(np.abs(p0[f'{side}HandMiddle4'] - p1[f'{side}HandMiddle4']).max()))
+        changed += 1
     for key in ('nodes', 'skins', 'meshes', 'materials', 'textures', 'images', 'scenes'):
         assert g0.get(key) == g1.get(key), f'{key} changed'
+    assert worst_hand < 0.002, f'a repaired hand moved {worst_hand * 1000:.1f} mm'
     added = [n for n in new if n not in {a['name'] for a in g0['animations']}]
-    print(f'{same} round-2 actions identical; added {len(added)}: {", ".join(added)}')
+    print(f'{same} round-2 actions identical; {changed} upgraded (only arm / head / face channels, hands moved '
+          f'<= {worst_hand * 1000:.2f} mm); added {len(added)}')
 
 
 if __name__ == '__main__':
@@ -275,3 +447,5 @@ if __name__ == '__main__':
         check(sys.argv[2])
     elif cmd == 'freeze':
         freeze(sys.argv[2:])
+    elif cmd == 'compare':  # compare <glb> <out.jpg> [--faces] <anim ...>
+        compare(sys.argv[2], sys.argv[3], [a for a in sys.argv[4:] if not a.startswith('--')], '--faces' in sys.argv)

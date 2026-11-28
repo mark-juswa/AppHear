@@ -101,6 +101,75 @@ would mistranslate: "so", "yet", "tonight", "see you later", "sign language", "a
 41 clean / 0 warnings / 0 errors; regression: 1105 round-2 actions identical. Review in the audit tool: filter
 "new v4 only" (badge **new v4**).
 
+## v4b: review fixes and the quality standard (2026-11-28)
+
+Your review of phase 1: 35 OK; AFTER, AGREE, ALSO, LAST "hands / elbows through the body", CAREFUL, IX "elbows too
+tucked in". Build sha 940e30bb.
+
+**Root cause (shared, not per sign).** The finishing pass chose each elbow only for a natural wrist, preferring the
+lowest elbow, and the body check only tested hand points. With the hands near the midline the hanging elbow sat in the
+waist and the forearm came out of the torso. A scan of every live word clip found 40 of 273 with an elbow or forearm
+inside the torso -- older v3 clips too (READ, READY, FROM, LET, TIME ...), not only the new ones.
+
+**Fixed at the source** (`cleanup.py`, used by every authored or cleaned clip from now on):
+- a torso model from the avatar's own mesh (radial outline per 1 cm slice, so the hollow between chest and side counts
+  as outside) and `arm_clearance` (elbow, forearm distance to it);
+- the elbow choice (`natural_elbow`) keeps elbow >= 7 cm and forearm >= 4.5 cm from the torso (`ELBOW_CLEAR`,
+  `FOREARM_CLEAR`, `ARM_W`);
+- `clear_arms`: after the hand / body passes, an elbow-only swing about the shoulder-wrist line where an arm is still in
+  the body; the hand keeps its exact position and orientation, the wrist stays inside the anatomical limits;
+- a gate in `vocab_v4.py verify` (`arm in body`: elbow < 5 cm or forearm < 1.5 cm while no hand touches the body).
+The six flagged signs were rebuilt with it and their neutral-space hands moved 4-5 cm forward (elbows 6.5-9 cm,
+forearms 4.5-8.7 cm clear). Intended contact (a hand on the body) is never pushed.
+
+**Existing clips** (approved ones included): elbow-only repair where an arm actually enters the body outside a
+hand-on-body contact -- 57 older clips and 13 phase-1 signs. Hands moved at most 0.15 mm (checked), wrist bend and hand
+flips unchanged within a few degrees, elbow paths smooth. Repaired: any, become, bed, big, book, buy, class, clean, cold, computer, day, door, drive, evening, every, excuse_me, get, hard_solid, he_she, hour, key, learn, let, letter, little_small, mean, mean_meaning, meet_many_people, moment, money, more, most, move, old, parents, person, prefer, ready, restaurant, road, same, send, show_someone, slow, stop, table, tomorrow, use, water, week, when, which, why, world, year, you, your_yours; phase 1: not, dont, that, with, about, later, night, remember, worry, hope, whats_up, language, but.
+
+**Non-manual markers, now standard** (`nmm.py`): every sign has a reviewed face decision -- markers from the table or
+listed neutral; the build refuses a new sign without one. Markers follow the references (WH-question brows down and
+head slightly back; rhetorical WHAT with raised brows; negation head shake + slight frown; affirmation nod; mouth
+morphemes OO = small, CHA = big, TH in NOT-YET) and meaning-carrying faces for emotion / attitude signs, kept moderate
+(weights 0.2-0.6). They ease in just before the sign and out after it; signs authored with their own head movement keep
+it. Applied to 32 older clips and 16 phase-1 signs:
+- affirm: sure, yes, AGREE(v4)
+- careful: CAREFUL(v4)
+- cha: big
+- cold: cold
+- concern: PROBLEM(v4)
+- delight: beautiful, congratulations, WONDERFUL(v4)
+- dislike: bad, wrong
+- happy: happy, FUN(v4)
+- neg: no, NOT(v4), DONT_KNOW(v4), CANT(v4), DONT(v4), NOT_YET(v4), DISAGREE(v4)
+- oo: little_small
+- pleasant: bye, hello, like_affection_for, love, please, welcome, I_LOVE_YOU(v4)
+- polite: excuse_me, HOPE(v4)
+- sad: sad, sorry
+- th: NOT_YET(v4)
+- thanks: thank_you
+- tired: exhausted, tired
+- unsure: MAYBE(v4)
+- unwell: sick
+- wh: how, what, when, where, which, who, why, WHATS_UP(v4)
+- worry: WORRY(v4)
+- yn: what_rhetorical
+
+Everything else stays neutral (the hands carry the meaning). Sources: Lifeprint non-manual markers and negation pages,
+HandSpeak topics 72 / 73 / 95 / 192 (links only). The references give no intensity for emotion faces: review them.
+
+**Validation.** `vocab_v4.py check`: 1023 round-2 actions byte-identical; 82 upgraded with only arm / Neck / Head /
+morph channels changed. `compare` sheets (before / after, worst-clearance frame, front and side; face close-ups)
+looked at for every changed clip. Model-viewer (audit tool): the 123 changed or new clips 0 errors, 0 warnings.
+Audit tool: filter "changed in v4b (arms / face)", badge **v4b**.
+
+**Standard for every new sign** (so the same problems do not come back):
+1. author from a written reference; contact keys through `v4kit.feasible`; neutral-space hands ~30-35 cm in front;
+2. `vocab_v4.py verify`: no `key`, `metric`, `elbow high`, `body push` or `arm in body` flag;
+3. a face decision in `nmm.py` (markers or NEUTRAL);
+4. `sheet` (front, three-quarter, face, hand) and `compare` looked at;
+5. `build` + `check` (approved clips byte-identical except the listed upgrades) + model-viewer 0 / 0;
+6. your review in the audit tool, then `freeze` the approved signs.
+
 ## Next phases
 
 2. school + classroom, days, numbers (51), 3. college / university (21), 4. feelings, needs, actions (22),

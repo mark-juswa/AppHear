@@ -47,3 +47,20 @@ Columns (`tools/avatar_signs_v2/vocab_v4.py verify`): contact = worst error of a
 | LANGUAGE | language, languages | [ref](https://www.lifeprint.com/asl101/pages-signs/l/language.htm) | 0 | 0 | 22 | 20 | -0.20 |  |
 | VERY | very | [ref](https://www.lifeprint.com/asl101/pages-signs/v/very.htm) | 0 | 0 | 22 | 25 | -0.21 | Lifeprint names the handshape only; authored as V fingertips meeting, then arcing apart. |
 | BUT | but, however | [ref](https://www.handspeak.com/word/290/) | 0 | 0 | 23 | 21 | -0.20 |  |
+
+## v4b (2026-11-28): your review of phase 1
+
+35 OK (frozen as reviewed; 13 of them got an elbow-only repair and / or a face, hands unchanged). Reworked with the
+arm-clearance finishing pass and hands moved 4-5 cm forward:
+
+| Sign | Your note | Elbow / forearm clearance before -> after (cm) |
+|---|---|---|
+| AFTER | hands go through the body | -2.5 / -5.3 -> +6.7 / +6.6 |
+| AGREE | hands go through the body (both elbows) | -2.3 / -0.7 -> +6.2 / +7.1 |
+| ALSO | both hands go through the body | -5.7 / -3.4 -> +6.7 / +7.5 |
+| LAST | hand goes through the body | -1.3 / -6.9 -> +7.1 / +6.0 |
+| CAREFUL | elbows too tucked in | -0.9 / +1.3 -> +7.0 / +8.0 |
+| IX | arm to elbow too tucked in | -5.6 / +1.0 -> +6.5 / +8.7 |
+
+Faces (non-manual markers) added to phase-1 signs: see docs/avatar-vocab-v4.md (v4b). All need your review: audit tool
+filter "changed in v4b".

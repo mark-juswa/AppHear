@@ -70,6 +70,41 @@ class Appender:
         self.gltf['animations'].append({'name': name, 'channels': channels, 'samplers': samplers})
         return end
 
+    def replace_channels(self, rig, name, times, rotations, weights=None, mesh_node=None):
+        """Edits an existing animation in place: the rotation channel of each bone in `rotations` ({bone: (N, 4)})
+        and the morph weights ((N, k) or None) get new keyframes at `times`; every other channel keeps its data."""
+        anim = next(a for a in self.gltf['animations'] if a['name'] == name)
+        t = np.asarray(times, float)
+        nodes = {rig.index[b]: b for b in rotations}
+        done = set()
+        for ch in anim['channels']:
+            node, path = ch['target'].get('node'), ch['target']['path']
+            s = anim['samplers'][ch['sampler']]
+            if path == 'rotation' and node in nodes:
+                q = np.array([qnorm(x) for x in rotations[nodes[node]]])
+                for k in range(1, len(q)):
+                    if np.dot(q[k], q[k - 1]) < 0:
+                        q[k] = -q[k]
+                anim['samplers'].append({'input': self.times(t), 'output': self.accessor(q, 'VEC4'),
+                                         'interpolation': s.get('interpolation', 'LINEAR')})
+                ch['sampler'] = len(anim['samplers']) - 1
+                done.add(node)
+            elif path == 'weights' and weights is not None:
+                anim['samplers'].append({'input': self.times(t), 'output': self.accessor(np.asarray(weights).reshape(-1, 1),
+                                                                                       'SCALAR'), 'interpolation': 'LINEAR'})
+                ch['sampler'] = len(anim['samplers']) - 1
+                done.add('weights')
+        assert set(nodes) <= done, f'{name}: bones without a rotation channel'
+        if weights is not None and 'weights' not in done:
+            anim['samplers'].append({'input': self.times(t), 'output': self.accessor(np.asarray(weights).reshape(-1, 1),
+                                                                                   'SCALAR'), 'interpolation': 'LINEAR'})
+            anim['channels'].append({'sampler': len(anim['samplers']) - 1, 'target': {'node': mesh_node, 'path': 'weights'}})
+        used = sorted({ch['sampler'] for ch in anim['channels']})  # drop the replaced samplers (their data stays unused)
+        remap = {old: i for i, old in enumerate(used)}
+        anim['samplers'] = [anim['samplers'][i] for i in used]
+        for ch in anim['channels']:
+            ch['sampler'] = remap[ch['sampler']]
+
     def glb(self):
         self.gltf['buffers'] = [{'byteLength': len(_pad(self.bin))}]
         text = json.dumps(self.gltf, separators=(',', ':')).encode()

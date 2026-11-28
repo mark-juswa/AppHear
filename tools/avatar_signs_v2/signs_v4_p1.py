@@ -91,7 +91,7 @@ def ix():
     """Index points to the referent's place, off to the signer's right; a small push toward it."""
     S = Sign('ix')
     f, p = mix((FWD, 1), (RIGHT, 0.45), (DOWN, 0.25)), mix((DOWN, 1), (LEFT, 0.3))
-    a = H('1', (-0.11, 1.26, 0.28), f, p)
+    a = H('1', (-0.12, 1.27, 0.33), f, p)
     b = at(a, f=0.04)
     S.key(0, a).key(0.15, a).key(0.35, b).key(0.7, b)
     return S

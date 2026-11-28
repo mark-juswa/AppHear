@@ -87,8 +87,8 @@ def also():
     S = Sign('also')
 
     def k(x, gap):
-        R = H('1', (x - gap, 1.25, 0.28), mix((FWD, 1), (LEFT, 0.1)), mix((DOWN, 1), (LEFT, 0.3)))
-        L = H('1', (x + gap, 1.25, 0.28), mix((FWD, 1), (RIGHT, 0.1)), mix((DOWN, 1), (RIGHT, 0.3)))
+        R = H('1', (x - gap, 1.26, 0.33), mix((FWD, 1), (LEFT, 0.1)), mix((DOWN, 1), (LEFT, 0.3)))
+        L = H('1', (x + gap, 1.26, 0.33), mix((FWD, 1), (RIGHT, 0.1)), mix((DOWN, 1), (RIGHT, 0.3)))
         return R, L
     a, b, c, d = k(-0.06, 0.018), k(-0.03, 0.05), k(0.02, 0.05), k(0.04, 0.018)
     S.key(0, *b).key(0.2, *a).key(0.38, *b).key(0.58, *c).key(0.76, *d).key(1.05, *d)
@@ -163,7 +163,7 @@ def next_():
 def last():
     """I hands; the right little finger comes down and strikes off the tip of the left little finger."""
     S = Sign('last')
-    L = H('I', (0.03, 1.22, 0.28), mix((FWD, 1), (RIGHT, 0.3), (UP, 0.3)), mix((BACK, 0.4), (RIGHT, 1)))
+    L = H('I', (0.03, 1.24, 0.33), mix((FWD, 1), (RIGHT, 0.3), (UP, 0.3)), mix((BACK, 0.4), (RIGHT, 1)))
     tipL = np.asarray(L.at) + mix((FWD, 1), (RIGHT, 0.3), (UP, 0.3)) * 0.075 + np.array([0, 0.03, 0])
     f, p = mix((FWD, 1), (LEFT, 0.2), (UP, 0.2)), mix((LEFT, 1), (BACK, 0.3))
     hi = H('I', tipL + (0, 0.07, 0.0), f, p, tip='Pinky4')
@@ -192,7 +192,7 @@ def after():
     """Left flat hand palm down, fingers right; the right flat hand, little-finger edge down, slides forward over the
     back of the left hand and off its fingers."""
     S = Sign('after')
-    L = H('flat', (0.06, 1.20, 0.28), mix((RIGHT, 1), (FWD, 0.4)), DOWN)
+    L = H('flat', (0.06, 1.23, 0.33), mix((RIGHT, 1), (FWD, 0.4)), DOWN)
     f, p = mix((FWD, 1), (LEFT, 0.2)), mix((LEFT, 1), (DOWN, 0.15))
     a = H('flat', palm(L, 0.04) + (0.0, 0.02, -0.035), f, p)
     b = H('flat', palm(L, 0.04) + (-0.02, 0.025, 0.11), f, p)
@@ -232,8 +232,8 @@ def agree():
     S = Sign('agree')
     head = F(H('1', P('temple', -0.005, 0.0, 0.015), mix((LEFT, 1), (UP, 0.4), (FWD, 0.2)), mix((BACK, 1), (LEFT, 0.2)),
                tip='Index4'))
-    R1, L1 = pair('1', 0.018, 1.24, 0.30, mix((FWD, 1), (LEFT, 0.05)), mix((DOWN, 1), (LEFT, 0.3)))
-    Lw = H('1', (0.07, 1.24, 0.30), mix((FWD, 1), (RIGHT, 0.05)), mix((DOWN, 1), (RIGHT, 0.3)))
+    R1, L1 = pair('1', 0.018, 1.26, 0.34, mix((FWD, 1), (LEFT, 0.05)), mix((DOWN, 1), (LEFT, 0.3)))
+    Lw = H('1', (0.07, 1.26, 0.34), mix((FWD, 1), (RIGHT, 0.05)), mix((DOWN, 1), (RIGHT, 0.3)))
     S.key(0, at(head, x=-0.03), Lw).key(0.2, head, Lw).key(0.3, head, Lw).key(0.75, R1, L1, head=(8, 0, 0))
     S.key(0.95, R1, L1, head=(0, 0, 0)).key(1.15, R1, L1, head=(7, 0, 0)).key(1.4, R1, L1)
     return S
@@ -308,8 +308,8 @@ def worry():
 def careful():
     """K hands, right stacked on the left; the right taps down on the left twice."""
     S = Sign('careful')
-    L = H('K', (0.02, 1.21, 0.30), mix((FWD, 1), (RIGHT, 0.3)), mix((RIGHT, 1), (DOWN, 0.2)))
-    on = H('K', (-0.02, 1.255, 0.30), mix((FWD, 1), (LEFT, 0.3)), mix((LEFT, 1), (DOWN, 0.2)))
+    L = H('K', (0.02, 1.23, 0.34), mix((FWD, 1), (RIGHT, 0.3)), mix((RIGHT, 1), (DOWN, 0.2)))
+    on = H('K', (-0.02, 1.275, 0.34), mix((FWD, 1), (LEFT, 0.3)), mix((LEFT, 1), (DOWN, 0.2)))
     up = at(on, y=0.045)
     S.key(0, up, L).key(0.2, on, L).key(0.38, up, L).key(0.56, on, L).key(0.9, on, L)
     return S

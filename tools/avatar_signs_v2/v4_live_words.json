@@ -1,0 +1,933 @@
+{
+ "note": "Live word clips of the Original character in the round-2 GLB (sha 33cee630): sign id -> action. vocab_v4.py build repairs their arms (elbow only) and adds their non-manual markers (nmm.py).",
+ "clips": [
+  {
+   "id": "afternoon",
+   "animation": "SIGN_AFTERNOON_V3"
+  },
+  {
+   "id": "again",
+   "animation": "SIGN_AGAIN_HUMAN_RETARGETED_PREVIEW_V3"
+  },
+  {
+   "id": "all",
+   "animation": "SIGN_ALL"
+  },
+  {
+   "id": "any",
+   "animation": "SIGN_ANY_V3"
+  },
+  {
+   "id": "ask",
+   "animation": "SIGN_ASK_V3"
+  },
+  {
+   "id": "baby",
+   "animation": "SIGN_BABY_V3"
+  },
+  {
+   "id": "bad",
+   "animation": "SIGN_BAD_V3"
+  },
+  {
+   "id": "bag",
+   "animation": "SIGN_BAG_V3"
+  },
+  {
+   "id": "be",
+   "animation": "SIGN_BE_V3"
+  },
+  {
+   "id": "beautiful",
+   "animation": "SIGN_BEAUTIFUL_V3"
+  },
+  {
+   "id": "become",
+   "animation": "SIGN_BECOME_V3"
+  },
+  {
+   "id": "bed",
+   "animation": "SIGN_BED_V3"
+  },
+  {
+   "id": "begin",
+   "animation": "SIGN_BEGIN_V3"
+  },
+  {
+   "id": "best",
+   "animation": "SIGN_BEST_HUMAN_RETARGETED_PREVIEW_V3"
+  },
+  {
+   "id": "better",
+   "animation": "SIGN_BETTER_HUMAN_RETARGETED_PREVIEW_V3"
+  },
+  {
+   "id": "big",
+   "animation": "SIGN_BIG_V3"
+  },
+  {
+   "id": "book",
+   "animation": "SIGN_BOOK_V3"
+  },
+  {
+   "id": "boss",
+   "animation": "SIGN_BOSS_V3"
+  },
+  {
+   "id": "brother",
+   "animation": "SIGN_BROTHER_V3"
+  },
+  {
+   "id": "busy",
+   "animation": "SIGN_BUSY"
+  },
+  {
+   "id": "buy",
+   "animation": "SIGN_BUY_V3"
+  },
+  {
+   "id": "bye",
+   "animation": "SIGN_BYE"
+  },
+  {
+   "id": "call",
+   "animation": "SIGN_CALL_V3"
+  },
+  {
+   "id": "call_someones_name",
+   "animation": "SIGN_CALL__TO_CALL_SOMEONE_S_NAME_V3"
+  },
+  {
+   "id": "car",
+   "animation": "SIGN_CAR_V3"
+  },
+  {
+   "id": "chair",
+   "animation": "SIGN_CHAIR_V3"
+  },
+  {
+   "id": "child",
+   "animation": "SIGN_CHILD_V3"
+  },
+  {
+   "id": "city",
+   "animation": "SIGN_CITY_V3"
+  },
+  {
+   "id": "class",
+   "animation": "SIGN_CLASS_HUMAN_RETARGETED_PREVIEW_V3"
+  },
+  {
+   "id": "clean",
+   "animation": "SIGN_CLEAN_V3"
+  },
+  {
+   "id": "close",
+   "animation": "SIGN_CLOSE_V3"
+  },
+  {
+   "id": "clothes",
+   "animation": "SIGN_CLOTHES_V3"
+  },
+  {
+   "id": "cold",
+   "animation": "SIGN_COLD_V3"
+  },
+  {
+   "id": "come",
+   "animation": "SIGN_COME_V3"
+  },
+  {
+   "id": "computer",
+   "animation": "SIGN_COMPUTER_V3"
+  },
+  {
+   "id": "congratulations",
+   "animation": "SIGN_CONGRATULATIONS"
+  },
+  {
+   "id": "cook",
+   "animation": "SIGN_COOK_V3"
+  },
+  {
+   "id": "country",
+   "animation": "SIGN_COUNTRY_V3"
+  },
+  {
+   "id": "day",
+   "animation": "SIGN_DAY_V3"
+  },
+  {
+   "id": "deaf",
+   "animation": "SIGN_DEAF_HUMAN_AUTHORED_PREVIEW"
+  },
+  {
+   "id": "different",
+   "animation": "SIGN_DIFFERENT"
+  },
+  {
+   "id": "divorce",
+   "animation": "SIGN_DIVORCE_HUMAN_RETARGETED_PREVIEW"
+  },
+  {
+   "id": "do",
+   "animation": "SIGN_DO_V3"
+  },
+  {
+   "id": "door",
+   "animation": "SIGN_DOOR_V3"
+  },
+  {
+   "id": "drink",
+   "animation": "SIGN_DRINK_V3"
+  },
+  {
+   "id": "drive",
+   "animation": "SIGN_DRIVE_V3"
+  },
+  {
+   "id": "easy",
+   "animation": "SIGN_EASY_V3"
+  },
+  {
+   "id": "eat",
+   "animation": "SIGN_EAT_V3"
+  },
+  {
+   "id": "evening",
+   "animation": "SIGN_EVENING_V3"
+  },
+  {
+   "id": "every",
+   "animation": "SIGN_EVERY_V3"
+  },
+  {
+   "id": "excuse_me",
+   "animation": "SIGN_EXCUSE_ME_V3"
+  },
+  {
+   "id": "exhausted",
+   "animation": "SIGN_EXHAUSTED_V3"
+  },
+  {
+   "id": "family",
+   "animation": "SIGN_FAMILY_V3"
+  },
+  {
+   "id": "fast",
+   "animation": "SIGN_FAST_V3"
+  },
+  {
+   "id": "father",
+   "animation": "SIGN_FATHER_V3"
+  },
+  {
+   "id": "feel",
+   "animation": "SIGN_FEEL"
+  },
+  {
+   "id": "few",
+   "animation": "SIGN_FEW_V3"
+  },
+  {
+   "id": "find",
+   "animation": "SIGN_FIND_V3"
+  },
+  {
+   "id": "fingerspell",
+   "animation": "SIGN_FINGERSPELL_HUMAN_RETARGETED_PREVIEW_V3"
+  },
+  {
+   "id": "finish",
+   "animation": "SIGN_FINISH_HUMAN_AUTHORED_PREVIEW_V3"
+  },
+  {
+   "id": "free",
+   "animation": "SIGN_FREE"
+  },
+  {
+   "id": "friend",
+   "animation": "SIGN_FRIEND_V3"
+  },
+  {
+   "id": "from",
+   "animation": "SIGN_FROM_HUMAN_RETARGETED_PREVIEW_V3"
+  },
+  {
+   "id": "get",
+   "animation": "SIGN_GET_V3"
+  },
+  {
+   "id": "give",
+   "animation": "SIGN_GIVE_V3"
+  },
+  {
+   "id": "go",
+   "animation": "SIGN_GO_V3"
+  },
+  {
+   "id": "good",
+   "animation": "SIGN_GOOD_V3"
+  },
+  {
+   "id": "grandma",
+   "animation": "SIGN_GRANDMA_HUMAN_RETARGETED_PREVIEW_V3"
+  },
+  {
+   "id": "grandpa",
+   "animation": "SIGN_GRANDPA_HUMAN_RETARGETED_PREVIEW_V3"
+  },
+  {
+   "id": "grow_up",
+   "animation": "SIGN_GROW_UP_HUMAN_RETARGETED_PREVIEW"
+  },
+  {
+   "id": "happy",
+   "animation": "SIGN_HAPPY_V3"
+  },
+  {
+   "id": "hard",
+   "animation": "SIGN_HARD_V3"
+  },
+  {
+   "id": "hard_solid",
+   "animation": "SIGN_HARD__SOLID_V3"
+  },
+  {
+   "id": "have",
+   "animation": "SIGN_HAVE_V3"
+  },
+  {
+   "id": "he_she",
+   "animation": "SIGN_HE_V3"
+  },
+  {
+   "id": "hear",
+   "animation": "SIGN_HEAR_V3"
+  },
+  {
+   "id": "hearing",
+   "animation": "SIGN_HEARING_HUMAN_AUTHORED_PREVIEW_V3"
+  },
+  {
+   "id": "hello",
+   "animation": "SIGN_HELLO_V3"
+  },
+  {
+   "id": "help",
+   "animation": "SIGN_HELP_V3"
+  },
+  {
+   "id": "here",
+   "animation": "SIGN_HERE_HUMAN_RETARGETED_PREVIEW_V3"
+  },
+  {
+   "id": "home",
+   "animation": "SIGN_HOME_V3"
+  },
+  {
+   "id": "hospital",
+   "animation": "SIGN_HOSPITAL_V3"
+  },
+  {
+   "id": "hot",
+   "animation": "SIGN_HOT_V3"
+  },
+  {
+   "id": "hour",
+   "animation": "SIGN_HOUR_V3"
+  },
+  {
+   "id": "house",
+   "animation": "SIGN_HOUSE_V3"
+  },
+  {
+   "id": "how",
+   "animation": "SIGN_HOW_V3"
+  },
+  {
+   "id": "hungry",
+   "animation": "SIGN_HUNGRY_HUMAN_AUTHORED_PREVIEW_V3"
+  },
+  {
+   "id": "husband",
+   "animation": "SIGN_HUSBAND_V3"
+  },
+  {
+   "id": "i_me",
+   "animation": "SIGN_I_V3"
+  },
+  {
+   "id": "important",
+   "animation": "SIGN_IMPORTANT_V3"
+  },
+  {
+   "id": "in",
+   "animation": "SIGN_IN_V3"
+  },
+  {
+   "id": "keep",
+   "animation": "SIGN_KEEP"
+  },
+  {
+   "id": "keep_preserve",
+   "animation": "SIGN_KEEP__PRESERVE_V3"
+  },
+  {
+   "id": "key",
+   "animation": "SIGN_KEY_V3"
+  },
+  {
+   "id": "know",
+   "animation": "SIGN_KNOW_V3"
+  },
+  {
+   "id": "lady_woman",
+   "animation": "SIGN_WOMAN_V3"
+  },
+  {
+   "id": "learn",
+   "animation": "SIGN_LEARN_HUMAN_AUTHORED_PREVIEW_V3"
+  },
+  {
+   "id": "leave",
+   "animation": "SIGN_LEAVE"
+  },
+  {
+   "id": "let",
+   "animation": "SIGN_LET_V3"
+  },
+  {
+   "id": "letter",
+   "animation": "SIGN_LETTER_V3"
+  },
+  {
+   "id": "letter_mail",
+   "animation": "SIGN_LETTER__MAIL_V3"
+  },
+  {
+   "id": "like_affection_for",
+   "animation": "SIGN_LIKE_V3"
+  },
+  {
+   "id": "listen",
+   "animation": "SIGN_LISTEN_V3"
+  },
+  {
+   "id": "little_small",
+   "animation": "SIGN_LITTLE_V3"
+  },
+  {
+   "id": "live",
+   "animation": "SIGN_LIVE_V3"
+  },
+  {
+   "id": "look",
+   "animation": "SIGN_LOOK_V3"
+  },
+  {
+   "id": "love",
+   "animation": "SIGN_LOVE_V3"
+  },
+  {
+   "id": "make",
+   "animation": "SIGN_MAKE"
+  },
+  {
+   "id": "male_boy",
+   "animation": "SIGN_GUY_V3"
+  },
+  {
+   "id": "man",
+   "animation": "SIGN_MAN_V3"
+  },
+  {
+   "id": "many",
+   "animation": "SIGN_MANY_V3"
+  },
+  {
+   "id": "mean",
+   "animation": "SIGN_MEAN_V3"
+  },
+  {
+   "id": "mean_meaning",
+   "animation": "SIGN_MEAN__MEANING_OR_DEFINITION_OF_SOMETHING_V3"
+  },
+  {
+   "id": "meet",
+   "animation": "SIGN_MEET"
+  },
+  {
+   "id": "meet_many_people",
+   "animation": "SIGN_MEET__TO_MEET_MANY_PEOPLE_V3"
+  },
+  {
+   "id": "minute",
+   "animation": "SIGN_MINUTE"
+  },
+  {
+   "id": "moment",
+   "animation": "SIGN_MOMENT_V3"
+  },
+  {
+   "id": "money",
+   "animation": "SIGN_MONEY_V3"
+  },
+  {
+   "id": "month",
+   "animation": "SIGN_MONTH_V3"
+  },
+  {
+   "id": "more",
+   "animation": "SIGN_MORE_V3"
+  },
+  {
+   "id": "morning",
+   "animation": "SIGN_MORNING_V3"
+  },
+  {
+   "id": "most",
+   "animation": "SIGN_MOST_V3"
+  },
+  {
+   "id": "mother",
+   "animation": "SIGN_MOTHER_V3"
+  },
+  {
+   "id": "move",
+   "animation": "SIGN_MOVE_V3"
+  },
+  {
+   "id": "move_new_location",
+   "animation": "SIGN_MOVE__TO_MOVE_TO_NEW_LOCATION_V3"
+  },
+  {
+   "id": "much",
+   "animation": "SIGN_MUCH_V3"
+  },
+  {
+   "id": "must",
+   "animation": "SIGN_MUST_HUMAN_RETARGETED_PREVIEW_V3"
+  },
+  {
+   "id": "my_mine",
+   "animation": "SIGN_MY_V3"
+  },
+  {
+   "id": "name",
+   "animation": "SIGN_CALL__TO_CALL_SOMEONE_S_NAME_V3"
+  },
+  {
+   "id": "need",
+   "animation": "SIGN_NEED_V3"
+  },
+  {
+   "id": "neighbor",
+   "animation": "SIGN_NEIGHBOR_V3"
+  },
+  {
+   "id": "new",
+   "animation": "SIGN_NEW_V3"
+  },
+  {
+   "id": "no",
+   "animation": "SIGN_NO_V3"
+  },
+  {
+   "id": "now",
+   "animation": "SIGN_NOW_HUMAN_AUTHORED_PREVIEW"
+  },
+  {
+   "id": "office",
+   "animation": "SIGN_OFFICE"
+  },
+  {
+   "id": "ok",
+   "animation": "SIGN_OK"
+  },
+  {
+   "id": "old",
+   "animation": "SIGN_OLD_V3"
+  },
+  {
+   "id": "open",
+   "animation": "SIGN_OPEN_V3"
+  },
+  {
+   "id": "our",
+   "animation": "SIGN_OUR_V3"
+  },
+  {
+   "id": "paper",
+   "animation": "SIGN_PAPER_V3"
+  },
+  {
+   "id": "parents",
+   "animation": "SIGN_PARENTS_HUMAN_RETARGETED_PREVIEW_V3"
+  },
+  {
+   "id": "pay",
+   "animation": "SIGN_PAY_V3"
+  },
+  {
+   "id": "pay_someone",
+   "animation": "SIGN_PAY__TO_PAY_SOMEONE_V3"
+  },
+  {
+   "id": "people",
+   "animation": "SIGN_PEOPLE_V3"
+  },
+  {
+   "id": "person",
+   "animation": "SIGN_PERSON_V3"
+  },
+  {
+   "id": "phone",
+   "animation": "SIGN_PHONE_V3"
+  },
+  {
+   "id": "play",
+   "animation": "SIGN_PLAY_V3"
+  },
+  {
+   "id": "play_game",
+   "animation": "SIGN_PLAY__TO_PLAY_A_GAME_V3"
+  },
+  {
+   "id": "please",
+   "animation": "SIGN_PLEASE_V3"
+  },
+  {
+   "id": "prefer",
+   "animation": "SIGN_PREFER_HUMAN_RETARGETED_PREVIEW_V3"
+  },
+  {
+   "id": "rain",
+   "animation": "SIGN_RAIN_HUMAN_AUTHORED_PREVIEW"
+  },
+  {
+   "id": "read",
+   "animation": "SIGN_READ_V3"
+  },
+  {
+   "id": "ready",
+   "animation": "SIGN_READY_V3"
+  },
+  {
+   "id": "restaurant",
+   "animation": "SIGN_RESTAURANT_V3"
+  },
+  {
+   "id": "right",
+   "animation": "SIGN_RIGHT_V3"
+  },
+  {
+   "id": "right_direction",
+   "animation": "SIGN_RIGHT__DIRECTION_V3"
+  },
+  {
+   "id": "road",
+   "animation": "SIGN_ROAD_V3"
+  },
+  {
+   "id": "room",
+   "animation": "SIGN_ROOM_V3"
+  },
+  {
+   "id": "run",
+   "animation": "SIGN_RUN_V3"
+  },
+  {
+   "id": "sad",
+   "animation": "SIGN_SAD_V3"
+  },
+  {
+   "id": "same",
+   "animation": "SIGN_SAME_V3"
+  },
+  {
+   "id": "school",
+   "animation": "SIGN_SCHOOL_V3"
+  },
+  {
+   "id": "see",
+   "animation": "SIGN_SEE_V3"
+  },
+  {
+   "id": "seem",
+   "animation": "SIGN_SEEM_V3"
+  },
+  {
+   "id": "sell",
+   "animation": "SIGN_SELL_V3"
+  },
+  {
+   "id": "send",
+   "animation": "SIGN_SEND_V3"
+  },
+  {
+   "id": "shoes",
+   "animation": "SIGN_SHOES_V3"
+  },
+  {
+   "id": "shop",
+   "animation": "SIGN_SHOP__GOING_TO_STORE_TO_BUY_GOODS_V3"
+  },
+  {
+   "id": "show_someone",
+   "animation": "SIGN_SHOW__TO_SHOW_SOMEONE_V3"
+  },
+  {
+   "id": "sick",
+   "animation": "SIGN_SICK_V3"
+  },
+  {
+   "id": "single",
+   "animation": "SIGN_SINGLE_HUMAN_RETARGETED_PREVIEW_V3"
+  },
+  {
+   "id": "sister",
+   "animation": "SIGN_SISTER_V3"
+  },
+  {
+   "id": "sit",
+   "animation": "SIGN_SIT_V3"
+  },
+  {
+   "id": "sleep",
+   "animation": "SIGN_SLEEP_V3"
+  },
+  {
+   "id": "slow",
+   "animation": "SIGN_SLOW_V3"
+  },
+  {
+   "id": "so_so",
+   "animation": "SIGN_SO_SO_HUMAN_RETARGETED_PREVIEW_V3"
+  },
+  {
+   "id": "some",
+   "animation": "SIGN_SOME"
+  },
+  {
+   "id": "sorry",
+   "animation": "SIGN_SORRY_V3"
+  },
+  {
+   "id": "speak",
+   "animation": "SIGN_SPEAK_V3"
+  },
+  {
+   "id": "stay",
+   "animation": "SIGN_STAY_V3"
+  },
+  {
+   "id": "stop",
+   "animation": "SIGN_STOP_HUMAN_AUTHORED_PREVIEW_V3"
+  },
+  {
+   "id": "store_save",
+   "animation": "SIGN_STORE__TO_SAVE_V3"
+  },
+  {
+   "id": "strong",
+   "animation": "SIGN_STRONG_V3"
+  },
+  {
+   "id": "student",
+   "animation": "SIGN_STUDENT_V3"
+  },
+  {
+   "id": "sure",
+   "animation": "SIGN_SURE_V3"
+  },
+  {
+   "id": "table",
+   "animation": "SIGN_TABLE_V3"
+  },
+  {
+   "id": "take",
+   "animation": "SIGN_TAKE_V3"
+  },
+  {
+   "id": "teacher",
+   "animation": "SIGN_TEACHER"
+  },
+  {
+   "id": "tell",
+   "animation": "SIGN_TELL_V3"
+  },
+  {
+   "id": "thank_you",
+   "animation": "SIGN_THANKS_V3"
+  },
+  {
+   "id": "them",
+   "animation": "SIGN_THEM_V3"
+  },
+  {
+   "id": "thing",
+   "animation": "SIGN_THING_V3"
+  },
+  {
+   "id": "think",
+   "animation": "SIGN_THINK_V3"
+  },
+  {
+   "id": "time",
+   "animation": "SIGN_TIME_V3"
+  },
+  {
+   "id": "tired",
+   "animation": "SIGN_TIRED_HUMAN_AUTHORED_PREVIEW_V3"
+  },
+  {
+   "id": "today",
+   "animation": "SIGN_TODAY"
+  },
+  {
+   "id": "tomorrow",
+   "animation": "SIGN_TOMORROW_V3"
+  },
+  {
+   "id": "try",
+   "animation": "SIGN_TRY_V3"
+  },
+  {
+   "id": "turn",
+   "animation": "SIGN_TURN"
+  },
+  {
+   "id": "turn_around",
+   "animation": "SIGN_TURN__TURN_AROUND_V3"
+  },
+  {
+   "id": "understand",
+   "animation": "SIGN_UNDERSTAND_HUMAN_AUTHORED_PREVIEW_V3"
+  },
+  {
+   "id": "us",
+   "animation": "SIGN_US_V3"
+  },
+  {
+   "id": "use",
+   "animation": "SIGN_USE_V3"
+  },
+  {
+   "id": "visit",
+   "animation": "SIGN_VISIT_V3"
+  },
+  {
+   "id": "wait",
+   "animation": "SIGN_WAIT_V3"
+  },
+  {
+   "id": "wake",
+   "animation": "SIGN_WAKE_V3"
+  },
+  {
+   "id": "walk",
+   "animation": "SIGN_WALK_V3"
+  },
+  {
+   "id": "want",
+   "animation": "SIGN_WANT_V3"
+  },
+  {
+   "id": "wash",
+   "animation": "SIGN_WASH_V3"
+  },
+  {
+   "id": "watch",
+   "animation": "SIGN_WATCH_V3"
+  },
+  {
+   "id": "water",
+   "animation": "SIGN_WATER_V3"
+  },
+  {
+   "id": "week",
+   "animation": "SIGN_WEEK_V3"
+  },
+  {
+   "id": "welcome",
+   "animation": "SIGN_WELCOME_V3"
+  },
+  {
+   "id": "what",
+   "animation": "SIGN_WHAT_V3"
+  },
+  {
+   "id": "what_rhetorical",
+   "animation": "SIGN_WHAT__RHETORICAL_WHAT_V3"
+  },
+  {
+   "id": "when",
+   "animation": "SIGN_WHEN_V3"
+  },
+  {
+   "id": "where",
+   "animation": "SIGN_WHERE_V2"
+  },
+  {
+   "id": "which",
+   "animation": "SIGN_WHICH_V3"
+  },
+  {
+   "id": "who",
+   "animation": "SIGN_WHO_V3"
+  },
+  {
+   "id": "why",
+   "animation": "SIGN_WHY_V3"
+  },
+  {
+   "id": "wife",
+   "animation": "SIGN_WIFE_V3"
+  },
+  {
+   "id": "window",
+   "animation": "SIGN_WINDOW_V3"
+  },
+  {
+   "id": "work",
+   "animation": "SIGN_WORK_V3"
+  },
+  {
+   "id": "world",
+   "animation": "SIGN_WORLD_V3"
+  },
+  {
+   "id": "write",
+   "animation": "SIGN_WRITE_V3"
+  },
+  {
+   "id": "wrong",
+   "animation": "SIGN_WRONG_V3"
+  },
+  {
+   "id": "year",
+   "animation": "SIGN_YEAR_V3"
+  },
+  {
+   "id": "yes",
+   "animation": "SIGN_YES_V3"
+  },
+  {
+   "id": "yesterday",
+   "animation": "SIGN_YESTERDAY_V3"
+  },
+  {
+   "id": "you",
+   "animation": "SIGN_YOU_HUMAN_RETARGETED_PREVIEW_V3"
+  },
+  {
+   "id": "you_all",
+   "animation": "SIGN_YOU_ALL_HUMAN_RETARGETED_PREVIEW_V3"
+  },
+  {
+   "id": "your_yours",
+   "animation": "SIGN_YOUR_V3"
+  }
+ ]
+}

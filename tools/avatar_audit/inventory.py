@@ -83,11 +83,25 @@ def main(out_dir):
             c['status'] = 'replaced-v3'
             c['note'] = 'before v3 (audit 2026-11-27); ' + c['note']
 
+    # v4b (vocab_v4.py build, 2026-11-28 review fixes): existing clips with an elbow-only arm repair and / or non-manual
+    # markers keep their names; they are tagged so the review can find them
+    for u in v2.get('upgradesV4', []):
+        for c in clips:
+            if c['character'] == 'original' and c['animation'] == u['animationName']:
+                parts = (['arms clear of the body'] if u['armRepairMm'] else []) + (['face: ' + ', '.join(u['nmm'])] if u['nmm'] else [])
+                c['upgrade'] = '; '.join(parts)
+                c['note'] = (c['note'] + '; ' if c['note'] else '') + 'v4b: ' + c['upgrade']
+    REWORKED = {'after', 'agree', 'also', 'last', 'careful', 'ix'}  # rebuilt after the v4 review
+
     # vocabulary v4 (vocab_v4.py build): new authored signs, added to the same GLB
     for w in v2.get('wordsV4', []):
         add('original', 'word', w['id'], w['english'], w['animationName'], w['durationMs'], 'active-v4',
             f"new v4 ({' '.join(w['gloss'])}): {w['meaning']}")
         clips[-1]['ref'] = w['reference']
+        parts = (['reworked after your review'] if w['id'] in REWORKED else []) +             (['arms clear of the body'] if w.get('armRepairMm') else []) + (['face: ' + ', '.join(w['nmm'])] if w.get('nmm') else [])
+        if parts:
+            clips[-1]['upgrade'] = '; '.join(parts)
+            clips[-1]['note'] += '; v4b: ' + clips[-1]['upgrade']
 
     # ---------------------------------------------------------------- New
     vnext = load(os.path.join(VNEXT, 'manifest.json'))

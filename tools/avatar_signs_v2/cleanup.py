@@ -14,7 +14,9 @@ The fix keeps the captured sign (its path, timing and handshapes) and changes on
 4. thumb joints without roll about their own bone, bend limited;
 5. hands pushed out of the torso / head and apart when they pass through each other (arm IK, smooth offsets);
 6. the capture idle is cut: the clip starts in the app's rest pose, blends into the sign as it begins and back to
-   rest as it ends.
+   rest as it ends;
+7. (v4 review, 2026-11-28) elbows and forearms kept clear of the torso: the elbow choice scores the clearance against
+   the avatar's own torso outline, and clear_arms swings an elbow still in the body (hands unchanged).
 """
 import numpy as np
 from scipy.signal import butter, filtfilt, medfilt
@@ -334,6 +336,10 @@ def natural_elbow(rig, Q, side, wrist, hand_w, elbow_orig, fc=2.5):
         cost += np.maximum(mirror * (E[:, 0]) + 0.10, 0) * 300            # elbow across the body midline
         cost += np.maximum(S[k, 2] - 0.12 - E[:, 2], 0) * 300              # elbow far behind the back
         cost += np.degrees(np.abs(np.angle(np.exp(1j * phis)))) * 0.25     # stay near the captured elbow
+        if TORSO.get('slices'):  # v4 review: elbow / forearm kept clear of the torso (no tucked or buried elbows)
+            de = torso_distance(E)
+            df = np.min([torso_distance(E + (wrist[k] - E) * s) for s in (0.25, 0.5, 0.75)], 0)
+            cost += np.maximum(ELBOW_CLEAR - de, 0) * ARM_W + np.maximum(FOREARM_CLEAR - df, 0) * ARM_W
         best[k] = phis[int(np.argmin(cost))]
     best = lowpass(np.unwrap(best), fc)
     return C0 + hh[:, None] * (np.cos(best)[:, None] * u1 + np.sin(best)[:, None] * u2)
@@ -444,6 +450,8 @@ def final_smooth(Q, fc=6.0):
 
 def clean_clip(gltf, binary, rig, name, mesh, **kw):
     times, Q, W = sample(gltf, binary, rig, name)
+    if ARM_CLEARANCE:
+        use_torso(rig, mesh)
     Q2 = smooth_pose(rig, Q, **kw)
     t, Q3, W3, info = retime(rig, times, Q2, W)
     Q3, info['pushedOutMm'] = resolve_body(rig, Q3, mesh)
@@ -537,6 +545,171 @@ def body_model(rig, mesh):
         model.append((b, local))
     _BODY[id(rig)] = model
     return model
+
+
+# ---------------------------------------------------------------- arms vs torso (v4 review: "elbows go through the body",
+# "elbows too tucked in"): the elbow choice only looked at the wrist, and the body check only at the hands, so with the
+# hands near the midline the hanging elbow sat inside the waist and the forearm came out of the torso.
+ARM_CLEARANCE = True  # v4 review fix; False reproduces the round-2 finishing exactly
+TORSO = {}          # 'slices': {y index: (ConvexHull equations in x, z)}, set by use_torso()
+TORSO_STEP = 0.01   # m between horizontal slices
+TORSO_BINS = 72     # outline resolution (5 deg)
+ELBOW_CLEAR = 0.07    # wanted elbow-joint distance to the torso surface (rest pose, arms hanging free: 0.089)
+FOREARM_CLEAR = 0.045  # wanted forearm-axis distance to the torso surface (forearm radius ~0.03 + a gap)
+ARM_W = 4000.0          # elbow cost per metre short of the wanted clearance (wrist cost: 40 per wrist-limit unit)
+
+
+def use_torso(rig, mesh):
+    """Torso / neck / head cross-sections of the avatar mesh (bind pose) for arm clearance; cached per rig."""
+    key = id(rig)
+    if TORSO.get('key') == key:
+        return TORSO['slices']
+    model = body_model(rig, mesh)
+    wr, wp = rig.world({})
+    cloud = np.concatenate([np.array([qrot(wr[rig.index[b]], v) for v in loc]) + wp[rig.index[b]] for b, loc in model])
+    # radial outline per slice (not a convex hull: the hollow between the chest and the side, where an arm rests,
+    # must count as outside)
+    slices = {}
+    for k in range(int(0.9 / TORSO_STEP), int(1.75 / TORSO_STEP)):
+        y = k * TORSO_STEP
+        sl = cloud[np.abs(cloud[:, 1] - y) < TORSO_STEP][:, [0, 2]]
+        if len(sl) < 12:
+            continue
+        c = np.array([0.0, sl[:, 1].mean()])  # the body is symmetric about x = 0
+        ang = np.arctan2(sl[:, 1] - c[1], sl[:, 0] - c[0])
+        rad = np.linalg.norm(sl - c, axis=1)
+        bins = ((ang + np.pi) / (2 * np.pi) * TORSO_BINS).astype(int) % TORSO_BINS
+        r = np.full(TORSO_BINS, np.nan)
+        for i in range(TORSO_BINS):
+            if (bins == i).any():
+                r[i] = rad[bins == i].max()
+        good = ~np.isnan(r)
+        if good.sum() < TORSO_BINS // 2:
+            continue
+        idx = np.arange(TORSO_BINS)
+        r = np.interp(idx, idx[good], r[good], period=TORSO_BINS)
+        slices[k] = (c, r)
+    ks = sorted(slices)
+    for k in range(ks[0], ks[-1] + 1):  # a thin slice with too few points takes its neighbour's outline
+        if k not in slices:
+            slices[k] = slices[min(ks, key=lambda j: abs(j - k))]
+    TORSO.update(key=key, slices=slices)
+    return slices
+
+
+def torso_distance(P):
+    """Signed horizontal distance (m) of points (M, 3) from the torso surface at their height: < 0 inside, large
+    outside (no slice there). Needs use_torso() first; without it every point counts as far outside."""
+    P = np.atleast_2d(P)
+    out = np.full(len(P), 1.0)
+    slices = TORSO.get('slices')
+    if not slices:
+        return out
+    ks = np.round(P[:, 1] / TORSO_STEP).astype(int)
+    for k in np.unique(ks):
+        sl = slices.get(int(k))
+        if sl is None:
+            continue
+        c, r = sl
+        sel = ks == k
+        v = P[sel][:, [0, 2]] - c
+        ang = np.arctan2(v[:, 1], v[:, 0])
+        f = (ang + np.pi) / (2 * np.pi) * TORSO_BINS - 0.5
+        i0 = np.floor(f).astype(int) % TORSO_BINS
+        w = f - np.floor(f)
+        rr = r[i0] * (1 - w) + r[(i0 + 1) % TORSO_BINS] * w
+        out[sel] = np.linalg.norm(v, axis=1) - rr   # radial distance to the outline (< 0 inside)
+    return out
+
+
+def arm_clearance(rig, Q, n, side):
+    """Per frame: (elbow distance to the torso, smallest forearm-axis distance), metres."""
+    _, wp = fk(rig, Q, n, [f'{side}ForeArm', f'{side}Hand'])
+    E, W = wp[f'{side}ForeArm'], wp[f'{side}Hand']
+    de = torso_distance(E)
+    df = np.min([torso_distance(E + (W - E) * s) for s in (0.25, 0.5, 0.75)], 0)
+    return de, df
+
+
+def _hand_on_body(rig, Q, n, side, near=0.03):
+    """Per frame: a hand point within `near` of the torso / head surface (an intended body contact)."""
+    names = [f'{side}{p}' for p in ('Hand', 'HandMiddle1', 'HandIndex4', 'HandMiddle4', 'HandThumb4', 'HandPinky4')]
+    _, wp = fk(rig, Q, n, names)
+    return np.min([torso_distance(wp[nm]) for nm in names], 0) < near
+
+
+def clear_arms(rig, Q, fc=2.0, stay=0.5):
+    """Elbow-only repair (v4 review): see _swing_elbows. The hands never move, so contacts and handshapes stay exact.
+    A forearm that still touches the body afterwards means the hands themselves are too close: that is an authoring
+    fix, caught by the arm-clearance gate (vocab_v4.py verify / audit), not something to push here."""
+    return _swing_elbows(rig, Q, fc, stay)
+
+
+def _swing_elbows(rig, Q, fc=2.0, stay=0.5):
+    """Swing each elbow (about the shoulder-wrist line) until elbow and forearm clear the torso; the hand's world
+    position and orientation are kept exactly, so contacts, handshapes and the wrist path do not change. Frames
+    already clear keep their elbow. The swing is low-passed in time. Returns (Q, report: worst deficit mm before /
+    after, per side)."""
+    n = len(next(iter(Q.values())))
+    out = dict(Q)
+    report = {}
+    if not TORSO.get('slices'):
+        return out, report
+    WL = _W['limits'] or {'flex': WRIST['flex'], 'ext': WRIST['ext'], 'radial': 12.0, 'ulnar': 22.0}
+    for side in ('Right', 'Left'):
+        a, f, h = f'{side}Arm', f'{side}ForeArm', f'{side}Hand'
+        de, df = arm_clearance(rig, out, n, side)
+        deficit = np.maximum(ELBOW_CLEAR - de, FOREARM_CLEAR - df)
+        before = float(max(deficit.max(), 0))
+        if before < 0.004:
+            report[side] = (round(before * 1000), round(before * 1000))
+            continue
+        wr, wp = fk(rig, out, n, [h])
+        wrist, hand_w, E0, S = wp[h], wr[h], wp[f], wp[a]
+        l1 = np.linalg.norm(rig.base_t[rig.index[f]])
+        l2 = np.linalg.norm(rig.base_t[rig.index[h]])
+        d = wrist - S
+        L = np.minimum(np.linalg.norm(d, axis=1), (l1 + l2) * 0.999)
+        u = d / np.linalg.norm(d, axis=1, keepdims=True)
+        ca = (l1 ** 2 - l2 ** 2 + L ** 2) / (2 * L)
+        hh = np.sqrt(np.maximum(l1 ** 2 - ca ** 2, 0))
+        C0 = S + u * ca[:, None]
+        e0 = E0 - C0
+        e0 -= np.sum(e0 * u, 1, keepdims=True) * u
+        u1 = e0 / np.maximum(np.linalg.norm(e0, axis=1, keepdims=True), 1e-9)
+        u2 = np.cross(u, u1)
+        rest = rig.rest_r[rig.index[h]]
+        a0 = R.from_quat(rest).inv().apply([0, 1, 0])
+        mirror = 1 if side == 'Right' else -1
+        phis = np.radians(np.arange(-90, 91, 3.0))
+        best = np.zeros(n)
+        for k in range(n):
+            if deficit[k] <= 0:
+                continue
+            E = C0[k] + hh[k] * (np.cos(phis)[:, None] * u1[k] + np.sin(phis)[:, None] * u2[k])
+            fd = wrist[k] - E
+            fd /= np.linalg.norm(fd, axis=1, keepdims=True)
+            ah = hand_w[k].inv().apply(fd)
+            flex = -np.degrees(np.arctan2(ah[:, 2], ah[:, 1]) - np.arctan2(a0[2], a0[1]))
+            dev = np.degrees(np.arctan2(ah[:, 0], ah[:, 1]) - np.arctan2(a0[0], a0[1]))
+            radial = -dev * mirror
+            kk = np.sqrt(np.where(flex >= 0, flex / WL['flex'], -flex / WL['ext']) ** 2 +
+                         np.where(radial >= 0, radial / WL['radial'], -radial / WL['ulnar']) ** 2)
+            cde = torso_distance(E)
+            cdf = np.min([torso_distance(E + (wrist[k] - E) * s) for s in (0.25, 0.5, 0.75)], 0)
+            cost = (np.maximum(ELBOW_CLEAR - cde, 0) + np.maximum(FOREARM_CLEAR - cdf, 0)) * ARM_W
+            cost += np.maximum(kk - 1.0, 0) * 400 + np.maximum(kk - 0.6, 0) * 30   # stay inside the wrist limits
+            cost += np.maximum(E[:, 1] - (S[k, 1] - 0.14), 0) * 5900               # no raised elbow
+            cost += np.maximum(mirror * E[:, 0] + 0.10, 0) * 300                    # not across the midline
+            cost += np.degrees(np.abs(phis)) * stay                                 # move as little as needed
+            best[k] = phis[int(np.argmin(cost))]
+        best = lowpass(best, fc) if n >= 10 else best
+        elbow = C0 + hh[:, None] * (np.cos(best)[:, None] * u1 + np.sin(best)[:, None] * u2)
+        out.update(arm_ik(rig, out, side, wrist, hand_w, elbow))
+        de2, df2 = arm_clearance(rig, out, n, side)
+        after = float(max(np.maximum(ELBOW_CLEAR - de2, FOREARM_CLEAR - df2).max(), 0))
+        report[side] = (round(before * 1000), round(after * 1000))
+    return out, report
 
 
 def _hull_push(pts2, p2, margin):
@@ -776,6 +949,8 @@ def finish_authored(rig, mesh, frames, fc=6.0, anchors=None):
     body collision) plus the rest transitions. frames: [(t, pose)] at FPS."""
     names = sorted({b for _, p in frames for b in p if b not in ('Armature', 'Wolf3D_Avatar')})
     Q = {b: _qalign(np.array([qnorm(p.get(b, rig.base_r[rig.index[b]])) for _, p in frames])) for b in names}
+    if ARM_CLEARANCE:
+        use_torso(rig, mesh)
     Q = smooth_pose(rig, Q, fc_body=fc, fc_arm=fc, fc_hand=fc, fc_fingers=fc + 2)
     miss = {}
     if anchors:
@@ -787,6 +962,8 @@ def finish_authored(rig, mesh, frames, fc=6.0, anchors=None):
     Q, info['handsApartMm'] = resolve_hands(rig, Q)
     Q, again = resolve_body(rig, Q, mesh)  # the hands' push may have moved a hand into the body
     info['pushedOutMm'] = {s: max(info['pushedOutMm'][s], again[s]) for s in again}
+    if ARM_CLEARANCE:  # the hand passes may have pulled an elbow back in
+        Q, info['armClearMm'] = clear_arms(rig, Q)
     for side in ('Right', 'Left'):
         Q[f'{side}Hand'], Q[f'{side}ForeArm'] = wrist_limits(Q[f'{side}Hand'], Q[f'{side}ForeArm'], rig, side)
     Q = final_smooth(Q)
