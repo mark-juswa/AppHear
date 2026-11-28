@@ -32,10 +32,14 @@ class AslVocabV4FallbackReportTest {
             val key = AslTextNormalizer().normalizeSequence(form)
             if (owner.getOrPut(key) { id } == id) forms.getOrPut(id) { mutableListOf() }.add(form)
         }
+        // Original character = clips on its own rig (AslAvatarCatalogPolicy.originalHuman): the batch replacements of
+        // main-manifest clips, the batch's new clips and the resident additions; legacy standalone clips are left out.
+        val batch = json(v1.resolve(OriginalWordBatchCatalog.MANIFEST))
+        val replaced = batch.getAsJsonArray("replacements").map { it.asJsonObject.get("id").asString }.toSet()
         json(src.resolve("main/assets/asl_animations/manifest.json")).getAsJsonArray("clips").map { it.asJsonObject }
-            .filter { it.get("type").asString == "word" || it.get("type").asString == "phrase" }
+            .filter { (it.get("type").asString == "word" || it.get("type").asString == "phrase") && it.get("id").asString in replaced }
             .forEach { c -> add(c.get("id").asString, c.getAsJsonArray("aliases").map { it.asString }) }
-        json(v1.resolve(OriginalWordBatchCatalog.MANIFEST)).getAsJsonArray("newClips").map { it.asJsonObject }
+        batch.getAsJsonArray("newClips").map { it.asJsonObject }
             .forEach { c -> add(c.get("id").asString, c.getAsJsonArray("aliases").map { it.asString }) }
         spelling.getAsJsonArray("wordAdditions").map { it.asJsonObject }
             .forEach { c -> add(c.get("id").asString, c.getAsJsonArray("english").map { it.asString }) }
@@ -52,6 +56,17 @@ class AslVocabV4FallbackReportTest {
             AslAvatarVocabV4.AliasChange(e.get("signId").asString, e.getAsJsonArray("english").map { it.asString }, e.get("reference").asString)
         }
         return AslAvatarVocabV4.apply(words, changes("synonyms"), changes("removedAliases"))
+    }
+
+    /** The new authored signs from the built v2 manifest (git-ignored); empty when it is not built here. */
+    private fun builtWords(): List<AslAvatarVocabV4.Word> {
+        val manifest = src.resolve("avatarSignsV2/assets").resolve(AslAvatarSignsV2.MANIFEST)
+        if (!Files.exists(manifest)) return emptyList()
+        val root = json(manifest)
+        if (!root.has("wordsV4")) return emptyList()
+        return root.getAsJsonArray("wordsV4").map { it.asJsonObject }.map { e -> AslAvatarVocabV4.Word(e.get("id").asString,
+            e.getAsJsonArray("english").map { it.asString }, e.getAsJsonArray("gloss").map { it.asString },
+            e.get("animationName").asString, e.get("durationMs").asLong, e.get("reference").asString, e.get("meaning").asString) }
     }
 
     private fun everydaySentences() = Files.readAllLines(Path.of("src/test/resources/avatar_vocab_v4/everyday_school_sentences.txt"))
@@ -103,12 +118,25 @@ class AslVocabV4FallbackReportTest {
         }
         val before = planner(base, null)
         val after = planner(withV4(base), AslGlossRules())
+        val words = builtWords()
+        val phase1 = if (words.isEmpty()) null else {
+            val root = json(src.resolve("avatarVocabV4/assets").resolve(AslAvatarVocabV4.MANIFEST))
+            fun changes(key: String) = root.getAsJsonArray(key).map { it.asJsonObject }.map { e ->
+                AslAvatarVocabV4.AliasChange(e.get("signId").asString, e.getAsJsonArray("english").map { it.asString }, e.get("reference").asString)
+            }
+            planner(AslAvatarVocabV4.apply(base, changes("synonyms"), changes("removedAliases"), words), AslGlossRules())
+        }
         for ((name, sentences) in listOf("everyday/school" to everydaySentences(), "guided demo (held out)" to demoSentences())) {
             val b = rate(before, sentences)
             val a = rate(after, sentences)
             println("[vocab-v4] $name BEFORE $b")
             println("[vocab-v4] $name PHASE0 $a")
             assertTrue("$name: $a vs $b", a.spelledWords < b.spelledWords * 0.85)
+            if (phase1 != null) {
+                val c = rate(phase1, sentences)
+                println("[vocab-v4] $name PHASE1 (${words.size} signs) $c")
+                assertTrue("$name: $c vs $a", c.spelledWords < a.spelledWords)
+            }
         }
     }
 }

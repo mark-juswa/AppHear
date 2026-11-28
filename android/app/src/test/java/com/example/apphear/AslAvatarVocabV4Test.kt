@@ -104,6 +104,51 @@ class AslAvatarVocabV4Test {
         }
     }
 
+    private fun v4word(id: String, vararg english: String) = AslAvatarVocabV4.Word(id, english.toList(),
+        listOf(id.uppercase()), "SIGN_${id.uppercase()}_V4", 1700, "https://www.lifeprint.com/asl101/", "meaning of $id")
+
+    @Test fun newSignsAreAddedAsWordsOnTheV2Glb() {
+        val withWords = AslAvatarVocabV4.apply(words, emptyList(),
+            listOf(AslAvatarVocabV4.AliasChange("like_affection_for", listOf("for"), "https://www.lifeprint.com/")),
+            listOf(v4word("for", "for"), v4word("cant", "can't", "cannot"), v4word("ix", "it", "this")))
+        val catalog = AslAnimationCatalog.fromAssets(withWords, letters)
+        val planner = AslTranslationPlanner(catalog, AslGrammarRegistry(),
+            AslPhrasePlanner(catalog, completeWordFallback = true, dictionarySequenceMode = true, glossRules = AslGlossRules()))
+        assertEquals(listOf("thank_you", "for", "your", "help"), planner.signs("Thank you for your help"))
+        assertEquals(listOf("i_me", "cant", "understand"), planner.signs("I can't understand"))
+        assertEquals(listOf("ix", "hungry"), planner.signs("It is hungry"))
+        val cant = withWords.single { it.id == "cant" }
+        assertEquals(AslAvatarSignsV2.PATH, cant.assetPath)
+        assertEquals("SIGN_CANT_V4", cant.replacement?.animationName)
+        assertEquals(listOf("CANT"), cant.metadata.gloss)
+    }
+
+    @Test fun badNewSignsAreRejected() {
+        fun bad(w: AslAvatarVocabV4.Word) = assertThrows(IllegalArgumentException::class.java) {
+            AslAvatarVocabV4.apply(words, emptyList(), emptyList(), listOf(w))
+        }
+        bad(v4word("hungry", "starving"))                             // id already a sign
+        bad(v4word("nice2", "hungry"))                                // form already owned
+        bad(v4word("x", "x").copy(animationName = "SIGN_X_V3"))
+        bad(v4word("x", "x").copy(durationMs = 100))
+        bad(v4word("x", "x").copy(reference = "http://x"))
+    }
+
+    /** The built v2 manifest (git-ignored, present after vocab_v4.py build) adds wordsV4 that fit the catalog. */
+    @Test fun builtManifestWordsV4AreValid() {
+        val manifest = Path.of("src/avatarSignsV2/assets").resolve(AslAvatarSignsV2.MANIFEST)
+        org.junit.Assume.assumeTrue(Files.exists(manifest))
+        val root = JsonParser.parseString(String(Files.readAllBytes(manifest))).asJsonObject
+        org.junit.Assume.assumeTrue(root.has("wordsV4"))
+        val entries = root.getAsJsonArray("wordsV4").map { it.asJsonObject }
+        assertTrue(entries.size >= 40)
+        val parsed = entries.map { e -> AslAvatarVocabV4.Word(e.get("id").asString,
+            e.getAsJsonArray("english").map { it.asString }, e.getAsJsonArray("gloss").map { it.asString },
+            e.get("animationName").asString, e.get("durationMs").asLong, e.get("reference").asString, e.get("meaning").asString) }
+        parsed.forEach { AslAvatarVocabV4.asset(it) }
+        assertEquals(parsed.size, parsed.map { it.id }.toSet().size)
+    }
+
     /** The committed data file names real Original-character signs and only adds forms nobody else owns. */
     @Test fun committedDataFileMatchesTheOriginalCatalog() {
         val file = Path.of("src/avatarVocabV4/assets").resolve(AslAvatarVocabV4.MANIFEST)

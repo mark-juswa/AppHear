@@ -142,3 +142,12 @@ def feasible(h, side='Right', max_deg=60, weight=1.0, report=False):
     if report:
         print(f'feasible: turned {turn:.0f} deg, wrist ratio {kk:.2f}, elbow {np.round(E, 2)}, into body {depth * 1000:.0f} mm')
     return o
+
+
+def feasible_left(h, **kw):
+    """feasible() for a left-hand key: mirrored to the right hand, solved, mirrored back."""
+    m = np.array([-1.0, 1, 1])
+    r = feasible(H(h.shape, np.asarray(h.at) * m, np.asarray(h.f) * m, np.asarray(h.p) * m, h.tip), **kw)
+    o = H(h.shape, h.at, np.asarray(r.f) * m, np.asarray(r.p) * m, h.tip)
+    o.fixed = getattr(h, 'fixed', False)
+    return o

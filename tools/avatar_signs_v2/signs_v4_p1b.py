@@ -2,7 +2,7 @@
 import numpy as np
 
 from signkit import Sign, H, P, mix, fixed, UP, DOWN, FWD, BACK, LEFT, RIGHT
-from v4kit import feasible as F
+from v4kit import feasible as F, feasible_left as FL
 from signs_b2 import palm
 from signs_v4_p1 import v4, at, shake, LF, HS
 
@@ -23,8 +23,8 @@ def mirror_dir(d):
 def can():
     """Both S hands, palms down, move down together once, firmly."""
     S = Sign('can')
-    R0, L0 = pair('S', 0.10, 1.29, 0.30, mix((FWD, 1), (LEFT, 0.25)), DOWN)
-    R1, L1 = pair('S', 0.10, 1.20, 0.31, mix((FWD, 1), (LEFT, 0.25), (DOWN, 0.15)), DOWN)
+    R0, L0 = pair('S', 0.10, 1.33, 0.30, mix((FWD, 1), (LEFT, 0.25)), DOWN)
+    R1, L1 = pair('S', 0.10, 1.245, 0.31, mix((FWD, 1), (LEFT, 0.25), (DOWN, 0.15)), DOWN)
     S.key(0, R0, L0).key(0.22, R0, L0).key(0.45, R1, L1).key(0.8, R1, L1)
     return S
 
@@ -33,7 +33,7 @@ def can():
 def cant():
     """Index fingers, palms down; the right index strikes down past the tip of the still left index. Head shake."""
     S = Sign('cant')
-    L = H('1', (0.04, 1.21, 0.29), mix((FWD, 1), (RIGHT, 0.45)), mix((DOWN, 1), (RIGHT, 0.2)))
+    L = H('1', (0.04, 1.24, 0.29), mix((FWD, 1), (RIGHT, 0.45)), mix((DOWN, 1), (RIGHT, 0.2)))
     tipL = np.asarray(L.at) + np.asarray(L.f) * 0.17
     f, p = mix((FWD, 1), (LEFT, 0.35)), mix((DOWN, 1), (LEFT, 0.2))
     hi = H('1', tipL + (-0.01, 0.08, 0.02), f, p, tip='Index3')
@@ -48,9 +48,9 @@ def cant():
 def dont():
     """Flat hands crossed in front of the chest, palms down; they sweep apart and down. Head shake."""
     S = Sign('dont')
-    R0 = H('flat', (0.04, 1.29, 0.30), mix((FWD, 1), (LEFT, 0.5)), mix((DOWN, 1), (FWD, 0.15)))
-    L0 = H('flat', (-0.04, 1.26, 0.29), mix((FWD, 1), (RIGHT, 0.5)), mix((DOWN, 1), (FWD, 0.15)))
-    R1, L1 = pair('flat', 0.19, 1.20, 0.30, mix((FWD, 1), (LEFT, 0.15)), mix((DOWN, 1), (FWD, 0.25)))
+    R0 = H('flat', (0.04, 1.32, 0.30), mix((FWD, 1), (LEFT, 0.5)), mix((DOWN, 1), (FWD, 0.15)))
+    L0 = H('flat', (-0.04, 1.29, 0.29), mix((FWD, 1), (RIGHT, 0.5)), mix((DOWN, 1), (FWD, 0.15)))
+    R1, L1 = pair('flat', 0.18, 1.25, 0.30, mix((FWD, 1), (LEFT, 0.15)), mix((DOWN, 1), (FWD, 0.25)))
     S.key(0, R0, L0).key(0.22, R0, L0).key(0.5, R1, L1, head=(0, 10, 0))
     shake(S, 0.65, R1, L1, n=3, deg=10)
     return S
@@ -62,8 +62,8 @@ def not_yet():
     Mouth TH, slight head shake."""
     S = Sign('not yet')
     S.face = {'viseme_TH': 0.7}
-    a = fixed(H('flat', (-0.20, 1.12, 0.18), mix((DOWN, 1), (FWD, 0.35)), mix((BACK, 1), (DOWN, 0.3))))
-    b = fixed(H('flat', (-0.20, 1.12, 0.16), mix((DOWN, 1), (BACK, 0.3)), mix((BACK, 1), (UP, 0.3))))
+    a = F(H('flat', (-0.20, 1.08, 0.24), mix((DOWN, 1), (FWD, 0.3)), mix((BACK, 1), (DOWN, 0.3)), tip='Middle1'), max_deg=40)
+    b = F(H('flat', (-0.20, 1.09, 0.15), mix((DOWN, 1), (FWD, 0.1)), mix((BACK, 1), (DOWN, 0.1)), tip='Middle1'), max_deg=40)
     S.key(0, a).key(0.25, a, head=(0, 6, 0)).key(0.42, b, head=(0, -6, 0)).key(0.6, a, head=(0, 6, 0))
     S.key(0.78, b, head=(0, -6, 0)).key(0.95, a, head=(0, 0, 0)).key(1.25, a)
     return S
@@ -74,7 +74,7 @@ def not_yet():
 def that():
     """Left flat hand palm up; the right Y hand, palm down, comes down onto it once."""
     S = Sign('that')
-    L = H('flat', (0.05, 1.19, 0.28), mix((FWD, 1), (RIGHT, 0.55)), UP)
+    L = H('flat', (0.05, 1.22, 0.28), mix((FWD, 1), (RIGHT, 0.55)), UP)
     spot = palm(L, 0.07)
     on = H('Y', spot + (0, 0.022, 0), mix((FWD, 1), (LEFT, 0.4)), DOWN, tip='Middle1')
     S.key(0, at(on, y=0.09), L).key(0.2, at(on, y=0.09), L).key(0.42, on, L).key(0.8, on, L)
@@ -109,9 +109,10 @@ def with_():
 def about():
     """Left flat O, fingertips to the right; the right index circles around the fingertips."""
     S = Sign('about')
-    L = H('flatO', (0.06, 1.25, 0.29), mix((RIGHT, 1), (FWD, 0.35)), mix((RIGHT, 1), (FWD, 0.35), (UP, 0.6)))
-    c = np.array([-0.035, 1.25, 0.35])
-    f, p = mix((LEFT, 1), (FWD, 0.3)), mix((DOWN, 1), (BACK, 0.2))
+    L = H('flatO', (0.07, 1.25, 0.28), mix((FWD, 1), (UP, 0.35)), mix((RIGHT, 1), (FWD, 0.25)))
+    c = np.array([-0.025, 1.27, 0.35])
+    ref = F(H('1', c, mix((LEFT, 1), (FWD, 0.8)), mix((DOWN, 1), (BACK, 0.2)), tip='Index4'))
+    f, p = ref.f, ref.p
     t = 0.0
     for k in range(9):
         a = k / 8 * 2 * np.pi
@@ -122,7 +123,7 @@ def about():
 
 
 # ---------------------------------------------------------------- time
-@v4('later', ['later', 'see you later', 'after a while'], ['LATER'], 'later', LF + 'l/later.htm')
+@v4('later', ['later', 'after a while'], ['LATER'], 'later', LF + 'l/later.htm')
 def later():
     """Left flat hand upright, palm right; the right L hand's thumb tip on the left palm, index up, pivots forward."""
     S = Sign('later')
@@ -134,7 +135,7 @@ def later():
     return S
 
 
-@v4('night', ['night', 'tonight'], ['NIGHT'], 'night', LF + 'n/night.htm')
+@v4('night', ['night'], ['NIGHT'], 'night', LF + 'n/night.htm')
 def night():
     """Left forearm across the body, palm down (horizon); the right bent hand rests its wrist on the back of the left
     hand, fingers down over it (the sun gone down)."""
@@ -176,9 +177,12 @@ def before():
     """Left flat hand in front, palm toward the signer; the right flat hand, palm in, starts at the left palm and moves
     back toward the body."""
     S = Sign('before')
-    L = fixed(H('flat', (0.07, 1.25, 0.34), mix((RIGHT, 1), (UP, 0.3)), mix((BACK, 1), (RIGHT, 0.25))))
-    a = H('flat', (-0.05, 1.25, 0.31), mix((LEFT, 1), (UP, 0.3)), mix((BACK, 1), (LEFT, 0.25)))
-    b = H('flat', (-0.06, 1.25, 0.22), mix((LEFT, 1), (UP, 0.3)), mix((BACK, 1), (LEFT, 0.25)))
+    L = FL(H('flat', (0.06, 1.33, 0.35), mix((UP, 1), (RIGHT, 0.45), (FWD, 0.15)), mix((BACK, 1), (RIGHT, 0.3)),
+             tip='Middle1'))
+    a = F(H('flat', (0.02, 1.33, 0.31), mix((UP, 1), (LEFT, 0.45), (FWD, 0.15)), mix((BACK, 1), (LEFT, 0.3)),
+            tip='Middle1'))
+    b = F(H('flat', (-0.02, 1.33, 0.20), mix((UP, 1), (LEFT, 0.45), (FWD, 0.15)), mix((BACK, 1), (LEFT, 0.3)),
+            tip='Middle1'))
     S.key(0, at(a, z=0.03), L).key(0.2, a, L).key(0.32, a, L).key(0.65, b, L).key(0.95, b, L)
     return S
 
@@ -196,13 +200,13 @@ def after():
     return S
 
 
-@v4('still', ['still', 'yet'], ['STILL'], 'still, continuing', LF + 's/still.htm')
+@v4('still', ['still'], ['STILL'], 'still, continuing', LF + 's/still.htm')
 def still():
     """Y hands palm down near the body arch forward and down, then up."""
     S = Sign('still')
-    a = pair('Y', 0.12, 1.22, 0.25, mix((FWD, 1), (LEFT, 0.2)), DOWN)
-    m = pair('Y', 0.12, 1.16, 0.33, mix((FWD, 1), (LEFT, 0.2), (DOWN, 0.1)), DOWN)
-    b = pair('Y', 0.12, 1.20, 0.40, mix((FWD, 1), (LEFT, 0.2), (UP, 0.1)), DOWN)
+    a = pair('Y', 0.12, 1.26, 0.25, mix((FWD, 1), (LEFT, 0.2)), DOWN)
+    m = pair('Y', 0.12, 1.20, 0.33, mix((FWD, 1), (LEFT, 0.2), (DOWN, 0.1)), DOWN)
+    b = pair('Y', 0.12, 1.24, 0.40, mix((FWD, 1), (LEFT, 0.2), (UP, 0.1)), DOWN)
     S.key(0, *a).key(0.2, *a).key(0.45, *m).key(0.7, *b).key(1.0, *b)
     return S
 
@@ -214,7 +218,7 @@ def remember():
     S = Sign('remember')
     L = H('10', (0.04, 1.20, 0.29), mix((FWD, 1), (RIGHT, 0.3)), mix((RIGHT, 1), (DOWN, 0.1)))
     tipL = np.asarray(L.at) + np.array([-0.01, 0.075, 0.035])
-    head = F(H('10', P('forehead', -0.04, -0.005, 0.012), mix((FWD, 1), (UP, 0.6)), mix((LEFT, 1), (BACK, 0.2)),
+    head = F(H('10', P('temple', -0.012, 0.0, 0.03), mix((FWD, 1), (UP, 0.35)), mix((LEFT, 1), (BACK, 0.1)),
                tip='Thumb4'))
     on = F(H('10', tipL + (0, 0.015, 0), mix((FWD, 1), (LEFT, 0.2)), mix((LEFT, 1), (DOWN, 0.2)), tip='Thumb4'))
     S.key(0, at(head, z=0.04), L).key(0.2, head, L).key(0.32, head, L).key(0.75, on, L).key(1.05, on, L)
@@ -241,8 +245,8 @@ def disagree():
     S = Sign('disagree')
     head = F(H('1', P('temple', -0.005, 0.0, 0.015), mix((LEFT, 1), (UP, 0.4), (FWD, 0.2)), mix((BACK, 1), (LEFT, 0.2)),
                tip='Index4'))
-    R1, L1 = pair('1', 0.04, 1.24, 0.30, mix((LEFT, 1), (FWD, 0.35)), mix((DOWN, 1), (FWD, 0.2)))
-    R2, L2 = pair('1', 0.17, 1.23, 0.30, mix((LEFT, 1), (FWD, 0.6)), mix((DOWN, 1), (FWD, 0.2)))
+    R1, L1 = pair('1', 0.045, 1.26, 0.32, mix((LEFT, 1), (FWD, 0.9)), mix((DOWN, 1), (LEFT, 0.2)))
+    R2, L2 = pair('1', 0.16, 1.25, 0.32, mix((FWD, 1), (LEFT, 0.55)), mix((DOWN, 1), (LEFT, 0.2)))
     Lw = at(L1, x=0.05)
     S.key(0, at(head, x=-0.03), Lw).key(0.2, head, Lw).key(0.3, head, Lw).key(0.7, R1, L1)
     S.key(1.0, R2, L2, head=(0, 7, 0)).key(1.15, R2, L2, head=(0, -7, 0)).key(1.3, R2, L2, head=(0, 0, 0))
@@ -254,8 +258,8 @@ def disagree():
 def happen():
     """Both index fingers pointing forward, palms up; the hands roll over to palms down."""
     S = Sign('happen')
-    R0, L0 = pair('1', 0.10, 1.22, 0.30, mix((FWD, 1), (LEFT, 0.25)), mix((UP, 1), (LEFT, 0.2)))
-    R1, L1 = pair('1', 0.10, 1.22, 0.32, mix((FWD, 1), (LEFT, 0.25)), mix((DOWN, 1), (LEFT, 0.2)))
+    R0, L0 = pair('1', 0.10, 1.26, 0.30, mix((FWD, 1), (LEFT, 0.25)), mix((UP, 1), (LEFT, 0.2)))
+    R1, L1 = pair('1', 0.10, 1.26, 0.32, mix((FWD, 1), (LEFT, 0.25)), mix((DOWN, 1), (LEFT, 0.2)))
     S.key(0, R0, L0).key(0.25, R0, L0).key(0.6, R1, L1).key(0.95, R1, L1)
     return S
 
@@ -266,10 +270,10 @@ def problem():
     S = Sign('problem')
 
     def k(a):
-        fR = mix((LEFT, 1), (UP, np.sin(a)), (FWD, 0.15))
-        R = H('bentV', (-0.07, 1.27 - 0.02 * np.sin(a), 0.29), fR, mix((BACK, 1), (DOWN, 0.2)))
-        fL = mix((RIGHT, 1), (UP, -np.sin(a)), (FWD, 0.15))
-        L = H('bentV', (0.07, 1.27 + 0.02 * np.sin(a), 0.29), fL, mix((BACK, 1), (DOWN, 0.2)))
+        fR = mix((LEFT, 0.8), (UP, 0.6 + np.sin(a)), (FWD, 0.3))
+        R = H('bentV', (-0.065, 1.27 - 0.015 * np.sin(a), 0.30), fR, mix((BACK, 1), (LEFT, 0.3)))
+        fL = mix((RIGHT, 0.8), (UP, 0.6 - np.sin(a)), (FWD, 0.3))
+        L = H('bentV', (0.065, 1.27 + 0.015 * np.sin(a), 0.30), fL, mix((BACK, 1), (RIGHT, 0.3)))
         return R, L
     t = 0.0
     for a in (0, 0.5, -0.5, 0.5, -0.5, 0):
@@ -286,10 +290,10 @@ def worry():
     S.face = {'browInnerUp': 0.6, 'mouthFrownLeft': 0.3, 'mouthFrownRight': 0.3}
 
     def k(a):
-        fR, pR = mix((UP, 1), (FWD, 0.3), (LEFT, 0.25)), mix((LEFT, 1), (BACK, 0.6))
-        R = H('flat', (-0.09, 1.40 + 0.03 * np.cos(a), 0.27 + 0.03 * np.sin(a)), fR, pR)
+        fR, pR = mix((UP, 1), (FWD, 0.8), (LEFT, 0.25)), mix((LEFT, 1), (BACK, 0.4))
+        R = H('flat', (-0.10, 1.25 + 0.03 * np.cos(a), 0.29 + 0.03 * np.sin(a)), fR, pR)
         b = a + np.pi
-        L = H('flat', (0.09, 1.40 + 0.03 * np.cos(b), 0.27 + 0.03 * np.sin(b)), mirror_dir(fR), mirror_dir(pR))
+        L = H('flat', (0.10, 1.25 + 0.03 * np.cos(b), 0.29 + 0.03 * np.sin(b)), mirror_dir(fR), mirror_dir(pR))
         return R, L
     t = 0.0
     for i in range(13):
@@ -331,12 +335,13 @@ def hope():
     S = Sign('hope')
     head = F(H('1', P('forehead', -0.035, 0.0, 0.012), mix((UP, 1), (LEFT, 0.4), (BACK, 0.3)),
                mix((BACK, 1), (LEFT, 0.3)), tip='Index4'))
-    Ra = H('flat', (-0.15, 1.45, 0.24), mix((UP, 1), (FWD, 0.25)), mix((LEFT, 1), (FWD, 0.3)))
-    Rb = H('bentB', (-0.15, 1.45, 0.24), mix((UP, 1), (FWD, 0.25)), mix((LEFT, 1), (FWD, 0.3)))
-    La = H('flat', (0.02, 1.32, 0.30), mix((UP, 1), (FWD, 0.25)), mix((RIGHT, 1), (BACK, 0.3)))
-    Lb = H('bentB', (0.02, 1.32, 0.30), mix((UP, 1), (FWD, 0.25)), mix((RIGHT, 1), (BACK, 0.3)))
-    S.key(0, at(head, z=0.04)).key(0.2, head).key(0.3, head).key(0.65, Ra, La).key(0.8, Rb, Lb).key(0.95, Ra, La)
-    S.key(1.1, Rb, Lb).key(1.25, Ra, La).key(1.55, Ra, La)
+    Ra = H('flat', (-0.18, 1.38, 0.26), mix((UP, 1), (FWD, 0.35)), mix((LEFT, 1), (FWD, 0.2)))
+    Rb = H('bentB', (-0.18, 1.38, 0.26), mix((UP, 1), (FWD, 0.35)), mix((LEFT, 1), (FWD, 0.2)))
+    La = H('flat', (0.02, 1.21, 0.31), mix((UP, 1), (FWD, 0.7)), mix((RIGHT, 1), (BACK, 0.1)))
+    Lb = H('bentB', (0.02, 1.21, 0.31), mix((UP, 1), (FWD, 0.7)), mix((RIGHT, 1), (BACK, 0.1)))
+    Ld = at(La, y=-0.10, z=-0.02)
+    S.key(0, at(head, z=0.04), Ld).key(0.2, head, Ld).key(0.32, head, Ld).key(0.8, Ra, La).key(0.98, Rb, Lb).key(1.16, Ra, La)
+    S.key(1.34, Rb, Lb).key(1.52, Ra, La).key(1.8, Ra, La)
     return S
 
 
@@ -346,7 +351,7 @@ def maybe():
     S = Sign('maybe')
 
     def k(d):
-        R, L = pair('flat', 0.12, 1.22, 0.29, mix((FWD, 1), (LEFT, 0.25)), UP)
+        R, L = pair('flat', 0.12, 1.26, 0.29, mix((FWD, 1), (LEFT, 0.25)), UP)
         return at(R, y=d), at(L, y=-d)
     t = 0.0
     for d in (0, 0.035, -0.035, 0.035, -0.035, 0):
@@ -362,8 +367,8 @@ def wonderful():
     """5 hands, palms forward, fingers up, push forward twice."""
     S = Sign('wonderful')
     S.face = {'mouthSmileLeft': 0.4, 'mouthSmileRight': 0.4, 'browInnerUp': 0.3}
-    a = pair('5', 0.14, 1.33, 0.26, mix((UP, 1), (FWD, 0.25), (RIGHT, 0.1)), mix((FWD, 1), (LEFT, 0.1)))
-    b = pair('5', 0.15, 1.35, 0.33, mix((UP, 1), (FWD, 0.3), (RIGHT, 0.1)), mix((FWD, 1), (LEFT, 0.1)))
+    a = pair('5', 0.14, 1.28, 0.27, mix((UP, 1), (FWD, 0.25), (RIGHT, 0.1)), mix((FWD, 1), (LEFT, 0.1)))
+    b = pair('5', 0.15, 1.30, 0.34, mix((UP, 1), (FWD, 0.3), (RIGHT, 0.1)), mix((FWD, 1), (LEFT, 0.1)))
     S.key(0, *a).key(0.2, *a).key(0.38, *b).key(0.56, *a).key(0.74, *b).key(1.05, *b)
     return S
 
@@ -375,24 +380,24 @@ def whats_up():
     """Open-8 hands (middle fingers bent), middle fingertips near the chest; the hands flip up and out, palms up."""
     S = Sign('whats up')
     S.brows = 'wh'
-    a = pair('open8', 0.08, 1.32, 0.22, mix((UP, 1), (FWD, 0.3), (RIGHT, 0.2)), mix((BACK, 1), (LEFT, 0.3)))
-    b = pair('open8', 0.14, 1.30, 0.31, mix((FWD, 1), (UP, 0.6), (LEFT, 0.15)), mix((UP, 1), (BACK, 0.3)))
+    a = pair('open8', 0.075, 1.19, 0.24, mix((UP, 1), (LEFT, 0.35), (FWD, 0.2)), mix((BACK, 1), (DOWN, 0.2)))
+    b = pair('open8', 0.14, 1.24, 0.32, mix((FWD, 1), (UP, 0.5), (LEFT, 0.15)), mix((UP, 1), (BACK, 0.3)))
     S.key(0, *a).key(0.25, *a).key(0.6, *b).key(0.95, *b)
     return S
 
 
-@v4('sign', ['sign', 'signs', 'signing', 'sign language', 'asl'], ['SIGN'], 'sign, sign language', LF + 's/sign.htm')
+@v4('sign', ['sign', 'signs', 'signing'], ['SIGN'], 'sign, sign language', LF + 's/sign.htm')
 def sign_():
     """Index fingers, pointing up and slightly in, circle alternately toward the body (pedalling), 2 turns."""
     S = Sign('sign')
     t = 0.0
     for k in range(13):
         a = k / 6 * 2 * np.pi
-        R = H('1', (-0.09, 1.28 + 0.035 * np.sin(a), 0.30 + 0.035 * np.cos(a)), mix((UP, 1), (LEFT, 0.35), (FWD, 0.2)),
-              mix((FWD, 1), (LEFT, 0.3)))
+        R = H('1', (-0.12, 1.20 + 0.045 * np.sin(a), 0.31 + 0.045 * np.cos(a)), mix((UP, 1), (LEFT, 0.2), (FWD, 0.35)),
+              mix((FWD, 1), (LEFT, 0.25)))
         b = a + np.pi
-        L = H('1', (0.09, 1.28 + 0.035 * np.sin(b), 0.30 + 0.035 * np.cos(b)), mix((UP, 1), (RIGHT, 0.35), (FWD, 0.2)),
-              mix((FWD, 1), (RIGHT, 0.3)))
+        L = H('1', (0.12, 1.20 + 0.045 * np.sin(b), 0.31 + 0.045 * np.cos(b)), mix((UP, 1), (RIGHT, 0.2), (FWD, 0.35)),
+              mix((FWD, 1), (RIGHT, 0.25)))
         S.key(t, R, L)
         t += 0.1 if t else 0.25
     S.key(t + 0.2, R, L)
@@ -418,14 +423,16 @@ def language():
     return S
 
 
-@v4('very', ['very', 'so'], ['VERY'], 'very', LF + 'v/very.htm')
+@v4('very', ['very'], ['VERY'], 'very', LF + 'v/very.htm')
 def very():
     """V hands, fingertips touching, palms forward; they move apart in arcs."""
     S = Sign('very')
-    a = (H('V', (-0.016, 1.34, 0.35), mix((UP, 1), (LEFT, 0.6), (FWD, 0.2)), mix((FWD, 1), (DOWN, 0.2)), tip='Middle4'),
-         H('V', (0.016, 1.34, 0.35), mix((UP, 1), (RIGHT, 0.6), (FWD, 0.2)), mix((FWD, 1), (DOWN, 0.2)), tip='Middle4'))
-    m = pair('V', 0.11, 1.33, 0.34, mix((UP, 1), (LEFT, 0.3), (FWD, 0.2)), mix((FWD, 1), (DOWN, 0.2)))
-    b = pair('V', 0.17, 1.28, 0.34, mix((UP, 1), (LEFT, 0.1), (FWD, 0.2)), mix((FWD, 1), (DOWN, 0.2)))
+    from v4kit import kit
+    tipR = H('V', (-0.012, 1.31, 0.34), mix((UP, 1), (LEFT, 1.0), (FWD, 0.3)), mix((FWD, 1), (LEFT, 0.3)), tip='Middle4')
+    wR = np.asarray(tipR.at) - kit().tip_offset(tipR, 'Right')
+    a = (H('V', wR, tipR.f, tipR.p), H('V', wR * np.array([-1.0, 1, 1]), mirror_dir(tipR.f), mirror_dir(tipR.p)))
+    m = pair('V', 0.11, 1.26, 0.34, mix((UP, 1), (LEFT, 0.4), (FWD, 0.3)), mix((FWD, 1), (LEFT, 0.2)))
+    b = pair('V', 0.16, 1.21, 0.34, mix((UP, 1), (LEFT, 0.15), (FWD, 0.3)), mix((FWD, 1), (LEFT, 0.1)))
     S.key(0, *a).key(0.25, *a).key(0.5, *m).key(0.75, *b).key(1.05, *b)
     return S
 

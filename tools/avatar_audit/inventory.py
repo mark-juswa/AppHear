@@ -83,6 +83,12 @@ def main(out_dir):
             c['status'] = 'replaced-v3'
             c['note'] = 'before v3 (audit 2026-11-27); ' + c['note']
 
+    # vocabulary v4 (vocab_v4.py build): new authored signs, added to the same GLB
+    for w in v2.get('wordsV4', []):
+        add('original', 'word', w['id'], w['english'], w['animationName'], w['durationMs'], 'active-v4',
+            f"new v4 ({' '.join(w['gloss'])}): {w['meaning']}")
+        clips[-1]['ref'] = w['reference']
+
     # ---------------------------------------------------------------- New
     vnext = load(os.path.join(VNEXT, 'manifest.json'))
     for c in vnext['clips'] + vnext['newClips']:

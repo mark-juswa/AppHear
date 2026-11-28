@@ -5856,3 +5856,7 @@ filler, base word forms; negation and names untouched) and `vocab-v4.json` synon
 OK, SAME; checked on Lifeprint) + "for" no longer plays LIKE. Real-planner fallback: words fingerspelled 44 -> 26 %
 (everyday/school set), 52 -> 30 % (held-out guided-demo sentences). Details: docs/avatar-vocab-v4.md. Next: phase 1
 (conversation core) after the user's review of phase 0.
+
+## Avatar vocabulary v4, phase 1: 41 new authored signs - 2026-11-28
+
+Same branch / flag. Conversation-core signs (NOT, DON'T, CAN, CAN'T, WILL, IX, FINE, LATER, REMEMBER, FOR, ...) authored with the round-2 toolkit (+ v4kit.feasible: contact keys turned to an orientation the forearm can follow), every one rendered and checked; appended to the round-2 GLB (1105 actions byte-identical, sha a44f02a0); model-viewer checks 41 clean. App reads manifest wordsV4. Words fingerspelled 27 -> 17 % (everyday set), 31 -> 23 % (held-out demo). Awaiting the user's review in the audit tool (filter "new v4 only"); approved clips then frozen (vocab_v4.py freeze). Details: docs/avatar-vocab-v4.md, docs/avatar-vocab-v4-tracker.md.

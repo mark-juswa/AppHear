@@ -60,8 +60,49 @@ branch); `AslAvatarVocabV4Test` (8) and the report test pass. APK (Live Lab comb
 -PavatarVocabV4=true`, no private keys: this worktree has no key file): `I:/AppHear-AvatarVocabV4/apks/apphear-livelab-vocabv4-phase0-nokeys.apk`.
 Build: `I:/AppHear-AvatarVocabV4/build-lab.ps1` (copy the round-2 GLB, sha 33cee630, into `src/avatarSignsV2/assets` first).
 
+## Phase 1: conversation core (41 new signs, 2026-11-28)
+
+NOT, DON'T, CAN, CAN'T, WILL (future), IX (it / this / there), THAT, WE, ALSO, FINE, LATER, NIGHT, MAYBE, WONDERFUL,
+AGREE, DISAGREE, REMEMBER, FORGET, HAPPEN, PROBLEM, WORRY, CAREFUL, FUN, DON'T-KNOW, NOT-YET, WHAT'S-UP, I-LOVE-YOU,
+SIGN, LANGUAGE, TALK, WITH, ABOUT, VERY, BUT, NEXT, LAST, BEFORE, AFTER, STILL, HOPE, FOR. Per sign (English forms,
+reference, numbers, notes): [avatar-vocab-v4-tracker.md](avatar-vocab-v4-tracker.md).
+
+**How they are made** (`tools/avatar_signs_v2/`): `signs_v4_p1.py` / `signs_v4_p1b.py` author each sign from its
+Lifeprint (or HandSpeak) description with signkit keys; the round-2 finishing pass is unchanged. `vocab_v4.py`:
+`verify` (contact / direction per key + metrics), `sheet` (front, three-quarter, face and hand close-ups),
+`build` (copies the approved round-2 GLB, sha 33cee630, and appends `SIGN_<ID>_V4` actions; manifest section
+`wordsV4`), `check` (every round-2 action byte-identical). New in `v4kit.py`:
+
+- `feasible(h)`: a contact key (tip on the body) keeps its contact point and turns to the nearest orientation the
+  forearm can follow from a natural elbow (the finishing pass's own elbow and wrist-limit costs, plus a winged-elbow
+  term), checked against the avatar's body mesh. Without it FINE (thumb on the chest, palm left) needed a 30+ deg
+  radial bend from every elbow, so the finish flattened the hand and swung the elbow out. `feasible_left` mirrors it.
+- handshapes `10` (thumb up) and `4`.
+
+Every sign was rendered and looked at (front, three-quarter, face / hand close-ups) and fixed until it read as the
+sign: e.g. ABOUT (flat-O fingertips aimed by the palm normal), REMEMBER / WORRY / HOPE (hands off the face),
+FOR / FORGET / DON'T-KNOW (end at chin-shoulder height, not with the forearm raised), BEFORE (right hand clearly
+behind the left), neutral-space signs lifted 3-5 cm. Flagged for your judgement: FINE (fingers ~30 deg up, the wrist
+limit), NOT-YET (beside the hip by nature); DON'T, WE, FUN, WORRY, HOPE, VERY had no written description on
+Lifeprint / HandSpeak (authored from the standard form).
+
+**App:** the loader reads `wordsV4` from the v2 manifest and adds the signs as words (`AslAvatarVocabV4.Word`), after
+the phase-0 synonyms; any bad entry rejects the whole overlay (v3 catalog kept, logged). Removed English forms that
+would mistranslate: "so", "yet", "tonight", "see you later", "sign language", "asl" (they need phrases or spelling).
+
+**Result** (real planner, `AslVocabV4FallbackReportTest`; Original word list = clips on its own rig):
+
+| Sentence set | Words fingerspelled: before -> phase 0 -> phase 1 |
+|---|---|
+| everyday / school / classroom (364) | 46.7 % -> 27.0 % -> 16.7 % |
+| guided-demo sentences (776, held out) | 53.9 % -> 31.3 % -> 23.3 % |
+
+(The phase-0 row above used a looser word list; these are the corrected numbers.) Checks: model-viewer (audit tool)
+41 clean / 0 warnings / 0 errors; regression: 1105 round-2 actions identical. Review in the audit tool: filter
+"new v4 only" (badge **new v4**).
+
 ## Next phases
 
-1. Conversation core (40 authored signs + FOR), 2. school + classroom, days, numbers (51), 3. college / university (21),
-4. feelings, needs, actions (22), 5. phrase clips (7) + phrase table. Each: authored with the round-2 toolkit, render
-checks, model-viewer checks 0 / 0, regression check against the round-2 GLB, user review in the audit tool, freeze.
+2. school + classroom, days, numbers (51), 3. college / university (21), 4. feelings, needs, actions (22),
+5. phrase clips (7) + phrase table. Each: authored with the same tools, render checks, model-viewer checks 0 / 0,
+regression check against the previous build, your review in the audit tool, freeze.

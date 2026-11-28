@@ -8,6 +8,7 @@ the same pass as the round-2 clips (cleanup.finish_authored).
   python -I tools/avatar_signs_v2/vocab_v4.py sheet <out.jpg> <id ...>   front, three-quarter, right-hand close-up
   python -I tools/avatar_signs_v2/vocab_v4.py build <out dir>            GLB + manifest (wordsV4 section)
   python -I tools/avatar_signs_v2/vocab_v4.py check <built glb>          every pre-existing action identical to round 2
+  python -I tools/avatar_signs_v2/vocab_v4.py freeze <id ...>            keep approved signs exactly as built
 """
 import hashlib
 import json
@@ -27,6 +28,8 @@ from signs_v4_p1 import V4  # noqa: E402
 ROUND2_GLB = os.environ.get('AVATAR_ROUND2_GLB', 'I:/AppHear-AvatarSignsV2/v3b-build/fingerspelling-avatar-v2.glb')
 ROUND2_SHA = '33cee630b351b75f'
 CACHE = os.environ.get('AVATAR_V4_CACHE', 'I:/AppHear-AvatarVocabV4/cache')
+FROZEN = os.environ.get('AVATAR_V4_FROZEN', 'I:/AppHear-AvatarVocabV4/frozen')  # clips you approved, reused as built
+REVIEW = os.environ.get('AVATAR_V4_REVIEW', 'I:/AppHear-AvatarVocabV4/review-p1')  # snapshot of the build under review
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -195,7 +198,9 @@ def build(out_dir, words=None):
     for e in V4:
         if words and e['id'] not in words:
             continue
-        t, Q, W, info = b.cached(e['id'])
+        name = WS.SIGNS[e['id']][0]
+        frozen = os.path.join(FROZEN, f'{name}.npz')
+        t, Q, W, info = b.load_npz(frozen) if os.path.exists(frozen) else b.cached(e['id'])
         frames = [(float(t[k]), {bn: q[k] for bn, q in Q.items()}) for k in range(len(t))]
         weights = None if W is None else [(float(t[k]), W[k]) for k in range(len(t))]
         name = WS.SIGNS[e['id']][0]
@@ -212,6 +217,21 @@ def build(out_dir, words=None):
     manifest['round2Sha256'] = sha(raw)
     json.dump(manifest, open(os.path.join(out_dir, 'fingerspelling-avatar-v2.json'), 'w', encoding='utf-8'), indent=1)
     print(f'{out_dir}: {len(glb) / 2**20:.1f} MB, {len(entries)} v4 words, sha {sha(glb)[:12]}')
+
+
+def freeze(ids):
+    """Copies the current build of each approved sign to FROZEN: later builds reuse it byte-for-byte."""
+    import shutil
+    b = V4Builder()
+    os.makedirs(FROZEN, exist_ok=True)
+    for w in ids:
+        b.cached(w)
+        name = WS.SIGNS[w][0]
+        src = os.path.join(REVIEW, f'{name}.npz')  # the build you reviewed (snapshot), else the current one
+        if not os.path.exists(src):
+            src = os.path.join(CACHE, f'{name}-{b.version}.npz')
+        shutil.copyfile(src, os.path.join(FROZEN, f'{name}.npz'))
+        print('frozen', name)
 
 
 def check(glb_path):
@@ -253,3 +273,5 @@ if __name__ == '__main__':
         build(sys.argv[2], sys.argv[3:] or None)
     elif cmd == 'check':
         check(sys.argv[2])
+    elif cmd == 'freeze':
+        freeze(sys.argv[2:])

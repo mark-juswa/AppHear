@@ -167,7 +167,7 @@ function renderList() {
       const m = flagsOf(c), r = reviews[c.key];
       const b = [count(m, 'error') && `<span class="b error">${count(m, 'error')}</span>`,
         count(m, 'warn') && `<span class="b warn">${count(m, 'warn')}</span>`,
-        c.status === 'active-v2' && '<span class="b v2">v2</span>', c.status === 'replaced-v1' && '<span class="b v1">old v1</span>', c.status === 'active-v3' && '<span class="b v2">v3</span>', c.status === 'replaced-v3' && '<span class="b v1">before v3</span>',
+        c.status === 'active-v2' && '<span class="b v2">v2</span>', c.status === 'replaced-v1' && '<span class="b v1">old v1</span>', c.status === 'active-v3' && '<span class="b v2">v3</span>', c.status === 'replaced-v3' && '<span class="b v1">before v3</span>', c.status === 'active-v4' && '<span class="b v2">new v4</span>',
         r && r.verdict && `<span class="b ${r.verdict}">${r.verdict}</span>`].filter(Boolean).join('');
       const img = c.character === 'original' ? `<img loading="lazy" src="/data/thumbs/original/${c.animation}.jpg" onerror="this.remove()">` : '';
       return `<div class="row${sel && sel.key === c.key ? ' sel' : ''}" data-key="${c.key}"><span class="w">${c.type === 'letter' ? 'Letter ' : ''}${esc(c.words.slice(0, 3).join(', '))}</span>

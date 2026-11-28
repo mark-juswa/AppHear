@@ -163,7 +163,15 @@ class AndroidAssetAslCatalogLoader(
                     e.getString("reference"))
             }
         }
-        AslAvatarVocabV4.apply(assets, changes("synonyms"), changes("removedAliases"))
+        // New signs live in the v2 GLB's manifest (already hash-checked with the GLB by loadSignsV2).
+        val signs = JSONObject(readAssetText(AslAvatarSignsV2.MANIFEST)).optJSONArray("wordsV4")
+        val words = if (signs == null) emptyList() else (0 until signs.length()).map { index ->
+            val e = signs.getJSONObject(index)
+            fun list(key: String) = e.getJSONArray(key).let { a -> (0 until a.length()).map(a::getString) }
+            AslAvatarVocabV4.Word(e.getString("id"), list("english"), list("gloss"), e.getString("animationName"),
+                e.getLong("durationMs"), e.getString("reference"), e.getString("meaning"))
+        }
+        AslAvatarVocabV4.apply(assets, changes("synonyms"), changes("removedAliases"), words)
     } catch (exception: Exception) {
         Log.w("TextToAslAssets", "Avatar vocabulary v4 rejected; using the v3 catalog", exception)
         assets
