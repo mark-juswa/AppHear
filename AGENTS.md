@@ -41,6 +41,9 @@ Read in this exact order before any implementation. Do not skip. Confirm once re
     verified AppHear3/AppHear2 inventory, screen mapping, target UI/navigation boundaries, design
     system, phased migration gates, testing, and rollback. Read it and its linked Android documents
     before changing Android UI, navigation, app-shell resources, or migrating AppHear2 features
+16. `docs/avatar-lessons-learned.md` - BEFORE creating or changing any avatar sign animation: every review's root
+    causes, the proven fixes and where they are enforced (quality gate `tools/avatar_signs_v2/vocab_v4.py gate`,
+    non-manual markers `nmm.py`, approved base GLB never rebuilt). Follow its pipeline for every new sign.
 Deeper design rationale (the Â§8 deliverables) lives in `docs/` and `README.md`. The
 `context/` files are the operational contracts; `docs/` explains *why*. If they ever
 disagree, `context/` wins and you flag the drift.

@@ -26,6 +26,7 @@ import words as WV  # noqa: E402
 import wordsigns as WS  # noqa: E402
 import signs_v4_p1  # noqa: E402,F401  (registers phase 1)
 import signs_v4_p1b  # noqa: E402,F401  (phase 1, two-hand signs)
+import signs_v4_p2a  # noqa: E402,F401  (phase 2a: numbers, days)
 import nmm  # noqa: E402
 from signs_v4_p1 import V4  # noqa: E402
 
@@ -62,6 +63,9 @@ def repair_arms(rig, Q, n):
 
 ROUND2_GLB = os.environ.get('AVATAR_ROUND2_GLB', 'I:/AppHear-AvatarSignsV2/v3b-build/fingerspelling-avatar-v2.glb')
 ROUND2_SHA = '33cee630b351b75f'
+# The last build the user approved (v4b, 2026-11-28): every action in it is frozen. New phases are appended to it.
+BASE_GLB = os.environ.get('AVATAR_V4_BASE', 'I:/AppHear-AvatarVocabV4/approved-v4b/fingerspelling-avatar-v2.glb')
+BASE_SHA = '940e30bb48cbb213'
 CACHE = os.environ.get('AVATAR_V4_CACHE', 'I:/AppHear-AvatarVocabV4/cache')
 FROZEN = os.environ.get('AVATAR_V4_FROZEN', 'I:/AppHear-AvatarVocabV4/frozen')  # clips you approved, reused as built
 REVIEW = os.environ.get('AVATAR_V4_REVIEW', 'I:/AppHear-AvatarVocabV4/review-p1')  # snapshot of the build under review
@@ -198,6 +202,78 @@ def verify_all(b, words):
 
 GATE_ELBOW, GATE_FOREARM = 0.05, 0.015  # m from the torso outside intended hand-body contact (v4 review)
 
+# The quality gate: every lesson of the reviews that a number can check (docs/avatar-lessons-learned.md). A new sign
+# that fails is refused by `build` unless GATE_EXCEPTIONS names the check with the reason the sign needs it.
+GATE = {
+    'contact_mm': 20,      # body-contact keys reach their target (v3: "fingertip should touch the chin")
+    'hand_contact_mm': 40,  # hand-to-hand contacts: the capsule collision keeps touching hands 1-2 cm apart
+    'contact_dir_deg': 30,  # contact keys keep their finger / palm direction (v3 round 2: wrong orientation)
+    'bend_deg': 55,        # hand-to-forearm (bind 18): past ~40 deg beyond bind reads "fractured" (v3 round 2)
+    'flip_deg': 25,        # hand turn between frames (approved clips <= 23): "goes crazy" (v3)
+    'twist_deg': 5,        # finger hinge roll: "spaghetti fingers" (v3)
+    'shake_mm': 1.5,       # wrist jitter above 7 Hz: "shaky" (v3)
+    'elbow_high_m': 0.03,  # elbow above shoulder - 0: "arm raised / strained" (v3 round 2, v4 FOR / FORGET)
+    'push_mm': 15,         # how far the body check had to push a hand: the authored pose was inside the body
+    'arm_elbow_m': GATE_ELBOW, 'arm_forearm_m': GATE_FOREARM,  # elbows / forearms clear of the torso (v4 review)
+    'wrist_low_m': 1.08,   # lowest wrist height: hands at the hips read as resting (v4 NOT-YET, v3 round 2)
+    'duration_s': (0.9, 3.2),
+}
+GATE_EXCEPTIONS = {  # sign id -> {check: reason}
+    'not_yet': {'wrist_low_m': 'NOT-YET is signed beside the hip (Lifeprint); user approved 2026-11-28'},
+}
+
+
+def contact_keys(sign):
+    """{(key index, 'R' / 'L'): 'body' or 'hand'} for keys whose tip is meant to touch something: the body (within
+    3 cm of the torso / head outline) or the other hand (within 6 cm of its key). Approach keys in the air are not."""
+    out = {}
+    for i, (tk, Rk, Lk, _, _) in enumerate(sign.keys):
+        for side, h, o in (('R', Rk, Lk), ('L', Lk, Rk)):
+            if h is None or not h.tip:
+                continue
+            near_body = float(C.torso_distance(np.asarray(h.at)[None])[0]) < 0.03
+            near_hand = o is not None and np.linalg.norm(np.asarray(h.at) - np.asarray(o.at)) < 0.06
+            if near_body or near_hand:
+                out[(i, side)] = 'body' if near_body else 'hand'
+    return out
+
+
+def gate(b, word):
+    """(failures [(check, value, limit)], values {check: value}) for one sign as it ships."""
+    rows, info = WV.verify(b, word)
+    t, Q, W, info2 = b.finished(word)
+    S = WS.SIGNS[word][1]()
+    C.use_torso(b.rig, b.mesh)
+    hands = [(i, side) for i, k in enumerate(S.keys) for side, h in (('R', k[1]), ('L', k[2])) if h is not None]
+    contacts = contact_keys(S)
+    crow = [r for r, hk in zip(rows, hands) if contacts.get(hk) == 'body']
+    hrow = [r for r, hk in zip(rows, hands) if contacts.get(hk) == 'hand']
+    m = metrics(b.rig, t, Q)
+    eh, low = elbow_height(b.rig, t, Q)
+    ce, cf = arm_gate(b, t, Q)
+    _, wp = C.fk(b.rig, Q, len(t), ['RightHand', 'LeftHand'])
+    _, rest = C.fk(b.rig, {bn: np.tile(b.rig.base_r[b.rig.index[bn]], (1, 1)) for bn in b.rig.names}, 1,
+                   ['RightHand', 'LeftHand'])
+    lead, tail = info2['blendInS'], float(t[-1]) - info2['blendOutS']
+    mid = (t >= lead) & (t <= tail)
+    signing = [h for h in ('RightHand', 'LeftHand')   # a hand that stays at rest is not judged for height
+               if np.linalg.norm(wp[h][mid] - rest[h][0], axis=1).max() > 0.08]
+    low = min([float(wp[h][mid, 1].min()) for h in signing], default=9.0)
+    vals = {'contact_mm': max([r[2] for r in crow], default=0), 'hand_contact_mm': max([r[2] for r in hrow], default=0),
+            'contact_dir_deg': max([max(r[3], r[4]) for r in crow + hrow], default=0),
+            'bend_deg': m['bend'], 'flip_deg': m['flip'], 'twist_deg': m['twist'], 'shake_mm': m['shake'],
+            'elbow_high_m': eh, 'push_mm': max(info['pushedOutMm'].values()), 'arm_elbow_m': ce, 'arm_forearm_m': cf,
+            'wrist_low_m': low, 'duration_s': float(t[-1])}
+    fails = []
+    for k, lim in GATE.items():
+        v = vals[k]
+        bad = (v < lim[0] or v > lim[1]) if isinstance(lim, tuple) else (v < lim if k in ('arm_elbow_m', 'arm_forearm_m', 'wrist_low_m') else v > lim)
+        if bad and k not in GATE_EXCEPTIONS.get(word, {}):
+            fails.append((k, round(v, 3), lim))
+    if word not in nmm.SIGNS and word not in nmm.NEUTRAL:
+        fails.append(('face_decision', None, 'nmm.SIGNS or nmm.NEUTRAL'))
+    return fails, vals
+
 
 def arm_gate(b, t, Q):
     """Smallest elbow / forearm clearance from the torso while no hand touches the body (m)."""
@@ -254,8 +330,53 @@ def sheet(b, out, words, cols=6, size=(190, 230), views=('front', 'q34', 'hand')
     print('wrote', out)
 
 
-def build(out_dir, words=None):
-    """Round-2 GLB + the v4 actions; manifest = the round-2 manifest + wordsV4 (and the new sha)."""
+def build(out_dir, words=None, force=False):
+    """The approved base GLB (every action frozen) + the new signs not in it yet, each through the gate."""
+    from rig import load_glb, Rig
+    from export import Appender
+    raw = open(BASE_GLB, 'rb').read()
+    assert sha(raw).startswith(BASE_SHA), 'unexpected base GLB'
+    manifest = json.load(open(BASE_GLB[:-4] + '.json', encoding='utf-8'))
+    assert manifest['sha256'] == sha(raw)
+    have = {e['id'] for e in manifest['wordsV4']}
+    gltf, binary = load_glb(BASE_GLB)
+    rig = Rig(gltf, binary)
+    app = Appender(gltf, binary)
+    mesh_node = rig.index['Wolf3D_Avatar']
+    b = V4Builder()
+    entries, refused = [], []
+    for e in V4:
+        if e['id'] in have or (words and e['id'] not in words):
+            continue
+        fails, vals = gate(b, e['id'])
+        if fails and not force:
+            refused.append((e['id'], fails))
+            print(f"REFUSED {e['id']}: {fails}", flush=True)
+            continue
+        t, Q, W, info = b.finished(e['id'])
+        frames = [(float(t[k]), {bn: q[k] for bn, q in Q.items()}) for k in range(len(t))]
+        weights = None if W is None else [(float(t[k]), W[k]) for k in range(len(t))]
+        name = WS.SIGNS[e['id']][0]
+        app.add_clip(rig, name, frames, weights, mesh_node if weights is not None else None)
+        entries.append({'id': e['id'], 'english': e['english'], 'gloss': e['gloss'], 'animationName': name,
+                        'durationMs': int(round(float(t[-1]) * 1000)), 'reference': e['reference'],
+                        'phase': e['phase'], 'meaning': e['meaning'], 'nmm': info['nmm'], 'frozen': False,
+                        'armRepairMm': {}, 'gate': {k: (round(v, 3) if isinstance(v, float) else v) for k, v in vals.items()}})
+        print(f'{name}: {t[-1]:.2f}s gate ok', flush=True)
+    glb = app.glb()
+    os.makedirs(out_dir, exist_ok=True)
+    open(os.path.join(out_dir, 'fingerspelling-avatar-v2.glb'), 'wb').write(glb)
+    manifest['sha256'] = sha(glb)
+    manifest['wordsV4'] = manifest['wordsV4'] + entries
+    manifest['baseSha256'] = sha(raw)
+    json.dump(manifest, open(os.path.join(out_dir, 'fingerspelling-avatar-v2.json'), 'w', encoding='utf-8'), indent=1)
+    print(f'{out_dir}: {len(glb) / 2**20:.1f} MB, {len(entries)} new signs, {len(refused)} refused, sha {sha(glb)[:12]}')
+    return refused
+
+
+def build_v4b_from_round2(out_dir, words=None):
+    """How the approved base was made (kept for the record): round-2 GLB + arm repair / faces + the v4 actions;
+    manifest = the round-2 manifest + wordsV4 (and the new sha)."""
     from rig import load_glb, Rig
     from export import Appender
     raw = open(ROUND2_GLB, 'rb').read()
@@ -382,6 +503,27 @@ def freeze(ids):
 
 
 def check(glb_path):
+    """Every action of the approved base must be in the new GLB with identical keyframe data."""
+    from rig import load_glb, read_accessor
+    g0, b0 = load_glb(BASE_GLB)
+    g1, b1 = load_glb(glb_path)
+
+    def data(g, b, anim):
+        return [(ch['target'].get('node'), ch['target']['path'],
+                 read_accessor(g, b, anim['samplers'][ch['sampler']]['input']).tobytes(),
+                 read_accessor(g, b, anim['samplers'][ch['sampler']]['output']).tobytes()) for ch in anim['channels']]
+
+    new = {a['name']: a for a in g1['animations']}
+    for a in g0['animations']:
+        assert a['name'] in new, f'missing {a["name"]}'
+        assert data(g0, b0, a) == data(g1, b1, new[a['name']]), f'approved action changed: {a["name"]}'
+    for key in ('nodes', 'skins', 'meshes', 'materials', 'textures', 'images', 'scenes'):
+        assert g0.get(key) == g1.get(key), f'{key} changed'
+    added = [n for n in new if n not in {a['name'] for a in g0['animations']}]
+    print(f'{len(g0["animations"])} approved actions identical; added {len(added)}: {", ".join(added)}')
+
+
+def check_v4b_against_round2(glb_path):
     """Every action of the round-2 GLB must be in the new GLB with identical keyframe data."""
     from rig import load_glb, read_accessor
     g0, b0 = load_glb(ROUND2_GLB)
@@ -437,12 +579,18 @@ if __name__ == '__main__':
     ids = [e['id'] for e in V4]
     if cmd == 'verify':
         verify_all(V4Builder(), sys.argv[2:] or ids)
+    elif cmd == 'gate':  # gate [id ...]: pass / fail per sign against GATE
+        b = V4Builder()
+        for w in (sys.argv[2:] or ids):
+            fails, vals = gate(b, w)
+            print(f"{w:12s} {'PASS' if not fails else 'FAIL ' + str(fails)}  " +
+                  ' '.join(f'{k}={v:.3g}' if isinstance(v, float) else f'{k}={v}' for k, v in vals.items()), flush=True)
     elif cmd == 'sheet':
         views = next((a.split('=', 1)[1].split(',') for a in sys.argv if a.startswith('--views=')), None)
         args = [a for a in sys.argv[3:] if not a.startswith('--')]
         sheet(V4Builder(), sys.argv[2], args or ids, **({'views': views} if views else {}))
     elif cmd == 'build':
-        build(sys.argv[2], sys.argv[3:] or None)
+        build(sys.argv[2], [a for a in sys.argv[3:] if not a.startswith('--')] or None, '--force' in sys.argv)
     elif cmd == 'check':
         check(sys.argv[2])
     elif cmd == 'freeze':

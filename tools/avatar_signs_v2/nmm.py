@@ -78,7 +78,10 @@ SIGNS = {
 # Reviewed as neutral (the hands carry the meaning; no grammatical or affective marker). Every new sign must be in
 # SIGNS or NEUTRAL: vocab_v4.py build refuses a sign without a face decision.
 NEUTRAL = {'will', 'fine', 'ix', 'we', 'for', 'talk', 'forget', 'can', 'that', 'also', 'with', 'about', 'later',
-           'night', 'next', 'last', 'before', 'after', 'still', 'remember', 'happen', 'sign', 'language', 'very', 'but'}
+           'night', 'next', 'last', 'before', 'after', 'still', 'remember', 'happen', 'sign', 'language', 'very', 'but',
+           # phase 2a: numbers and days carry no marker on their own
+           'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'monday', 'tuesday',
+           'wednesday', 'thursday', 'friday', 'saturday', 'sunday', 'weekend'}
 AUTHORED_HEAD = {'not', 'cant', 'dont', 'dont_know', 'not_yet', 'agree', 'disagree'}  # v4 clips with their own head
 
 
