@@ -20,6 +20,7 @@ Details: [avatar-words-v3.md](avatar-words-v3.md), [avatar-vocab-v4.md](avatar-v
 | "hand covers the face" (v4) | contact keys solved with the hand in front of the eyes | temple / side contacts where the reference allows; `feasible` checks the body; look at the face view | sheet `face` view (visual) |
 | expressionless signing (v4b) | faces were only on WH questions | non-manual markers as standard: reviewed table per sign (WH / rhetorical brows, negation shake + frown, nod, OO / CHA / TH, moderate emotion faces); everything else explicitly neutral | `nmm.py`; build refuses a sign with no face decision |
 | fingertip inside the torso in model-viewer while every Python metric passed (phase 2, ANSWER) | the gate's mesh check and the audit tool measure the body differently (mesh slices vs an elliptic torso); a hand at the chin with the fingers curled back toward the chest passed one and failed the other | the gate runs the audit tool's own check (`audit_penetration`, a port of audit.js) next to the mesh check; contacts at the mouth / chin sit below the lip, fingers pointing up and away from the chest | gate `body_in_mm` <= 10, `audit_pen_mm` <= 15 |
+| app refuses the catalog: "Alias 'anxious' on two signs" (phase 4) | a new sign took an English form that an existing sign already owns; only the Kotlin unit test noticed | `build` collects every form the app already plays (main, original words, synonyms, approved v4) and refuses a new sign that takes one | `vocab_v4.alias_owners`, `build` |
 | approved clips changing by accident | rebuilding from code that moved on | freeze approved work: frozen npz, then the whole approved GLB as the base (`BASE_GLB`, sha checked); every build proves all base actions byte-identical | `vocab_v4.py build` / `check` |
 
 ## How a new sign is made (the pipeline)
@@ -47,5 +48,13 @@ Details: [avatar-words-v3.md](avatar-words-v3.md), [avatar-vocab-v4.md](avatar-v
   fall short of the new arm / bend targets by small margins (elbows 2-5 cm from the torso, bends 55-59 deg). They are
   not changed unless the user asks.
 - Faces for emotion signs follow meaning; the references give no intensity, so they are moderate and need review.
+- Fingertip contacts on the nose, throat or chin with the finger pointing into the body, and hands crossed flat on
+  the chest (phase 4: BORED, THIRSTY, MISS, REST) do not pass the gate yet: the forearm cannot follow the
+  orientation, or the audit tool's simple torso / head shapes count the hand as inside. Proven workaround where the
+  reference allows: contact from the side or below (ANSWER, QUIET, PATIENT), or stop the tips 1-2 cm off the body.
+  These signs stay fingerspelled until a contact-aware solver for the face / neck exists.
+- A sign that fails the gate or the sheets after three rounds is deferred, not forced (phase 3 CHANGE, BORROW;
+  phase 4 EXCITED and the four above).
+- Gradle unit tests read the assets at run time: after an asset-only change run `testDebugUnitTest --rerun`.
 - Non-manual markers on single words only; sentence-level markers (yes/no question brows across a phrase) need the
   phrase phase.

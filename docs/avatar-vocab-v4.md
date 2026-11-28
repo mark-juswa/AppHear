@@ -222,8 +222,32 @@ byte-identical, 12 added. Model-viewer: 12 clips, 0 errors, 0 warnings, deepest 
 0 failed, 8 skipped (`testDebugUnitTest --rerun`: the tests read the assets at run time, so Gradle reports the task
 UP-TO-DATE after an asset-only change); assembleDebug OK (APK with no keys, not installed).
 
+## Phase 4: feelings, needs, actions (8 new signs, 2026-11-28)
+
+Phase 3 approved by the user and frozen: approved-p3 (sha d8f006f496d8) is the base. Code:
+`tools/avatar_signs_v2/signs_v4_p4.py`; new moderate faces in `nmm.py`: `angry` (Lifeprint: the angry face is
+"very important"), `pain` (HURT: the face shows how much it hurts), `bored` (kept for a later BORED).
+Per-sign values: [tracker](avatar-vocab-v4-tracker.md#phase-4-2026-11-28-feelings-needs-actions-8-new-signs).
+
+- **New signs**: ANGRY (mad; angry face), NERVOUS (worried face; "anxious" stays with WORRY), FULL, HURT (pain; pained face), SHARE,
+  BIRTHDAY (pleasant face), PATIENT (be patient), PUT (place).
+- **Drafted, not shipped**: EXCITED (open-8 hands rose to the face, or the wrist bent past the limit), BORED (nose),
+  THIRSTY (throat), MISS (chin), REST (crossed hands on the chest): contact keys at the face / neck / chest failed
+  the gate after three rounds (see the limit in the lessons doc).
+- **Still fingerspelled**: SCARED, FOLLOW, BRING, HURRY, HEAD (Lifeprint images only), CONFUSED (no page), LIGHT
+  (several signs, ambiguous in text), BREAK (evolving use). TOGETHER = WITH (Lifeprint): needs the WITH entry to take
+  the form (follow-up).
+
+**Validation.** `gate`: 8 PASS. `build` on approved-p3 -> sha ce566ea9cfce; `check`: 1200 approved actions
+byte-identical, 8 added. Model-viewer: 8 clips, 0 errors, 0 warnings, deepest penetration 0 cm. Sheets (front,
+three-quarter, side, face close-ups) looked at for every sign; ANGRY, HURT, SHARE reworked after the first sheets.
+`build` now also refuses a sign whose English form another sign already owns (NERVOUS / "anxious" was caught by
+the Kotlin test first). Unit tests (`--rerun`): 552, 0 failed, 8 skipped; assembleDebug OK (APK with no keys, not
+installed). Fallback report (app planner, all v4 phases, 103 signs): words fingerspelled 46.7 % -> 9.6 %
+(364 everyday / school sentences), 53.9 % -> 18.8 % (776 held-out demo sentences).
+
 ## Next phases
 
-4. feelings, needs, actions (22), 5. phrase clips (7) + phrase table. Each: authored
+5. phrase clips (7) + phrase table. Each: authored
 with the same tools, gate PASS, sheets looked at, build on the approved base + check, model-viewer 0 / 0, your review
 in the audit tool, freeze (the approved build becomes the base).

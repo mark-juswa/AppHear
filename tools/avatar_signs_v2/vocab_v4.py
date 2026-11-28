@@ -29,6 +29,7 @@ import signs_v4_p1b  # noqa: E402,F401  (phase 1, two-hand signs)
 import signs_v4_p2a  # noqa: E402,F401  (phase 2a: numbers, days)
 import signs_v4_p2b  # noqa: E402,F401  (phase 2b: school, classroom)
 import signs_v4_p3  # noqa: E402,F401  (phase 3: college / university)
+import signs_v4_p4  # noqa: E402,F401  (phase 4: feelings, needs, actions)
 import nmm  # noqa: E402
 from signs_v4_p1 import V4  # noqa: E402
 
@@ -66,9 +67,9 @@ def repair_arms(rig, Q, n):
 ROUND2_GLB = os.environ.get('AVATAR_ROUND2_GLB', 'I:/AppHear-AvatarSignsV2/v3b-build/fingerspelling-avatar-v2.glb')
 ROUND2_SHA = '33cee630b351b75f'
 # The last build the user approved: every action in it is frozen; new phases are appended to it.
-# v4b (sha 940e30bb48cbb213, approved-v4b) -> phase 2 (approved 2026-11-28, all 42 OK).
-BASE_GLB = os.environ.get('AVATAR_V4_BASE', 'I:/AppHear-AvatarVocabV4/approved-p2/fingerspelling-avatar-v2.glb')
-BASE_SHA = 'c442aac8adb9203b'
+# v4b (sha 940e30bb48cbb213, approved-v4b) -> phase 2 (c442aac8adb9, approved-p2) -> phase 3 (approved 2026-11-28).
+BASE_GLB = os.environ.get('AVATAR_V4_BASE', 'I:/AppHear-AvatarVocabV4/approved-p3/fingerspelling-avatar-v2.glb')
+BASE_SHA = 'd8f006f496d8'
 CACHE = os.environ.get('AVATAR_V4_CACHE', 'I:/AppHear-AvatarVocabV4/cache')
 FROZEN = os.environ.get('AVATAR_V4_FROZEN', 'I:/AppHear-AvatarVocabV4/frozen')  # clips you approved, reused as built
 REVIEW = os.environ.get('AVATAR_V4_REVIEW', 'I:/AppHear-AvatarVocabV4/review-p1')  # snapshot of the build under review
@@ -364,6 +365,28 @@ def sheet(b, out, words, cols=6, size=(190, 230), views=('front', 'q34', 'hand')
     print('wrote', out)
 
 
+def alias_owners(manifest):
+    """English form -> sign id for every word the app already plays (main manifest, original-words batch and
+    registry, vocab-v4 synonyms, approved wordsV4): a new sign must not take a form another sign owns (the app
+    refuses the catalog: "Alias 'x' on two signs", phase 4 NERVOUS / 'anxious')."""
+    root = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'android', 'app', 'src')
+    v1 = os.path.join(root, 'aslOriginalWords', 'assets', 'asl_animations', 'original_words_v1')
+    owners = {}
+    for c in json.load(open(os.path.join(root, 'main', 'assets', 'asl_animations', 'manifest.json'), encoding='utf-8'))['clips']:
+        owners.update({a.lower(): c['id'] for a in c['aliases']})
+    for c in json.load(open(os.path.join(v1, 'manifest.json'), encoding='utf-8'))['newClips']:
+        owners.update({a.lower(): c['id'] for a in c.get('aliases', [])})
+    for c in json.load(open(os.path.join(v1, 'fingerspelling-avatar.json'), encoding='utf-8')).get('wordAdditions', []):
+        owners.update({a.lower(): c['id'] for a in c['english']})
+    vocab = os.path.join(root, 'avatarVocabV4', 'assets', 'asl_animations', 'original_words_v1', 'vocab-v4.json')
+    for c in json.load(open(vocab, encoding='utf-8'))['synonyms']:
+        owners.update({a.lower(): c['signId'] for a in c['english']})
+    for c in manifest['wordsV4']:
+        for a in c['english']:
+            owners.setdefault(a.lower(), c['id'])
+    return owners
+
+
 def build(out_dir, words=None, force=False):
     """The approved base GLB (every action frozen) + the new signs not in it yet, each through the gate."""
     from rig import load_glb, Rig
@@ -379,8 +402,14 @@ def build(out_dir, words=None, force=False):
     mesh_node = rig.index['Wolf3D_Avatar']
     b = V4Builder()
     entries, refused = [], []
+    owners = alias_owners(manifest)
     for e in V4:
         if e['id'] in have or (words and e['id'] not in words):
+            continue
+        taken = [(a, owners[a.lower()]) for a in e['english'] if owners.get(a.lower(), e['id']) != e['id']]
+        if taken:
+            refused.append((e['id'], [('alias', taken)]))
+            print(f"REFUSED {e['id']}: English forms already belong to other signs: {taken}", flush=True)
             continue
         fails, vals = gate(b, e['id'])
         if fails and not force:

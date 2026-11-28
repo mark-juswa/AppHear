@@ -5872,3 +5872,7 @@ User approved v4b. Lessons from every review consolidated in docs/avatar-lessons
 ## Avatar vocabulary v4 phase 3: 12 college / university signs - 2026-11-28
 
 User approved phase 2 (all 42 OK); build-p2 frozen as the base (approved-p2, sha c442aac8adb9). Phase 3 (signs_v4_p3.py): SEMESTER, LOSE, SCHEDULE, JOIN, GRADUATE, NUMBER, COST, PICTURE, DORM, FIRST, INTERNET (online), FLOOR from Lifeprint descriptions; synonym should / ought to / have to -> NEED. CHANGE and BORROW drafted but not shipped (no written reference, did not read on the sheets); SUBMIT, RETURN, REQUIRE, DEADLINE, SUBJECT, SECOND, ON, OR stay fingerspelled. Build sha d8f006f496d8: 1188 identical + 12 added; gate 12 PASS; model-viewer 0 / 0. Awaiting user review (audit filter "new in phase 3"). docs/avatar-vocab-v4.md.
+
+## Avatar vocabulary v4 phase 4: 8 feelings / needs / action signs - 2026-11-28
+
+User approved phase 3; build-p3 frozen as the base (approved-p3, sha d8f006f496d8). Phase 4 (signs_v4_p4.py): ANGRY, NERVOUS, FULL, HURT, SHARE, BIRTHDAY, PATIENT, PUT; new moderate faces angry / pain (nmm.py). EXCITED, BORED, THIRSTY, MISS, REST drafted but not shipped (face / neck / chest contacts fail the gate; documented as a known limit in docs/avatar-lessons-learned.md); SCARED, FOLLOW, BRING, HURRY, HEAD, CONFUSED, LIGHT, BREAK stay fingerspelled. Build sha ce566ea9cfce: 1200 identical + 8 added; gate 8 PASS; model-viewer 0 / 0. Awaiting user review (audit filter "new in phase 4").

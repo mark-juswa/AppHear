@@ -52,6 +52,14 @@ MARKERS = {
     'unsure':   {'face': {'browInnerUp': 0.35, 'mouthPressLeft': 0.2, 'mouthPressRight': 0.2}},
     'shh':      {'face': {'mouthPucker': 0.55, 'mouthFunnel': 0.2}},
     'focus':    {'face': {'browDownLeft': 0.2, 'browDownRight': 0.2, 'eyeSquintLeft': 0.2, 'eyeSquintRight': 0.2}},
+    # phase 4 (moderate, as the other emotion faces): ANGRY (Lifeprint: the angry face is very important), BORED,
+    # HURT (Lifeprint: the more it hurts, the more the face shows it)
+    'angry':    {'face': {'browDownLeft': 0.6, 'browDownRight': 0.6, 'eyeSquintLeft': 0.3, 'eyeSquintRight': 0.3,
+                          'noseSneerLeft': 0.2, 'noseSneerRight': 0.2, 'mouthPressLeft': 0.3, 'mouthPressRight': 0.3}},
+    'bored':    {'face': {'eyeBlinkLeft': 0.3, 'eyeBlinkRight': 0.3, 'mouthPressLeft': 0.25, 'mouthPressRight': 0.25,
+                          'mouthFrownLeft': 0.1, 'mouthFrownRight': 0.1}},
+    'pain':     {'face': {'browDownLeft': 0.35, 'browDownRight': 0.35, 'browInnerUp': 0.3, 'eyeSquintLeft': 0.4,
+                          'eyeSquintRight': 0.4, 'mouthStretchLeft': 0.3, 'mouthStretchRight': 0.3}},
 }
 
 # sign id (Original catalog / v4 id) -> markers; 'head': False when the authored clip already moves the head
@@ -78,6 +86,8 @@ SIGNS = {
     'careful': ['careful'], 'hope': ['polite'], 'maybe': ['unsure'],
     # v4 phase 2 (Lifeprint QUIET: SHH with the lips; ATTENTION: focused look)
     'quiet': ['shh'], 'attention': ['focus'],
+    # phase 4
+    'angry': ['angry'], 'nervous': ['worry'], 'hurt': ['pain'], 'birthday': ['pleasant'],
 }
 # Reviewed as neutral (the hands carry the meaning; no grammatical or affective marker). Every new sign must be in
 # SIGNS or NEUTRAL: vocab_v4.py build refuses a sign without a face decision.
@@ -92,7 +102,9 @@ NEUTRAL = {'will', 'fine', 'ix', 'we', 'for', 'talk', 'forget', 'can', 'that', '
            'practice', 'explain', 'stand', 'late',
            # phase 3: college / university nouns and verbs carry no marker on their own
            'semester', 'lose', 'schedule', 'join', 'graduate', 'number', 'cost', 'picture', 'dorm', 'first',
-           'internet', 'floor'}
+           'internet', 'floor',
+           # phase 4
+           'full', 'share', 'patient', 'put'}
 AUTHORED_HEAD = {'not', 'cant', 'dont', 'dont_know', 'not_yet', 'agree', 'disagree'}  # v4 clips with their own head
 
 

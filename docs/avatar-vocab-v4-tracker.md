@@ -149,3 +149,24 @@ New synonym (text only): should / ought to / have to / has to -> NEED (Lifeprint
 Still fingerspelled: CHANGE, BORROW (images / video only; drafts did not read as the signs), SUBMIT, RETURN, REQUIRE,
 DEADLINE, SUBJECT, SECOND (no written description on Lifeprint or HandSpeak), ON (Lifeprint: usually left out), OR
 (Lifeprint: a body shift, or fingerspelled).
+
+## Phase 4 (2026-11-28): feelings, needs, actions (8 new signs)
+
+Built on the approved phase-3 base (sha d8f006f496d8; all 1200 actions byte-identical) -> sha ce566ea9cfce. Gate: 8
+PASS; model-viewer: 8 clean, 0 errors, 0 warnings. Status: **awaiting your review** (audit tool, filter "new in
+phase 4"). Columns as phase 2.
+
+| Gloss | English forms | Reference | Face | Contact mm | Hand mm | Bend | Flip | Elbow cm | Forearm cm | s | Notes for review |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| ANGRY | angry, mad, anger, furious | [ref](https://www.lifeprint.com/asl101/pages-signs/a/angry.htm) | angry | 0 | 0 | 55 | 20.5 | 5 | 3 | 1.7 | Lifeprint starts with the fingertips against the stomach; here they start just in front of the lower chest (the stomach contact failed the arm-clearance gate). Angry face (moderate). |
+| NERVOUS | nervous | [ref](https://www.lifeprint.com/asl101/pages-signs/n/nervous.htm) | worry | 0 | 0 | 20 | 13.7 | 9 | 10 | 2.4 | Hands palms down, shaking at about 4-5 Hz; worried face. |
+| FULL | full, stuffed, full stomach | [ref](https://www.lifeprint.com/asl101/pages-signs/f/full.htm) | neutral | 0 | 0 | 20 | 14.6 | 7 | 8 | 1.9 |  |
+| HURT | hurt, hurts, pain, ache, painful, injured | [ref](https://www.lifeprint.com/asl101/pages-signs/h/hurt.htm) | pain | 0 | 0 | 46 | 13.4 | 10 | 11 | 1.7 | Index tips jab toward each other twice and stop ~6 cm apart (the hand collision keeps touching tips apart); pained face. |
+| SHARE | share, sharing, shared | [ref](https://www.lifeprint.com/asl101/pages-signs/s/share.htm) | neutral | 0 | 0 | 46 | 11.3 | 7 | 8 | 2.0 | Right little-finger edge brushes along the left index edge (small gap, as other two-hand contacts). |
+| BIRTHDAY | birthday, birthdays, happy birthday | [ref](https://www.lifeprint.com/asl101/pages-signs/b/birthday.htm) | pleasant | 0 | 0 | 40 | 17.0 | 6 | 2 | 1.8 | Lifeprint version: middle finger chin, then heart; pleasant face. |
+| PATIENT | patient, be patient, patience | [ref](https://www.lifeprint.com/asl101/pages-signs/p/patient.htm) | neutral | 5 | 0 | 21 | 14.6 | 8 | 4 | 1.9 | Able-to-wait sense (thumbnail down the chin), not the medical patient. |
+| PUT | put, place, putting | [ref](https://www.lifeprint.com/asl101/pages-signs/p/put.htm) | neutral | 0 | 0 | 27 | 14.5 | 7 | 8 | 1.8 | Handshape from Lifeprint; the forward-down movement is the standard dictionary form. |
+
+Drafted, not shipped (failed the gate or the sheets after three rounds): EXCITED, BORED, THIRSTY, MISS, REST.
+Not authored (still fingerspelled): SCARED, FOLLOW, BRING, HURRY, HEAD (images only), CONFUSED (no page), LIGHT
+(ambiguous), BREAK (evolving use). TOGETHER = WITH (Lifeprint): follow-up, needs the WITH entry to take the form.
