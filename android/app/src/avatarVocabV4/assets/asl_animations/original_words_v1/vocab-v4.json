@@ -25,7 +25,10 @@
      "note": "English spelling variant of OK"},
     {"signId": "same", "english": ["me too", "same here"],
      "reference": "https://www.lifeprint.com/asl101/pages-signs/s/same.htm",
-     "note": "SAME moved between you and me means me too"}
+     "note": "SAME moved between you and me means me too"},
+    {"signId": "need", "english": ["should", "ought to", "have to", "has to"],
+     "reference": "https://www.lifeprint.com/asl101/pages-signs/n/need.htm",
+     "note": "Lifeprint: NEED, MUST, SHOULD, OUGHT-TO and HAVE-TO are one sign"}
   ],
   "removedAliases": [
     {"signId": "like_affection_for", "english": ["for"],

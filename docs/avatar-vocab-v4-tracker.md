@@ -123,3 +123,29 @@ elbow / forearm = clearance from the torso (cm, limits 5 / 1.5), s = duration.
 Not authored in phase 2 (still fingerspelled): PEN and BUS (Lifeprint: fingerspelled), PARTNER, PROJECT, COPY,
 CHECK, NOTES (no reliable written description found), ART and MATH (drafts did not pass the visual review: ART did
 not read as the sign, MATH's elbows sat in the body). Candidates to retry with a better reference.
+
+## Phase 3 (2026-11-28): college / university (12 new signs)
+
+Built on the approved phase-2 base (sha c442aac8adb9; all 1188 actions byte-identical) -> sha d8f006f496d8. Gate:
+12 PASS; model-viewer: 12 clean, 0 errors, 0 warnings. Status: **awaiting your review** (audit tool, filter "new in
+phase 3"). Columns as phase 2.
+
+| Gloss | English forms | Reference | Face | Contact mm | Hand mm | Bend | Flip | Elbow cm | Forearm cm | s | Notes for review |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| SEMESTER | semester, semesters, term, terms | [ref](https://www.lifeprint.com/asl101/pages-signs/s/semester.htm) | neutral | 0 | 0 | 22 | 16.8 | 7 | 7 | 2.0 | Two-hand version (base B palm right). |
+| LOSE | lose, lost, loses, losing, misplace, misplaced | [ref](https://www.lifeprint.com/asl101/pages-signs/l/lose.htm) | neutral | 0 | 0 | 32 | 12.5 | 7 | 8 | 2.0 | Misplace sense (MORE, then palms drop open); the competition sense (V onto the palm) is a different sign. |
+| SCHEDULE | schedule, schedules, timetable | [ref](https://www.lifeprint.com/asl101/pages-signs/s/schedule.htm) | neutral | 0 | 0 | 55 | 19.5 | 6 | 3 | 2.2 |  |
+| JOIN | join, joined, joining, enroll, enrolled, participate | [ref](https://www.lifeprint.com/asl101/pages-signs/j/join.htm) | neutral | 0 | 0 | 31 | 11.8 | 7 | 8 | 1.9 |  |
+| GRADUATE | graduate, graduated, graduates, graduation | [ref](https://www.lifeprint.com/asl101/pages-signs/g/graduate.htm) | neutral | 0 | 0 | 22 | 13.7 | 7 | 7 | 2.2 |  |
+| NUMBER | number, numbers, amount | [ref](https://www.lifeprint.com/asl101/pages-signs/n/number.htm) | neutral | 0 | 30 | 19 | 14.4 | 7 | 6 | 1.9 | Lifeprint: touch, separate, twist, touch again. |
+| COST | cost, costs, price, prices, fee, fees | [ref](https://www.lifeprint.com/asl101/pages-signs/c/cost.htm) | neutral | 0 | 0 | 35 | 13.1 | 7 | 8 | 1.8 | Fee / price sense (X strikes the base palm). |
+| PICTURE | picture, pictures, photo, photos, photograph | [ref](https://www.lifeprint.com/asl101/pages-signs/p/picture.htm) | neutral | 0 | 0 | 23 | 15.0 | 7 | 7 | 1.9 | C starts beside the jaw, not in front of the face. |
+| DORM | dorm, dorms, dormitory, dormitories | [ref](https://www.lifeprint.com/asl101/pages-signs/d/dorm.htm) | neutral | 6 | 0 | 20 | 15.2 | 8 | 6 | 1.9 | D-initialized HOME (cheek near the mouth, then near the ear). |
+| FIRST | first, firstly, first place | [ref](https://www.lifeprint.com/asl101/pages-signs/f/first.htm) | neutral | 0 | 39 | 49 | 13.2 | 7 | 8 | 1.8 | Right index strikes the left thumb (the first item of a list). |
+| INTERNET | internet, online, web | [ref](https://www.lifeprint.com/asl101/pages-signs/i/internet.htm) | neutral | 0 | 0 | 21 | 13.0 | 6 | 7 | 2.2 | Also plays for online / web (Lifeprint: sign INTERNET for online). |
+| FLOOR | floor, floors, ground | [ref](https://www.lifeprint.com/asl101/pages-signs/f/floor.htm) | neutral | 0 | 0 | 21 | 13.7 | 6 | 7 | 1.7 | Lifeprint caption only (show a low, flat surface): low two-hand form. |
+
+New synonym (text only): should / ought to / have to / has to -> NEED (Lifeprint: one sign).
+Still fingerspelled: CHANGE, BORROW (images / video only; drafts did not read as the signs), SUBMIT, RETURN, REQUIRE,
+DEADLINE, SUBJECT, SECOND (no written description on Lifeprint or HandSpeak), ON (Lifeprint: usually left out), OR
+(Lifeprint: a body shift, or fingerspelled).

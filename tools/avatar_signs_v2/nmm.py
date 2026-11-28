@@ -89,7 +89,10 @@ NEUTRAL = {'will', 'fine', 'ix', 'we', 'for', 'talk', 'forget', 'can', 'that', '
            # phase 2b: school / classroom nouns and verbs carry no marker on their own
            'question', 'answer', 'test', 'homework', 'study', 'page', 'pencil', 'library', 'bathroom', 'lunch',
            'breakfast', 'group', 'grade', 'science', 'english', 'history', 'college', 'university',
-           'practice', 'explain', 'stand', 'late'}
+           'practice', 'explain', 'stand', 'late',
+           # phase 3: college / university nouns and verbs carry no marker on their own
+           'semester', 'lose', 'schedule', 'join', 'graduate', 'number', 'cost', 'picture', 'dorm', 'first',
+           'internet', 'floor'}
 AUTHORED_HEAD = {'not', 'cant', 'dont', 'dont_know', 'not_yet', 'agree', 'disagree'}  # v4 clips with their own head
 
 

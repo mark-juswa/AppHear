@@ -28,6 +28,7 @@ import signs_v4_p1  # noqa: E402,F401  (registers phase 1)
 import signs_v4_p1b  # noqa: E402,F401  (phase 1, two-hand signs)
 import signs_v4_p2a  # noqa: E402,F401  (phase 2a: numbers, days)
 import signs_v4_p2b  # noqa: E402,F401  (phase 2b: school, classroom)
+import signs_v4_p3  # noqa: E402,F401  (phase 3: college / university)
 import nmm  # noqa: E402
 from signs_v4_p1 import V4  # noqa: E402
 
@@ -64,9 +65,10 @@ def repair_arms(rig, Q, n):
 
 ROUND2_GLB = os.environ.get('AVATAR_ROUND2_GLB', 'I:/AppHear-AvatarSignsV2/v3b-build/fingerspelling-avatar-v2.glb')
 ROUND2_SHA = '33cee630b351b75f'
-# The last build the user approved (v4b, 2026-11-28): every action in it is frozen. New phases are appended to it.
-BASE_GLB = os.environ.get('AVATAR_V4_BASE', 'I:/AppHear-AvatarVocabV4/approved-v4b/fingerspelling-avatar-v2.glb')
-BASE_SHA = '940e30bb48cbb213'
+# The last build the user approved: every action in it is frozen; new phases are appended to it.
+# v4b (sha 940e30bb48cbb213, approved-v4b) -> phase 2 (approved 2026-11-28, all 42 OK).
+BASE_GLB = os.environ.get('AVATAR_V4_BASE', 'I:/AppHear-AvatarVocabV4/approved-p2/fingerspelling-avatar-v2.glb')
+BASE_SHA = 'c442aac8adb9203b'
 CACHE = os.environ.get('AVATAR_V4_CACHE', 'I:/AppHear-AvatarVocabV4/cache')
 FROZEN = os.environ.get('AVATAR_V4_FROZEN', 'I:/AppHear-AvatarVocabV4/frozen')  # clips you approved, reused as built
 REVIEW = os.environ.get('AVATAR_V4_REVIEW', 'I:/AppHear-AvatarVocabV4/review-p1')  # snapshot of the build under review

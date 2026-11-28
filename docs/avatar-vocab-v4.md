@@ -198,8 +198,32 @@ sheets looked at for every sign. Unit tests: 552, 0 failed, 8 skipped; assembleD
 installed). Note: the GLB tests parse the whole avatar JSON and ran out of Gradle's default 512 MB test heap with
 1188 actions; the local build passes `-I I:\AppHear-AvatarVocabV4\test-heap.gradle` (test `maxHeapSize` 3 g).
 
+## Phase 3: college / university (12 new signs + 1 synonym, 2026-11-28)
+
+Phase 2 approved by the user (all 42 OK) and frozen: its build is the new base (`BASE_GLB` approved-p2, sha
+c442aac8adb9). Code: `tools/avatar_signs_v2/signs_v4_p3.py`. Per-sign values:
+[tracker](avatar-vocab-v4-tracker.md#phase-3-2026-11-28-college--university-12-new-signs).
+
+- **New signs**: SEMESTER, LOSE (misplace), SCHEDULE, JOIN, GRADUATE, NUMBER, COST (price, fee), PICTURE (photo),
+  DORM, FIRST, INTERNET (online, web), FLOOR. All from Lifeprint's written descriptions (FLOOR: its caption).
+- **Synonym**: should / ought to / have to / has to -> NEED (Lifeprint: one sign).
+- **Still fingerspelled**: CHANGE, BORROW (images / video only; the drafts did not read as the signs on the sheets, so
+  they were not shipped); SUBMIT, RETURN, REQUIRE, DEADLINE, SUBJECT, SECOND (no written description on Lifeprint or
+  HandSpeak; SigningSavvy text is members-only); ON (Lifeprint: usually left out), OR (body shift or fingerspelled).
+  Professor / instructor were not mapped to TEACHER (no reference found that says they are the same sign).
+
+**Review loop (as the pipeline says).** Gate first: SCHEDULE (forearm 1.3 cm), NUMBER (contact orientation no forearm
+could follow; fixed with `feasible`), DORM (cheek contact 28 mm), CHANGE (elbow in the body) failed and were fixed.
+Then the sheets: GRADUATE (no somersault, did not land), COST (struck the fingertips), PICTURE (C in front of the
+eye), LOSE (fingers hanging at the belt), INTERNET (hands at chin height) were reworked; CHANGE and BORROW were dropped.
+
+**Validation.** `gate`: 12 PASS. `build` on approved-p2 -> sha d8f006f496d8; `check`: 1188 approved actions
+byte-identical, 12 added. Model-viewer: 12 clips, 0 errors, 0 warnings, deepest penetration 0 cm. Unit tests: 552,
+0 failed, 8 skipped (`testDebugUnitTest --rerun`: the tests read the assets at run time, so Gradle reports the task
+UP-TO-DATE after an asset-only change); assembleDebug OK (APK with no keys, not installed).
+
 ## Next phases
 
-3. college / university (21), 4. feelings, needs, actions (22), 5. phrase clips (7) + phrase table. Each: authored
+4. feelings, needs, actions (22), 5. phrase clips (7) + phrase table. Each: authored
 with the same tools, gate PASS, sheets looked at, build on the approved base + check, model-viewer 0 / 0, your review
 in the audit tool, freeze (the approved build becomes the base).
