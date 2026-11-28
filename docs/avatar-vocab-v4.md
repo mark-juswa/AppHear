@@ -170,8 +170,36 @@ Audit tool: filter "changed in v4b (arms / face)", badge **v4b**.
 5. `build` + `check` (approved clips byte-identical except the listed upgrades) + model-viewer 0 / 0;
 6. your review in the audit tool, then `freeze` the approved signs.
 
+## Phase 2: numbers, days, school and classroom (42 new signs, 2026-11-28)
+
+Made with the baseline in [avatar-lessons-learned.md](avatar-lessons-learned.md) from the start: every sign passed
+the quality gate before the build. Code: `tools/avatar_signs_v2/signs_v4_p2a.py` (numbers, days),
+`signs_v4_p2b.py` (school, classroom). Per-sign values: [tracker](avatar-vocab-v4-tracker.md#phase-2-2026-11-28-numbers-days-school-and-classroom-42-new-signs).
+
+- **Numbers** ONE-TEN: in front of the right shoulder, 1-5 palm back, 6-9 palm forward (new handshape `7`), TEN a
+  thumbs-up with a small twist.
+- **Days** MONDAY-SATURDAY: initialized handshape circling in front of the shoulder (M / T palm forward-left as
+  fingerspelled, THURSDAY H pointing up); SUNDAY two open hands circling; WEEKEND = WEEK + END.
+- **School / classroom** (24): QUESTION, ANSWER, TEST, HOMEWORK, STUDY, PAGE, PENCIL, LIBRARY, BATHROOM, LUNCH,
+  BREAKFAST, GROUP, GRADE, SCIENCE, ENGLISH, HISTORY, COLLEGE, UNIVERSITY, PRACTICE, EXPLAIN, ATTENTION (face: focus),
+  QUIET (face: shh), STAND, LATE.
+- **Still fingerspelled**: PEN, BUS (Lifeprint: fingerspelled); PARTNER, PROJECT, COPY, CHECK, NOTES (no reliable
+  written description); ART, MATH (drafts failed the visual review / gate).
+
+**Pipeline additions.** The gate gained `body_in_mm` (hand points inside the avatar's mesh) and `audit_pen_mm` (the
+audit tool's own torso / head check, ported to Python): ANSWER passed every earlier metric but model-viewer found a
+fingertip 4 cm inside the torso; the gate now catches that before the build. `compare` uses the approved base as
+"before". Audit tool: filter "new in phase 2".
+
+**Validation.** `gate`: 42 PASS (LATE: wrist-low exception, signed beside the hip like NOT-YET). `build` on the
+approved v4b base (sha 940e30bb48cbb213) -> sha c442aac8adb9; `check`: 1146 approved actions byte-identical, 42 added.
+Model-viewer: 42 clips, 0 errors, 0 warnings, deepest penetration 0 cm. Front / three-quarter / side / face / hand
+sheets looked at for every sign. Unit tests: 552, 0 failed, 8 skipped; assembleDebug OK (APK with no keys, not
+installed). Note: the GLB tests parse the whole avatar JSON and ran out of Gradle's default 512 MB test heap with
+1188 actions; the local build passes `-I I:\AppHear-AvatarVocabV4\test-heap.gradle` (test `maxHeapSize` 3 g).
+
 ## Next phases
 
-2. school + classroom, days, numbers (51), 3. college / university (21), 4. feelings, needs, actions (22),
-5. phrase clips (7) + phrase table. Each: authored with the same tools, render checks, model-viewer checks 0 / 0,
-regression check against the previous build, your review in the audit tool, freeze.
+3. college / university (21), 4. feelings, needs, actions (22), 5. phrase clips (7) + phrase table. Each: authored
+with the same tools, gate PASS, sheets looked at, build on the approved base + check, model-viewer 0 / 0, your review
+in the audit tool, freeze (the approved build becomes the base).

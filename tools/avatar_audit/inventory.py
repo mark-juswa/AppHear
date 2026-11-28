@@ -98,6 +98,7 @@ def main(out_dir):
         add('original', 'word', w['id'], w['english'], w['animationName'], w['durationMs'], 'active-v4',
             f"new v4 ({' '.join(w['gloss'])}): {w['meaning']}")
         clips[-1]['ref'] = w['reference']
+        clips[-1]['phase'] = w.get('phase', 1)
         parts = (['reworked after your review'] if w['id'] in REWORKED else []) +             (['arms clear of the body'] if w.get('armRepairMm') else []) + (['face: ' + ', '.join(w['nmm'])] if w.get('nmm') else [])
         if parts:
             clips[-1]['upgrade'] = '; '.join(parts)

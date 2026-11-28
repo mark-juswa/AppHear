@@ -27,6 +27,7 @@ import wordsigns as WS  # noqa: E402
 import signs_v4_p1  # noqa: E402,F401  (registers phase 1)
 import signs_v4_p1b  # noqa: E402,F401  (phase 1, two-hand signs)
 import signs_v4_p2a  # noqa: E402,F401  (phase 2a: numbers, days)
+import signs_v4_p2b  # noqa: E402,F401  (phase 2b: school, classroom)
 import nmm  # noqa: E402
 from signs_v4_p1 import V4  # noqa: E402
 
@@ -214,13 +215,40 @@ GATE = {
     'shake_mm': 1.5,       # wrist jitter above 7 Hz: "shaky" (v3)
     'elbow_high_m': 0.03,  # elbow above shoulder - 0: "arm raised / strained" (v3 round 2, v4 FOR / FORGET)
     'push_mm': 15,         # how far the body check had to push a hand: the authored pose was inside the body
+    'body_in_mm': 10,      # deepest hand point inside the body mesh in the final clip
+    'audit_pen_mm': 15,    # the audit tool's own torso / head volumes (its warning limit): same verdict as model-viewer
     'arm_elbow_m': GATE_ELBOW, 'arm_forearm_m': GATE_FOREARM,  # elbows / forearms clear of the torso (v4 review)
     'wrist_low_m': 1.08,   # lowest wrist height: hands at the hips read as resting (v4 NOT-YET, v3 round 2)
     'duration_s': (0.9, 3.2),
 }
 GATE_EXCEPTIONS = {  # sign id -> {check: reason}
     'not_yet': {'wrist_low_m': 'NOT-YET is signed beside the hip (Lifeprint); user approved 2026-11-28'},
+    'late': {'wrist_low_m': 'LATE is the NOT-YET movement beside the hip (HandSpeak / Lifeprint)'},
 }
+
+
+def audit_penetration(rig, Q, n):
+    """Port of the audit tool's 'hand inside the torso / head' check (tools/avatar_audit/audit.js): wrist, palm and
+    fingertips against an elliptic torso cylinder between hips and neck and a head sphere, scaled by shoulder width.
+    Returns the deepest penetration (m)."""
+    names = ['Hips', 'Neck', 'Head', 'RightArm', 'LeftArm']
+    pts = []
+    for sd in ('Right', 'Left'):
+        pts += [f'{sd}Hand', f'{sd}HandMiddle1'] + [f'{sd}Hand{f}4' for f in ('Index', 'Middle', 'Ring', 'Pinky')]
+    _, wp = C.fk(rig, Q, n, names + pts)
+    k = float(np.linalg.norm(wp['RightArm'][0] - wp['LeftArm'][0])) / 0.262
+    Hh, Nn, Hd = wp['Hips'], wp['Neck'], wp['Head']
+    worst = 0.0
+    for pn in pts:
+        P = wp[pn]
+        band = (P[:, 1] > Hh[:, 1] + 0.05 * k) & (P[:, 1] < Nn[:, 1] - 0.03 * k)
+        cx, cz = (Hh[:, 0] + Nn[:, 0]) / 2, (Hh[:, 2] + Nn[:, 2]) / 2 + 0.03 * k
+        qv = ((P[:, 0] - cx) / (0.135 * k)) ** 2 + ((P[:, 2] - cz) / (0.105 * k)) ** 2
+        d = np.where(band & (qv < 1), (1 - np.sqrt(np.minimum(qv, 1))) * 0.105 * k, 0)
+        Cc = Hd + np.array([0, 0.075 * k, 0.025 * k])
+        dh = 0.085 * k - np.linalg.norm(P - Cc, axis=1)
+        worst = max(worst, float(d.max()), float(dh.max()))
+    return worst
 
 
 def contact_keys(sign):
@@ -251,6 +279,9 @@ def gate(b, word):
     m = metrics(b.rig, t, Q)
     eh, low = elbow_height(b.rig, t, Q)
     ce, cf = arm_gate(b, t, Q)
+    body_in = max(float(np.linalg.norm(C.body_penetration(b.rig, Q, len(t), side, b.mesh), axis=1).max())
+                  for side in ('Right', 'Left')) * 1000
+    audit_pen = audit_penetration(b.rig, Q, len(t)) * 1000
     _, wp = C.fk(b.rig, Q, len(t), ['RightHand', 'LeftHand'])
     _, rest = C.fk(b.rig, {bn: np.tile(b.rig.base_r[b.rig.index[bn]], (1, 1)) for bn in b.rig.names}, 1,
                    ['RightHand', 'LeftHand'])
@@ -262,7 +293,8 @@ def gate(b, word):
     vals = {'contact_mm': max([r[2] for r in crow], default=0), 'hand_contact_mm': max([r[2] for r in hrow], default=0),
             'contact_dir_deg': max([max(r[3], r[4]) for r in crow + hrow], default=0),
             'bend_deg': m['bend'], 'flip_deg': m['flip'], 'twist_deg': m['twist'], 'shake_mm': m['shake'],
-            'elbow_high_m': eh, 'push_mm': max(info['pushedOutMm'].values()), 'arm_elbow_m': ce, 'arm_forearm_m': cf,
+            'elbow_high_m': eh, 'push_mm': max(info['pushedOutMm'].values()), 'body_in_mm': body_in, 'audit_pen_mm': audit_pen,
+            'arm_elbow_m': ce, 'arm_forearm_m': cf,
             'wrist_low_m': low, 'duration_s': float(t[-1])}
     fails = []
     for k, lim in GATE.items():
@@ -447,12 +479,12 @@ def upgrade_existing(app, gltf, binary, rig, mesh, mesh_node):
 
 
 def compare(glb_path, out, anims, faces=False, size=(170, 205)):
-    """Before (round-2 GLB) / after (new GLB) at each clip's worst arm-clearance frame (front, side), or with
+    """Before (approved base GLB) / after (new GLB) at each clip's worst arm-clearance frame (front, side), or with
     faces=True the face close-up at the clip's middle frame. One row per clip."""
     import cv2
     from rig import load_glb, Rig
     from render import Mesh, render, label
-    g0, b0 = load_glb(ROUND2_GLB)
+    g0, b0 = load_glb(BASE_GLB)   # before = the approved base
     g1, b1 = load_glb(glb_path)
     rig, mesh = Rig(g1, b1), Mesh(g1, b1)
     C.use_torso(rig, mesh)

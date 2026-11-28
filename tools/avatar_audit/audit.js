@@ -153,7 +153,7 @@ function renderList() {
   const t = $('fType').value, st = $('fStatus').value, fl = $('fFlag').value, rv = $('fReview').value;
   const q = $('q').value.trim().toLowerCase();
   view = clips.filter((c) => (!t || c.type === t)
-    && (st === '' || (st === 'live' ? !c.status.startsWith('replaced') : st === 'upgrade' ? !!c.upgrade : c.status === st))
+    && (st === '' || (st === 'live' ? !c.status.startsWith('replaced') : st === 'upgrade' ? !!c.upgrade : st === 'phase2' ? c.phase === 2 : c.status === st))
     && (!q || c.words.join(' ').toLowerCase().includes(q) || c.animation.toLowerCase().includes(q))
     && (() => { const m = flagsOf(c);
       if (fl === 'unchecked') return !m; if (fl === 'clean') return m && m.flags.length === 0;

@@ -64,3 +64,62 @@ arm-clearance finishing pass and hands moved 4-5 cm forward:
 
 Faces (non-manual markers) added to phase-1 signs: see docs/avatar-vocab-v4.md (v4b). All need your review: audit tool
 filter "changed in v4b".
+
+## Phase 2 (2026-11-28): numbers, days, school and classroom (42 new signs)
+
+Build sha c442aac8adb9: the approved v4b GLB + 42 actions; all 1146 approved actions byte-identical (`check`). Every
+sign passed the quality gate (`vocab_v4.py gate`) before the build; model-viewer checks in the audit tool: 42 clean,
+0 errors, 0 warnings. Status of every sign: **awaiting your review** (audit tool, filter "new in phase 2").
+
+Columns: face = non-manual markers (`nmm.py`), contact / hand = worst body / hand-to-hand contact error (mm),
+bend = hand-to-forearm angle (deg, limit 55), flip = largest hand turn between frames (deg, limit 25),
+elbow / forearm = clearance from the torso (cm, limits 5 / 1.5), s = duration.
+
+| Gloss | English forms | Reference | Face | Contact mm | Hand mm | Bend | Flip | Elbow cm | Forearm cm | s | Notes for review |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| ONE | one, 1 | [ref](https://www.lifeprint.com/asl101/pages-signs/n/numbers1-10.htm) | neutral | 0 | 0 | 33 | 17.9 | 7 | 9 | 1.6 |  |
+| TWO | two, 2 | [ref](https://www.lifeprint.com/asl101/pages-signs/n/numbers1-10.htm) | neutral | 0 | 0 | 33 | 17.9 | 7 | 9 | 1.6 |  |
+| THREE | three, 3 | [ref](https://www.lifeprint.com/asl101/pages-signs/n/numbers1-10.htm) | neutral | 0 | 0 | 33 | 17.9 | 7 | 9 | 1.6 |  |
+| FOUR | four, 4 | [ref](https://www.lifeprint.com/asl101/pages-signs/n/numbers1-10.htm) | neutral | 0 | 0 | 33 | 17.9 | 7 | 9 | 1.6 |  |
+| FIVE | five, 5 | [ref](https://www.lifeprint.com/asl101/pages-signs/n/numbers1-10.htm) | neutral | 0 | 0 | 33 | 17.9 | 7 | 9 | 1.6 |  |
+| SIX | six, 6 | [ref](https://www.lifeprint.com/asl101/pages-signs/n/numbers1-10.htm) | neutral | 0 | 0 | 22 | 19.3 | 9 | 10 | 1.6 | Lifeprint shows 6-9 in images only: standard forms (thumb on little / ring / middle / index finger), palm forward. |
+| SEVEN | seven, 7 | [ref](https://www.lifeprint.com/asl101/pages-signs/n/numbers1-10.htm) | neutral | 0 | 0 | 22 | 19.3 | 9 | 10 | 1.6 |  |
+| EIGHT | eight, 8 | [ref](https://www.lifeprint.com/asl101/pages-signs/n/numbers1-10.htm) | neutral | 0 | 0 | 22 | 19.3 | 9 | 10 | 1.6 |  |
+| NINE | nine, 9 | [ref](https://www.lifeprint.com/asl101/pages-signs/n/numbers1-10.htm) | neutral | 0 | 0 | 22 | 19.3 | 9 | 10 | 1.6 |  |
+| TEN | ten, 10 | [ref](https://www.handspeak.com/word/3357/) | neutral | 0 | 0 | 10 | 13.3 | 8 | 9 | 1.8 |  |
+| MONDAY | monday | [ref](https://www.lifeprint.com/asl101/pages-signs/m/monday.htm) | neutral | 0 | 0 | 22 | 18.1 | 9 | 10 | 2.5 | Palm forward-left, as the fingerspelled M (easier to read than palm back). |
+| TUESDAY | tuesday | [ref](https://www.lifeprint.com/asl101/pages-signs/t/tuesday.htm) | neutral | 0 | 0 | 22 | 18.1 | 9 | 10 | 2.5 | Palm forward-left, as the fingerspelled T. |
+| WEDNESDAY | wednesday | [ref](https://www.lifeprint.com/asl101/pages-signs/w/wednesday.htm) | neutral | 0 | 0 | 38 | 17.7 | 7 | 9 | 2.6 |  |
+| THURSDAY | thursday | [ref](https://www.lifeprint.com/asl101/pages-signs/t/thursday.htm) | neutral | 0 | 0 | 36 | 17.5 | 6 | 9 | 2.6 | Lifeprint: H pointing up (U shape with the fingers up), small circles. |
+| FRIDAY | friday | [ref](https://www.lifeprint.com/asl101/pages-signs/f/friday.htm) | neutral | 0 | 0 | 22 | 18.1 | 9 | 10 | 2.5 |  |
+| SATURDAY | saturday | [ref](https://www.lifeprint.com/asl101/pages-signs/s/saturday.htm) | neutral | 0 | 0 | 22 | 18.1 | 9 | 10 | 2.6 |  |
+| SUNDAY | sunday | [ref](https://www.lifeprint.com/asl101/pages-signs/s/sunday.htm) | neutral | 0 | 0 | 22 | 18.5 | 7 | 7 | 3.0 |  |
+| WEEKEND | weekend | [ref](https://www.lifeprint.com/asl101/pages-signs/w/weekend.htm) | neutral | 0 | 32 | 32 | 15.6 | 7 | 5 | 2.1 |  |
+| QUESTION | question, questions | [ref](https://www.handspeak.com/word/1754/) | neutral | 0 | 0 | 22 | 19.5 | 7 | 7 | 2.0 |  |
+| ANSWER | answer, answers, reply, respond, response | [ref](https://www.handspeak.com/word/90/) | neutral | 18 | 0 | 20 | 13.9 | 7 | 5 | 1.9 | Contact below the lower lip (model-viewer had found the fingertip 4 cm inside the torso; fixed). |
+| TEST | test, tests, exam, exams, quiz | [ref](https://www.lifeprint.com/asl101/pages-signs/t/test.htm) | neutral | 0 | 0 | 23 | 17.9 | 7 | 8 | 2.0 |  |
+| HOMEWORK | homework, assignment, assignments | [ref](https://www.lifeprint.com/asl101/pages-signs/h/homework.htm) | neutral | 2 | 0 | 32 | 16.0 | 7 | 7 | 2.1 |  |
+| STUDY | study, studying, studied | [ref](https://www.lifeprint.com/asl101/pages-signs/s/study.htm) | neutral | 0 | 0 | 33 | 13.2 | 9 | 9 | 2.1 |  |
+| PAGE | page, pages | [ref](https://www.lifeprint.com/asl101/pages-signs/p/page.htm) | neutral | 0 | 28 | 16 | 16.0 | 7 | 8 | 1.9 |  |
+| PENCIL | pencil, pencils | [ref](https://www.lifeprint.com/asl101/pages-signs/p/pencil.htm) | neutral | 0 | 0 | 24 | 15.4 | 6 | 5 | 2.2 |  |
+| LIBRARY | library, libraries | [ref](https://www.lifeprint.com/asl101/pages-signs/l/library.htm) | neutral | 0 | 0 | 22 | 18.1 | 8 | 8 | 2.2 |  |
+| BATHROOM | bathroom, restroom, toilet, washroom, comfort room, cr | [ref](https://www.lifeprint.com/asl101/pages-signs/b/bathroom.htm) | neutral | 0 | 0 | 22 | 18.1 | 9 | 10 | 2.0 |  |
+| LUNCH | lunch | [ref](https://www.lifeprint.com/asl101/pages-signs/l/lunch.htm) | neutral | 3 | 0 | 12 | 15.1 | 7 | 7 | 1.8 |  |
+| BREAKFAST | breakfast | [ref](https://www.lifeprint.com/asl101/pages-signs/b/breakfast.htm) | neutral | 0 | 0 | 13 | 17.7 | 9 | 10 | 2.5 |  |
+| GROUP | group, groups, team | [ref](https://www.lifeprint.com/asl101/pages-signs/g/group.htm) | neutral | 0 | 0 | 23 | 13.0 | 7 | 8 | 2.0 |  |
+| GRADE | grade, grades, grade level | [ref](https://www.lifeprint.com/asl101/pages-signs/g/grade.htm) | neutral | 0 | 0 | 12 | 13.2 | 7 | 7 | 2.0 |  |
+| SCIENCE | science, sciences | [ref](https://www.lifeprint.com/asl101/pages-signs/s/science.htm) | neutral | 0 | 0 | 34 | 22.4 | 9 | 10 | 2.6 | Lifeprint images only: standard dictionary form. |
+| ENGLISH | english | [ref](https://www.lifeprint.com/asl101/pages-signs/e/english.htm) | neutral | 0 | 0 | 29 | 13.1 | 9 | 8 | 1.9 | Lifeprint images only: standard dictionary form. |
+| HISTORY | history | [ref](https://www.lifeprint.com/asl101/pages-signs/h/history.htm) | neutral | 0 | 0 | 20 | 11.2 | 9 | 11 | 1.9 |  |
+| COLLEGE | college, colleges | [ref](https://www.lifeprint.com/asl101/pages-signs/c/college.htm) | neutral | 0 | 0 | 17 | 13.9 | 7 | 7 | 2.2 |  |
+| UNIVERSITY | university, universities | [ref](https://www.lifeprint.com/asl101/pages-signs/u/university.htm) | neutral | 0 | 0 | 17 | 13.9 | 7 | 7 | 2.2 |  |
+| PRACTICE | practice, practicing, rehearse, exercise | [ref](https://www.lifeprint.com/asl101/pages-signs/p/practice.htm) | neutral | 0 | 0 | 28 | 12.4 | 7 | 7 | 2.1 |  |
+| EXPLAIN | explain, explained, explanation, describe, describe | [ref](https://www.lifeprint.com/asl101/pages-signs/e/explain.htm) | neutral | 0 | 0 | 21 | 13.9 | 6 | 6 | 2.2 |  |
+| ATTENTION | attention, pay attention, focus, concentrate | [ref](https://www.lifeprint.com/asl101/pages-signs/a/attention.htm) | focus | 0 | 0 | 17 | 14.2 | 7 | 7 | 1.9 |  |
+| QUIET | quiet, be quiet, shh, silent, hush | [ref](https://www.lifeprint.com/asl101/pages-signs/q/quiet.htm) | shh | 6 | 0 | 16 | 14.6 | 9 | 4 | 1.8 |  |
+| STAND | stand, stand up, standing | [ref](https://www.lifeprint.com/asl101/pages-signs/s/stand.htm) | neutral | 0 | 0 | 30 | 14.9 | 7 | 6 | 1.7 | Lifeprint images only: standard dictionary form (V standing on the left palm). |
+| LATE | late | [ref](https://www.handspeak.com/word/1236/) | neutral | 0 | 0 | 50 | 16.1 | 9 | 11 | 1.8 | Signed beside the hip like NOT-YET (gate exception: wrist low, by design). |
+
+Not authored in phase 2 (still fingerspelled): PEN and BUS (Lifeprint: fingerspelled), PARTNER, PROJECT, COPY,
+CHECK, NOTES (no reliable written description found), ART and MATH (drafts did not pass the visual review: ART did
+not read as the sign, MATH's elbows sat in the body). Candidates to retry with a better reference.

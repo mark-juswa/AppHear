@@ -50,6 +50,8 @@ MARKERS = {
     'th':       {'face': {'viseme_TH': 0.7}},
     'careful':  {'face': {'eyeSquintLeft': 0.25, 'eyeSquintRight': 0.25, 'mouthPressLeft': 0.3, 'mouthPressRight': 0.3}},
     'unsure':   {'face': {'browInnerUp': 0.35, 'mouthPressLeft': 0.2, 'mouthPressRight': 0.2}},
+    'shh':      {'face': {'mouthPucker': 0.55, 'mouthFunnel': 0.2}},
+    'focus':    {'face': {'browDownLeft': 0.2, 'browDownRight': 0.2, 'eyeSquintLeft': 0.2, 'eyeSquintRight': 0.2}},
 }
 
 # sign id (Original catalog / v4 id) -> markers; 'head': False when the authored clip already moves the head
@@ -74,6 +76,8 @@ SIGNS = {
     'little_small': ['oo'], 'big': ['cha'],
     # v4 phase 1 (Lifeprint: CAREFUL with a careful expression)
     'careful': ['careful'], 'hope': ['polite'], 'maybe': ['unsure'],
+    # v4 phase 2 (Lifeprint QUIET: SHH with the lips; ATTENTION: focused look)
+    'quiet': ['shh'], 'attention': ['focus'],
 }
 # Reviewed as neutral (the hands carry the meaning; no grammatical or affective marker). Every new sign must be in
 # SIGNS or NEUTRAL: vocab_v4.py build refuses a sign without a face decision.
@@ -81,7 +85,11 @@ NEUTRAL = {'will', 'fine', 'ix', 'we', 'for', 'talk', 'forget', 'can', 'that', '
            'night', 'next', 'last', 'before', 'after', 'still', 'remember', 'happen', 'sign', 'language', 'very', 'but',
            # phase 2a: numbers and days carry no marker on their own
            'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'monday', 'tuesday',
-           'wednesday', 'thursday', 'friday', 'saturday', 'sunday', 'weekend'}
+           'wednesday', 'thursday', 'friday', 'saturday', 'sunday', 'weekend',
+           # phase 2b: school / classroom nouns and verbs carry no marker on their own
+           'question', 'answer', 'test', 'homework', 'study', 'page', 'pencil', 'library', 'bathroom', 'lunch',
+           'breakfast', 'group', 'grade', 'science', 'english', 'history', 'college', 'university',
+           'practice', 'explain', 'stand', 'late'}
 AUTHORED_HEAD = {'not', 'cant', 'dont', 'dont_know', 'not_yet', 'agree', 'disagree'}  # v4 clips with their own head
 
 
