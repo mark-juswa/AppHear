@@ -1,6 +1,6 @@
 # A second, more human-like signer: feasibility and plan (2026-11-28)
 
-Status: assessment and plan only. Nothing downloaded, built or changed in the app. Read with
+Status: assessment and plan. Pilot done 2026-11-29 (Rocketbox M): see [avatar-second-signer-pilot.md](avatar-second-signer-pilot.md). Nothing changed in the app. Read with
 [avatar-lessons-learned.md](avatar-lessons-learned.md) (the quality baseline every signer must meet).
 
 ## Short answer

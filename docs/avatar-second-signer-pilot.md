@@ -1,0 +1,170 @@
+# Second signer: shortlist, retarget pilot and full-transfer plan (2026-11-29)
+
+Status: pilot only. Nothing changed in the app, the Original signer, its approved GLB (sha d8f006f496d8, read only)
+or the vocabulary build. The new signer is an extra choice for later; it replaces nothing.
+Read with [avatar-second-signer-plan.md](avatar-second-signer-plan.md) (feasibility plan) and
+[avatar-lessons-learned.md](avatar-lessons-learned.md) (quality baseline; the same gate is used here).
+
+## Choice (user, 2026-11-29)
+
+Shortlist page (renders with identical cameras of 5 candidates): https://claude.ai/artifact/7ND1t2SCLroorV1KY3NoFJ
+(private). The user chose **Rocketbox M** (Microsoft Rocketbox `Business_Male_02`, MIT) for the pilot, and wants a
+**Filipina-looking signer later**: Rocketbox `Female_Adult_03` was downloaded and rendered (see "Later" below).
+The MetaHuman-style "New" character was rejected and not used.
+
+| | Rocketbox M | Original |
+|---|---|---|
+| Mesh | 7,448 triangles, 3 materials (body, head, hair / lashes alpha) | 5,573 triangles, 1 material |
+| Face | ARKit 52 + 15 visemes (+ FACS, dropped); renamed to the Original's names | ARKit + visemes (63) |
+| Skeleton | 3ds Max biped, 80 bones (incl. 26 facial) -> converted to the Original's 67 Mixamo joints | Mixamo 67 |
+| Height | 1.82 m | ~1.7 m |
+| Licence | MIT (app licence screen must carry "Copyright (c) 2020 Microsoft") | in use |
+
+Model files, textures and every build stay on `I:/AppHear-SecondSigner/` (never in git).
+
+## Method (tools/avatar_second_signer/)
+
+| Step | File | What it does |
+|---|---|---|
+| previews | `preview.py` (Blender) | same cameras for any candidate (.blend / .glb / .fbx, Mixamo or biped): body, face, ARKit expression, signing pose, hands |
+| MPFB candidates | `build_mpfb.py` (Blender + MPFB 2.0.18) | Mixamo rig, ARKit face units, dark clothes (shortlist only) |
+| export | `rb_export.py` (Blender) | Rocketbox FBX -> GLB; face shapes renamed to the Original's names (`AK_03_BrowInnerUp` -> `browInnerUp`, `AA_VI_06_CH` -> `viseme_CH`), the Original's 5 combined shapes added (mouthOpen, mouthSmile, eyesClosed, eyesLookUp, eyesLookDown), FACS / Headbox shapes dropped |
+| skeleton | `convert.py` | new skeleton with the Original's 67 names, hierarchy, bone-axis conventions and rest rotations (below); weights remapped; the Original's neutral clip copied |
+| toolkit on a new body | `signer_profile.py`, `sigmesh.py` | runs `tools/avatar_signs_v2` unchanged on the new body, in-process only (below) |
+| pilot | `pilot.py` | gate, side-by-side sheets, rotation-clip retarget, pilot GLB |
+| audit tool | `audit_inventory.py` | inventory for `tools/avatar_audit` with the pilot GLB (own data dir) |
+
+### Skeleton conversion (convert.py)
+
+The toolkit reads hand / finger directions from bone axes (local +Y along the bone, hand +Z out of the palm,
+fingers flex about local X) and limits wrists, fingers and thumbs relative to the rest rotations. So the new skeleton
+is built to mean the same thing on the new body:
+
+1. Joint positions from the biped joints; the joints the biped lacks (fingertips, head top, toe ends) are placed from
+   the mesh where they sit on the Original's mesh (share of the last segment's reach; head top turned with the eyes).
+   Left / right joints mirrored exactly (the biped was up to 15 mm asymmetric; the left hand is solved mirrored).
+2. Bone axes: for limbs and hands, an anatomical frame (Y = toward the child joint, X = forward, the knuckle line,
+   or the palm normal for the thumb) is measured on both bodies; the new bind rotation = new anatomy x (Original
+   anatomy^-1 x Original bone). Trunk, neck and head copy the Original's world orientation (joint-to-joint
+   directions differ between a biped and Mixamo: the first try tilted the upper body ~6 cm back).
+3. Node rest rotations = the Original's; the bind pose lives in the inverse bind matrices. Rest-relative rules (wrist
+   limits, finger fan `PARALLEL`, thumb limits) then behave as on the Original, and the Original's
+   `SIGN_RELAXED_NEUTRAL` is copied unchanged (same local rotations = same posture).
+4. Weights: biped bone -> its Mixamo joint; 26 facial bones -> Head (the face moves by morph targets).
+
+### Toolkit on the new body (signer_profile.py)
+
+Process-local, no toolkit file changes:
+- **Landmarks** measured on both meshes the same way (rays from the skull centre / spine to the surface, in the
+  head / chest bone's frame, keeping each `signkit.LOC` point's offset from the surface), then a **thin-plate warp**
+  fitted to them + main joints + signing-space points (scaled by arm length) + points just in front of the face.
+  Every key position goes through it: a key on the Original's chin lands on the new chin. Directions are kept; the
+  finishing passes (natural elbow, wrist limits, contact fix, body / hand collision, arm clearance) re-solve on the new
+  body.
+- **Thumb targets** scaled by hand length (new hand 0.89x).
+- **Gate**: same limits; the wrist-height floor (1.08 m) is warped to this body. Caches and "frozen" clips use this
+  signer's own folders (no Original clip is reused).
+- **Low-poly body**: the toolkit's body model cuts the mesh in 1 cm slices; on a 7k-triangle mesh most slices were
+  empty (torso outline only 1.52-1.71 m, arm clearance never measured). `MultiMesh.densify` adds surface points on
+  the torso / neck / head triangles (45k points, render unchanged): outline 0.90-1.74 m.
+- **Audit volumes**: the audit tool (and the gate's `audit_pen_mm`, its port) scale the torso ellipse and head sphere
+  by shoulder width. This man's shoulders are 1.57x the Original's but his head is the same width, so the stock
+  check puts its head sphere around the chin (38-65 mm false "inside the head" on every face contact).
+  `audit_pen_body_mm` uses the measured chest / head widths instead; the pilot gate uses it.
+
+## Pilot results (Rocketbox M, 2026-11-29)
+
+12 authored signs re-solved from their keys (no re-authoring, no edits to `signs_v4_*.py`) + 2 rotation clips.
+Build: `I:/AppHear-SecondSigner/rb_m/pilot/signer-rb_m-pilot.glb` (30.7 MB, 12 clips; textures uncompressed).
+Numbers: `I:/AppHear-SecondSigner/rb_m/work/gate.json`, `rot-copy.json`, `rot-warp.json`. Sheets (Original row
+above the new row, same moments, same shots): `rb_m/work/sheet_body.jpg` (front, q34, side),
+`sheet_close.jpg` (face, right hand), `sheet_rot.jpg` (rotation clips).
+
+### Gate (same limits as the vocabulary gate; Original values from the phase-5a build for comparison)
+
+| Sign | Covers | Result | contact mm | contact dir deg | wrist bend deg | flip deg | elbow / forearm clearance m | Original contact / bend / elbow |
+|---|---|---|---|---|---|---|---|---|
+| answer | face contact (chin) | PASS | 2 | 14 | 20 | 13.6 | 0.065 / 0.044 | 18 / 20.4 / 0.068 |
+| quiet | face contact (lips) | PASS | 5 | 12 | 18 | 14.9 | 0.074 / 0.056 | 6 / 15.8 / 0.086 |
+| patient | face contact (chin), A-thumb | PASS | 2 | 24 | 19 | 15.0 | 0.077 / 0.046 | 5 / 21.1 / 0.076 |
+| help | two hands, chest (v3) | FAIL face_decision only | 0 | 0 | 22 | 14.7 | 0.069 / 0.058 | v3, no gate values |
+| share | two hands | PASS | 0 | 0 | 30 | 12.1 | 0.070 / 0.087 | 0 / 46.3 / 0.069 |
+| full | two hands, chest | PASS | 0 | 0 | 20 | 15.2 | 0.067 / 0.081 | 0 / 20.1 / 0.074 |
+| three | number handshape | PASS | 0 | 0 | 30 | 17.0 | 0.068 / 0.096 | 0 / 33.1 / 0.068 |
+| seven | number handshape (thumb on ring) | PASS | 0 | 0 | 22 | 18.7 | 0.091 / 0.096 | 0 / 22.3 / 0.088 |
+| angry | NMM face, claw hands at stomach | FAIL arm_elbow_m 0.042 < 0.05 | 0 | 0 | 49 | 15.8 | 0.042 / 0.043 | 0 / 54.7 / 0.052 |
+| hurt | NMM face, two index fingers | PASS | 0 | 0 | 49 | 11.8 | 0.095 / 0.099 | 0 / 45.9 / 0.098 |
+| nervous | NMM face, shaking hands | PASS | 0 | 0 | 18 | 12.8 | 0.095 / 0.099 | 0 / 19.8 / 0.089 |
+| what | WH-question face | PASS | 0 | 0 | 10 | 15.3 | 0.086 / 0.093 | v2 |
+
+All: shake <= 0.8 mm, finger twist 0 deg, body push <= 1.9 mm, inside body <= 2 mm, elbows >= 12 cm below the
+shoulder, wrists above the warped floor (1.04 m), per-body audit volumes 0 mm. Stock `audit_pen_mm` (shoulder
+scaled): 38-44 mm on the three face contacts, 0 elsewhere (see "Audit volumes" above).
+
+### Rotation clips (captures, joint rotations only)
+
+| Clip | Copy rotations only | Copy + hand-path warp (`pilot.warp_paths`) | Original shipped |
+|---|---|---|---|
+| DRINK | metrics clean (bend 18, flip 13), but the C-hand stops in front of the shoulder and never reaches the mouth | reaches the mouth; bend 13, flip 14, elbow 0.069 / forearm 0.066 m | bend 26, flip 16 |
+| BOOK | hands land a few cm off | matches the Original; bend 13, flip 13, elbow 0.048 m (just under 0.05) | bend 38, flip 17 |
+
+Copying rotations is not enough on a body with other arm lengths: every endpoint moves, the metrics stay clean, and
+only the sheets show it. The path warp (Original palm path -> body warp -> arm IK, hand orientation kept, elbow toward
+the warped Original elbow) fixes it; then the captured-clip finishing runs as before.
+
+### Model-viewer (audit tool; `.claude/launch.json` "signer-audit", data `I:/AppHear-SecondSigner/audit`)
+
+13 clips (12 + neutral): **0 errors, 0 warnings** with the character's measured body scale (`bodyScale` torso 0.922,
+head 0.986 in the inventory; `tools/avatar_audit/audit.js` now reads it, and characters without it behave exactly as
+before). Without it: 2 errors + 1 warning, all "inside the torso" on ANSWER / PATIENT / QUIET (the shoulder-scaled
+volumes). One run in a hidden browser pane flagged two clips "almost no motion": a sampling artefact, gone on the
+next run. Visual check in model-viewer: QUIET (finger at the lips) and the ANGRY face (brows down, lips pressed)
+render correctly with textures and hair.
+
+## Findings
+
+What transfers well:
+- **Authored signs** re-solve from their keys on the new body with landmark-measured contacts: face contacts 2-5 mm
+  from target (Original 5-18 mm), wrist bends equal to or lower than the Original's, no shaking, no finger twist.
+  10 / 12 pass the full gate on the first run; one more fails only the face-decision policy.
+- **Faces**: ARKit names drive the new face unchanged (`nmm.py` untouched); the Original's 5 combined shapes are
+  built from ARKit units.
+- **Skeleton conversion** is automatic for any Rocketbox avatar (same biped): the Filipina candidate goes through
+  the same `rb_export.py` -> `convert.py`.
+
+What needs work before a full transfer:
+1. **ANGRY**: elbow 4.2 cm from the (wider, suit-jacket) waist, limit 5 cm: the stomach keys pin the hands. Needs a
+   per-signer key nudge (hands about 2 cm further forward on this body), not a change of the Original's sign.
+2. **Rotation clips** must use the path warp; each contact capture still needs a look (BOOK's elbow 4.8 cm).
+3. **HELP** (v3) has no face decision in `nmm.py`; the Original ships it as an approved v3 clip outside the gate. A
+   second signer needs a decision for every v3 sign (or the same exemption list).
+4. **Audit volumes**: shoulder-width scaling misfires on a broad-shouldered signer; the gate's `audit_pen_mm` should
+   take the same per-signer `bodyScale` as the audit tool (today the pilot reports both).
+5. **Low-poly meshes**: `densify` is needed for the toolkit's body model; the torso slice range is fixed at
+   0.90-1.75 m in `cleanup.use_torso` (this body's crown is 1.80 m: fine for contacts; a parameter for taller
+   signers).
+6. **Hands**: Rocketbox hands are low-poly (angular knuckles in close-ups); the hand is 0.89x the Original's, thumb
+   targets scaled. Fine at phone size; a close-up review should confirm the number / letter handshapes.
+7. **Size**: 7 PNG textures (2K base colour, normal and specular for body and head, plus hair, ~27 MB) dominate the
+   30.7 MB pilot GLB; hair / lashes are alpha BLEND.
+
+## Full-transfer plan
+
+| Step | Work | Done when |
+|---|---|---|
+| T1 asset | textures to JPEG / KTX2 (2K face, 1K body and normals; specular dropped if no visible change), hair to alpha MASK; mesh unchanged (7.4k triangles) | Blender + model-viewer look unchanged; mesh + textures <= 6 MB |
+| T2 toolkit | signer profile as a first-class option (`--signer rb_m` for `vocab_v4.py gate / sheet / build`), per-signer key overrides (ANGRY), per-signer `bodyScale` in the gate's audit check, torso range parameter; the Original path proven byte-identical (`check`) | Original rebuild identical; pilot numbers reproduced |
+| T3 authored | all 218 authored clips (123 v3 + 95 v4) re-solved + gate (~11 s per sign) | gate PASS per shipped clip; failures get an override or stay Original-only |
+| T4 rotation | ~136 rotation clips (88 cleaned v3 captures, 24 older words, 24 v2 letters, idle) through copy + path warp + finishing; v2 letters via `letters.py` positions through the warp | gate metrics PASS + contact sheets reviewed |
+| T5 compression | animation quantization / meshopt for the new GLB; phone frame rate measured on the Xiaomi | APK growth and fps within budget |
+| T6 app | third choice in Settings (flag), per-signer catalog; a sign missing for a signer is fingerspelled by that signer | unit tests, phone check |
+| T7 vocabulary | every new sign built for both signers in one step (both gates) | phase 5b onwards |
+
+### Later: Filipina-looking signer (user request)
+
+Candidate: Rocketbox `Female_Adult_03` (MIT; black hair, Southeast-Asian face), downloaded to
+`I:/AppHear-SecondSigner/dl/rb_Female_Adult_03`, previews in `previews/rb_Female_Adult_03`. Same pipeline
+(`rb_export.py`, `convert.py`, `pilot.py`). Needs: the purple top and bare arms repainted as a dark long-sleeve top
+in the body texture (hand contrast; bracelets and the shoulder tattoo painted out), optionally a warmer skin tone,
+then the pilot set again. Alternatives if the look is not close enough: Rocketbox `Medical_Female_01` (warmer skin,
+white scrubs to recolour) or `Sports_Female_02`.

@@ -362,6 +362,9 @@ function analyzeFrames(c, data, neutral) {
   const flag = (sev, code, msg, t) => { if (!flags.some((x) => x.code === code)) flags.push({ sev, code, msg, t }); };
   const B = rig.body, f0 = frames[0];
   const sw = len(sub(f0[rig.R.shoulder], f0[rig.L.shoulder])), k = sw / 0.262;
+  // body volumes scale with shoulder width; a character may give its own torso / head scale (inventory
+  // characters[c].bodyScale, measured from its mesh: a broad-shouldered signer has no larger head)
+  const bs = inv.characters[character].bodyScale || {}, kt = bs.torso ?? k, kh = bs.head ?? k;
   const travel = { R: 0, L: 0 }, series = { t: [], speed: [], pen: [], hyper: [] };
   let fingerMin = {}, fingerMax = {}, maxSpeed = 0, maxSpeedT = 0, maxPen = 0, maxPenT = 0, penWhere = '';
   let worstHyper = 0, worstHyperT = 0, worstHyperJ = '', worstFlex = 0, worstFlexT = 0, worstFlexJ = '', maxWrist = 0, maxWristT = 0;
@@ -425,13 +428,13 @@ function analyzeFrames(c, data, neutral) {
       const H = f[B.hips], N = f[B.neck], HD = f[B.head];
       const pts = [['wrist', W], ...order.map((n) => [n.toLowerCase() + ' tip', chains[n][3]]), ['palm', chains.Middle[0]]];
       for (const [label, P] of pts) {
-        if (H && N && P[1] > H[1] + 0.05 * k && P[1] < N[1] - 0.03 * k) {
-          const cx = (H[0] + N[0]) / 2, cz = (H[2] + N[2]) / 2 + 0.03 * k, ax = 0.135 * k, az = 0.105 * k;
+        if (H && N && P[1] > H[1] + 0.05 * kt && P[1] < N[1] - 0.03 * kt) {
+          const cx = (H[0] + N[0]) / 2, cz = (H[2] + N[2]) / 2 + 0.03 * kt, ax = 0.135 * kt, az = 0.105 * kt;
           const qv = ((P[0] - cx) / ax) ** 2 + ((P[2] - cz) / az) ** 2;
           if (qv < 1) { const d = (1 - Math.sqrt(qv)) * az; pen = Math.max(pen, d); if (d > maxPen) { maxPen = d; maxPenT = f.t; penWhere = `${sd === 'R' ? 'right' : 'left'} ${label} inside the torso`; } }
         }
         if (HD) {
-          const C = add(HD, [0, 0.075 * k, 0.025 * k]), r = 0.085 * k, d = r - len(sub(P, C));
+          const C = add(HD, [0, 0.075 * kh, 0.025 * kh]), r = 0.085 * kh, d = r - len(sub(P, C));
           if (d > 0) { pen = Math.max(pen, d); if (d > maxPen) { maxPen = d; maxPenT = f.t; penWhere = `${sd === 'R' ? 'right' : 'left'} ${label} inside the head`; } }
         }
       }
