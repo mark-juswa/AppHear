@@ -29,6 +29,13 @@ ORIGINAL = 'I:/AppHear-AvatarVocabV4/approved-p3/fingerspelling-avatar-v2.glb'  
 
 FACE = ('forehead', 'eyes', 'nose', 'mouth', 'chin', 'cheek', 'cheekL', 'temple', 'ear')
 TORSO = ('neck', 'chest', 'chestR', 'chestL', 'stomach')
+# Per-signer key adjustments (applied after the warp; the Original's sign files stay untouched). Each entry says why.
+OVERRIDES = {
+    'rb_m': {
+        # pilot 2026-11-29: claw hands at the stomach pinned the elbows 4.2 cm from the wider suit-jacket waist
+        'angry': {'shift': (0.0, 0.0, 0.025)},
+    },
+}
 ANCHOR_JOINTS = ('Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head', 'HeadTop_End', 'RightShoulder',
                  'LeftShoulder', 'RightArm', 'LeftArm', 'RightEye', 'LeftEye')
 
@@ -193,6 +200,23 @@ class Profile:
         out.keys = keys
         return out
 
+    def adjust(self, word, sgn):
+        o = OVERRIDES.get(self.name, {}).get(word)
+        if not o:
+            return sgn
+        keys = []
+        for (t, Rk, Lk, ease, head) in sgn.keys:
+            hs = []
+            for h in (Rk, Lk):
+                if h is not None and 'shift' in o:
+                    h = copy.copy(h)
+                    h.at = np.asarray(h.at) + np.asarray(o['shift'])
+                hs.append(h)
+            keys.append((t, hs[0], hs[1], ease, head))
+        out = copy.copy(sgn)
+        out.keys = keys
+        return out
+
     def apply(self):
         """Point the toolkit at this signer (this process only)."""
         import vocab_v4 as V
@@ -202,7 +226,7 @@ class Profile:
         V.CACHE = os.path.join(self.work, 'cache')
         V.FROZEN = os.path.join(self.work, 'frozen')      # no Original clip is ever reused as frozen
         for w, (anim, fn) in list(WS.SIGNS.items()):
-            WS.SIGNS[w] = (anim, (lambda f: (lambda: self.warp_sign(f())))(fn))
+            WS.SIGNS[w] = (anim, (lambda f, w: (lambda: self.adjust(w, self.warp_sign(f()))))(fn, w))
         lim = V.GATE['wrist_low_m']
         V.GATE['wrist_low_m'] = round(float(self.P([-0.10, lim, 0.30])[1]), 3)
         return V
@@ -250,7 +274,6 @@ class Profile:
 
 def _own_version():
     h = hashlib.sha256()
-    for f in sorted(os.listdir(HERE)):
-        if f.endswith('.py'):
-            h.update(open(os.path.join(HERE, f), 'rb').read())
+    for f in ('signer_profile.py', 'sigmesh.py'):   # the files that change a solve (not reports / packaging)
+        h.update(open(os.path.join(HERE, f), 'rb').read())
     return h.hexdigest()[:10]

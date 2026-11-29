@@ -55,6 +55,16 @@ android {
     val avatarVocabV4 = providers.gradleProperty("avatarVocabV4")
         .map { it.equals("true", ignoreCase = true) }.getOrElse(false)
     require(!avatarVocabV4 || avatarWordsV3) { "avatarVocabV4 requires avatarWordsV3=true" }
+    // Additional Text-to-ASL signers (docs/avatar-second-signer-pilot.md): extra choices in Settings, the Original stays
+    // the default and unchanged. GLB + manifest per signer, built locally (git-ignored) by
+    // tools/avatar_second_signer/library.py into src/avatarSigners/assets/asl_animations/signers/<id>. Off = today's app.
+    val avatarSigners = providers.gradleProperty("avatarSigners")
+        .map { it.equals("true", ignoreCase = true) }.getOrElse(false)
+    require(!avatarSigners || avatarVocabV4) { "avatarSigners requires avatarVocabV4=true" }
+    require(!avatarSigners || file("src/avatarSigners/assets/asl_animations/signers").isDirectory) {
+        "avatarSigners: build a signer first: python -I tools/avatar_second_signer/library.py glb " +
+            "android/app/src/avatarSigners/assets/asl_animations/signers/rb_m"
+    }
     if (aslSharedCharacter) {
         val sharedAssets = tasks.register<Sync>("prepareAslSharedAssets") {
             from("src/aslPilot/assets") { exclude("asl_animations/vnext/**") }
@@ -347,6 +357,7 @@ android {
             buildConfigField("boolean", "AVATAR_SIGNS_V2_ENABLED", avatarSignsV2.toString())
             buildConfigField("boolean", "AVATAR_WORDS_V3_ENABLED", avatarWordsV3.toString())
             buildConfigField("boolean", "AVATAR_VOCAB_V4_ENABLED", avatarVocabV4.toString())
+            buildConfigField("boolean", "AVATAR_SIGNERS_ENABLED", avatarSigners.toString())
             buildConfigField("String", "APP_PHONE_S2_PACKAGE", "\"$phoneS2DebugPackage\"")
             buildConfigField("boolean", "CONTEXT_PHRASE_ASSIST_ENABLED", contextPhraseAssistDebug.toString())
             buildConfigField("boolean", "CONTEXT_PHRASE_CAPTURE_ENABLED", contextPhraseCaptureDebug.toString())
@@ -421,6 +432,7 @@ android {
             buildConfigField("boolean", "AVATAR_SIGNS_V2_ENABLED", "false")
             buildConfigField("boolean", "AVATAR_WORDS_V3_ENABLED", "false")
             buildConfigField("boolean", "AVATAR_VOCAB_V4_ENABLED", "false")
+            buildConfigField("boolean", "AVATAR_SIGNERS_ENABLED", "false")
             buildConfigField("String", "APP_PHONE_S2_PACKAGE", "\"S2_R2_CANDIDATE\"")
             buildConfigField("boolean", "CONTEXT_PHRASE_ASSIST_ENABLED", "false")
             buildConfigField("boolean", "CONTEXT_PHRASE_CAPTURE_ENABLED", "false")
@@ -462,6 +474,7 @@ android {
         sourceSets.getByName("debug").assets.srcDir("src/aslOriginalWords/assets")
         if (avatarSignsV2) sourceSets.getByName("debug").assets.srcDir("src/avatarSignsV2/assets")
         if (avatarVocabV4) sourceSets.getByName("debug").assets.srcDir("src/avatarVocabV4/assets")
+        if (avatarSigners) sourceSets.getByName("debug").assets.srcDir("src/avatarSigners/assets")
     }
     providers.gradleProperty("recognitionV3FixtureDir").orNull?.let {
         sourceSets.getByName("androidTest").assets.srcDir(it)

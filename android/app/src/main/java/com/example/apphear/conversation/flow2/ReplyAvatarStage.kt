@@ -221,7 +221,8 @@ class ReplyAvatarStage(
                 }
             })
             // Same warm-up as the Text-to-ASL screen.
-            controller.warmUp(if (BuildConfig.ASL_ALPHABET_FALLBACK_ENABLED)
+            controller.warmUp(com.example.apphear.data.settings.AslSignerSettings(activity).warmUpPath()
+                ?: if (BuildConfig.ASL_ALPHABET_FALLBACK_ENABLED)
                 AslAvatarSignsV2.warmUpPath(BuildConfig.AVATAR_SIGNS_V2_ENABLED)
                 else AslResidentAvatarBundle.PATH)
         }

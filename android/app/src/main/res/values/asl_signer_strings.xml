@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="asl_signer_title">Text-to-ASL signer</string>
+    <string name="asl_signer_original">Original (default)</string>
+    <string name="asl_signer_rb_m">Rocketbox M (preview)</string>
+    <string name="asl_signer_coverage">Choose who signs. Extra signers are optional; the Original stays as it is. A sign an extra signer does not have yet is fingerspelled by that signer. Applies when you reopen Text-to-ASL.</string>
+    <string name="asl_signer_accessibility">Text-to-ASL signer, %1$s. Tap to change.</string>
+</resources>

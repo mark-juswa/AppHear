@@ -121,3 +121,4 @@ web/receiver/config.js
 web/receiver/pack/
 # Avatar signs v2 GLB (86 MB, built locally by tools/avatar_signs_v2/build.py from the tracked v1 GLB).
 android/app/src/avatarSignsV2/
+android/app/src/avatarSigners/

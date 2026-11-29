@@ -70,6 +70,7 @@
                 <include layout="@layout/row_setting_remote" />
                 <include layout="@layout/row_setting_guided_demo" />
             <include layout="@layout/row_setting_asl_character" />
+            <include layout="@layout/row_setting_asl_signer" />
                 <include layout="@layout/row_setting_voice" />
                 <include layout="@layout/row_setting_accessibility" />
                 <include layout="@layout/row_setting_privacy" />

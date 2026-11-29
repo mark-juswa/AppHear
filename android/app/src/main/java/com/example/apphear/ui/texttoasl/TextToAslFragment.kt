@@ -253,7 +253,8 @@ class TextToAslFragment : Fragment(R.layout.fragment_text_to_asl) {
                     )
                 }
                 // Start the viewer and the resident avatar download while the catalog verifies.
-                avatarController?.warmUp(if (BuildConfig.ASL_ALPHABET_FALLBACK_ENABLED)
+                avatarController?.warmUp(com.example.apphear.data.settings.AslSignerSettings(appContext).warmUpPath()
+                    ?: if (BuildConfig.ASL_ALPHABET_FALLBACK_ENABLED)
                 AslAvatarSignsV2.warmUpPath(BuildConfig.AVATAR_SIGNS_V2_ENABLED)
                     else AslResidentAvatarBundle.PATH)
                 val catalogStartMs = SystemClock.elapsedRealtime()

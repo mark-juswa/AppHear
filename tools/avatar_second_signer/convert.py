@@ -299,22 +299,18 @@ def convert(raw_path, out_path, original_path=ORIGINAL):
         targets = [{'POSITION': out.acc(p['targets'][i]['POSITION'], 'VEC3', minmax=True)} for i in order]
         new_prims.append({'attributes': attrs, 'indices': out.acc(p['idx'].reshape(-1, 1), 'SCALAR', ctype=5125),
                           'material': p['prim']['material'], 'targets': targets})
-    images = []
-    used = sorted({t['source'] for t in g.get('textures', [])})
-    for i, im in enumerate(g['images']):
-        view = g['bufferViews'][im['bufferView']]
-        data = b[view.get('byteOffset', 0):view.get('byteOffset', 0) + view['byteLength']]
-        images.append({'name': im.get('name', f'image{i}'), 'mimeType': im['mimeType'], 'bufferView': out.view(data)})
+    materials, textures, images = compact_textures(g, b, out) if COMPACT else plain_textures(g, b, out)
+    used = sorted({t['source'] for t in textures})
     gltf = {'asset': {'version': '2.0', 'generator': 'AppHear second signer convert.py'},
             'scene': 0, 'scenes': [{'name': 'Scene', 'nodes': [root]}], 'nodes': nodes,
             'meshes': [{'name': 'Wolf3D_Avatar', 'primitives': new_prims, 'weights': [0.0] * len(order),
                         'extras': {'targetNames': target_names}}],
             'skins': [{'joints': list(range(len(joints))),
                        'inverseBindMatrices': out.acc(np.array([m.T.ravel() for m in ibm]), 'MAT4')}],
-            'materials': g['materials'], 'textures': g.get('textures', []), 'samplers': g.get('samplers', []),
+            'materials': materials, 'textures': textures, 'samplers': g.get('samplers', []),
             'images': images, 'animations': []}
     for k in ('extensionsUsed', 'extensionsRequired'):
-        if k in g:
+        if k in g and not COMPACT:
             gltf[k] = g[k]
     # 5. the Original's neutral clip, unchanged rotations (translations: this body's)
     na = next(a for a in og['animations'] if a['name'] == NEUTRAL)
@@ -339,6 +335,69 @@ def convert(raw_path, out_path, original_path=ORIGINAL):
     json.dump(info, open(out_path[:-4] + '.convert.json', 'w'), indent=1)
     print(json.dumps(info))
     return info
+
+
+# T1 (phone budget): face base colour 2K JPEG, body base colour and normal maps 1K JPEG, specular maps dropped (the
+# glTF specular extension with them; model-viewer's default specular), hair / lashes alpha-tested (MASK) 1K PNG
+COMPACT = True
+SIZES = {'head': 2048, 'body': 1024, 'opacity': 1024, 'normal': 1024}
+
+
+def _image(g, b, idx):
+    import cv2
+    im = g['images'][idx]
+    view = g['bufferViews'][im['bufferView']]
+    raw = np.frombuffer(b, np.uint8, view['byteLength'], view.get('byteOffset', 0))
+    return cv2.imdecode(raw, cv2.IMREAD_UNCHANGED)
+
+
+def _encode(img, size, fmt):
+    import cv2
+    if img.shape[0] > size:
+        img = cv2.resize(img, (size, size), interpolation=cv2.INTER_AREA)
+    if fmt == 'jpeg':
+        if img.ndim == 3 and img.shape[2] == 4:
+            img = img[:, :, :3]
+        ok, data = cv2.imencode('.jpg', img, [cv2.IMWRITE_JPEG_QUALITY, 90])
+        return data.tobytes(), 'image/jpeg'
+    ok, data = cv2.imencode('.png', img, [cv2.IMWRITE_PNG_COMPRESSION, 9])
+    return data.tobytes(), 'image/png'
+
+
+def plain_textures(g, b, out):
+    images = []
+    for i, im in enumerate(g['images']):
+        view = g['bufferViews'][im['bufferView']]
+        data = b[view.get('byteOffset', 0):view.get('byteOffset', 0) + view['byteLength']]
+        images.append({'name': im.get('name', f'image{i}'), 'mimeType': im['mimeType'], 'bufferView': out.view(data)})
+    return g['materials'], g.get('textures', []), images
+
+
+def compact_textures(g, b, out):
+    import copy
+    mats = copy.deepcopy(g['materials'])
+    textures, images = [], []
+
+    def add(src_tex, role, fmt):
+        img = _image(g, b, g['textures'][src_tex]['source'])
+        data, mime = _encode(img, SIZES[role], fmt)
+        images.append({'name': f'{role}{len(images)}', 'mimeType': mime, 'bufferView': out.view(data)})
+        textures.append({'sampler': g['textures'][src_tex].get('sampler', 0), 'source': len(images) - 1})
+        return len(textures) - 1
+    for m in mats:
+        name = m.get('name', '').lower()
+        role = 'head' if 'head' in name else 'opacity' if 'opacity' in name else 'body'
+        m.pop('extensions', None)
+        pbr = m.setdefault('pbrMetallicRoughness', {})
+        if 'baseColorTexture' in pbr:
+            pbr['baseColorTexture'] = {'index': add(pbr['baseColorTexture']['index'], role,
+                                                    'png' if role == 'opacity' else 'jpeg')}
+        if 'normalTexture' in m:
+            m['normalTexture'] = {'index': add(m['normalTexture']['index'], 'normal', 'jpeg')}
+        pbr['metallicFactor'] = 0.0
+        if role == 'opacity':
+            m['alphaMode'], m['alphaCutoff'] = 'MASK', 0.5
+    return mats, textures, images
 
 
 class Writer:

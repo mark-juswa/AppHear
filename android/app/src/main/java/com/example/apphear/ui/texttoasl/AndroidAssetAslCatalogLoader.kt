@@ -14,6 +14,9 @@ import com.example.apphear.domain.texttoasl.AslAvatarSignsV2
 import com.example.apphear.domain.texttoasl.AslAvatarWordsV3
 import com.example.apphear.domain.texttoasl.AslAvatarVocabV4
 import com.example.apphear.domain.texttoasl.AslVocabularyExpansion
+import com.example.apphear.domain.texttoasl.AslSigner
+import com.example.apphear.domain.texttoasl.AslSigners
+import com.example.apphear.data.settings.AslSignerSettings
 import org.json.JSONObject
 import java.io.BufferedReader
 import java.io.InputStreamReader
@@ -101,8 +104,12 @@ class AndroidAssetAslCatalogLoader(
             val overrides = clocks?.keys()?.asSequence()?.associateWith { clocks.getLong(it) }.orEmpty()
             val v1 = AslFingerspellingBundle.withDurations(unified, overrides)
             if (BuildConfig.AVATAR_SIGNS_V2_ENABLED) {
-                loadSignsV2(v1, alphabet)?.let { (assets, letters) -> return AslAnimationCatalog.fromAssets(
-                    if (BuildConfig.AVATAR_VOCAB_V4_ENABLED) loadVocabV4(assets) else assets, letters) }
+                loadSignsV2(v1, alphabet)?.let { (assets, letters) ->
+                    val words = if (BuildConfig.AVATAR_VOCAB_V4_ENABLED) loadVocabV4(assets) else assets
+                    val (signed, signedLetters) = if (BuildConfig.AVATAR_SIGNERS_ENABLED) loadSigner(words, letters)
+                        else words to letters
+                    return AslAnimationCatalog.fromAssets(signed, signedLetters)
+                }
             }
             return AslAnimationCatalog.fromAssets(v1, alphabet)
         }
@@ -132,6 +139,36 @@ class AndroidAssetAslCatalogLoader(
     } catch (exception: Exception) {
         Log.w("TextToAslAssets", "Avatar signs v2 rejected; using the v1 clips", exception)
         null
+    }
+
+    /**
+     * Additional signer (flag `avatarSigners`): the chosen signer's GLB and manifest replace the Original's clips by
+     * animation name; signs that signer lacks are fingerspelled by it. Anything that does not verify keeps the
+     * Original catalog (logged), as with the other overlays.
+     */
+    private fun loadSigner(
+        assets: List<AslAnimationAsset>,
+        letters: Map<Char, AslAnimationAsset>,
+    ): Pair<List<AslAnimationAsset>, Map<Char, AslAnimationAsset>> {
+        val signer = AslSignerSettings(context).current()
+        if (signer == AslSigner.ORIGINAL) return assets to letters
+        return try {
+            val root = JSONObject(readAssetText(signer.manifestPath))
+            require(root.getInt("schemaVersion") == 1 && root.getString("signer") == signer.preferenceValue &&
+                root.getString("asset") == signer.glbPath && root.getString("status") == AslSigners.STATUS)
+            require(AslAssetDigests.of(context, signer.glbPath).sha256 == root.getString("sha256"))
+            val raw = root.getJSONArray("clips")
+            val clips = (0 until raw.length()).map { index ->
+                val e = raw.getJSONObject(index)
+                AslSigners.Clip(e.getString("animationName"), e.getLong("durationMs"))
+            }
+            AslSigners.apply(signer, assets, letters, clips).also { (moved, _) ->
+                Log.d("TextToAslAssets", "Signer=${signer.preferenceValue} assets=${moved.size} of ${assets.size}")
+            }
+        } catch (exception: Exception) {
+            Log.w("TextToAslAssets", "Signer ${signer.preferenceValue} rejected; using the Original", exception)
+            assets to letters
+        }
     }
 
     /** Avatar words v3 fixes inside the v2 manifest; the v2 catalog is kept (logged) when they do not verify. */

@@ -8,11 +8,14 @@ import androidx.appcompat.app.AlertDialog
 import com.example.apphear.R
 import com.example.apphear.data.settings.AslCharacterSettings
 import com.example.apphear.domain.texttoasl.AslCharacterChoice
+import com.example.apphear.data.settings.AslSignerSettings
+import com.example.apphear.domain.texttoasl.AslSigner
 import com.example.apphear.ui.speech.SpeechInputHelper
 import com.example.apphear.data.profile.AccountServices
 
 class SettingsContent(private val context: Context, private val view: View) {
     private var characterDialog: AlertDialog? = null
+    private var signerDialog: AlertDialog? = null
     private var recognitionDialog: AlertDialog? = null
     private var engineDialog: AlertDialog? = null
     private var nameDialog: AlertDialog? = null
@@ -21,6 +24,7 @@ class SettingsContent(private val context: Context, private val view: View) {
     fun render() {
         renderSettings(view)
         setupCharacterChoice(view)
+        setupSignerChoice(view)
         setupRecognitionChoice()
         setupRecognitionEngineChoice()
         setupRemoteConversation()
@@ -145,6 +149,40 @@ class SettingsContent(private val context: Context, private val view: View) {
         }
     }
 
+    /** Extra Text-to-ASL signers (flag `avatarSigners`); hidden when only the Original is in the build. */
+    private fun setupSignerChoice(view: View) {
+        val settings = AslSignerSettings(context)
+        val row = view.findViewById<View>(R.id.aslSignerRow) ?: return
+        row.isVisible = settings.selectionAvailable
+        if (!settings.selectionAvailable) return
+        val choices = settings.available
+        val labels = choices.map {
+            context.getString(when (it) {
+                AslSigner.ORIGINAL -> R.string.asl_signer_original
+                AslSigner.ROCKETBOX_M -> R.string.asl_signer_rb_m
+            })
+        }.toTypedArray()
+        val value = view.findViewById<TextView>(R.id.aslSignerValue)
+        fun renderChoice() {
+            val label = labels[choices.indexOf(settings.current())]
+            value.text = label
+            row.contentDescription = context.getString(R.string.asl_signer_accessibility, label)
+        }
+        renderChoice()
+        row.setOnClickListener {
+            signerDialog?.dismiss()
+            signerDialog = AlertDialog.Builder(context)
+                .setTitle(R.string.asl_signer_title)
+                .setSingleChoiceItems(labels, choices.indexOf(settings.current())) { dialog, index ->
+                    settings.select(choices[index])
+                    renderChoice()
+                    dialog.dismiss()
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
+    }
+
     private fun setupRecognitionChoice() {
         val settings = com.example.apphear.data.settings.RecognitionModeSettings(context)
         val row = view.findViewById<View>(R.id.recognitionModeRow)
@@ -208,6 +246,7 @@ class SettingsContent(private val context: Context, private val view: View) {
     fun close() {
         characterDialog?.dismiss()
         characterDialog = null
+        signerDialog?.dismiss(); signerDialog = null
         recognitionDialog?.dismiss(); recognitionDialog = null
         engineDialog?.dismiss(); engineDialog = null
         nameDialog?.dismiss(); nameDialog = null
