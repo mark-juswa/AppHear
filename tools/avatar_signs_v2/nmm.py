@@ -104,7 +104,9 @@ NEUTRAL = {'will', 'fine', 'ix', 'we', 'for', 'talk', 'forget', 'can', 'that', '
            'semester', 'lose', 'schedule', 'join', 'graduate', 'number', 'cost', 'picture', 'dorm', 'first',
            'internet', 'floor',
            # phase 4
-           'full', 'share', 'patient', 'put'}
+           'full', 'share', 'patient', 'put',
+           # phase 5a: directional verbs carry no marker on their own (a question adds its brows)
+           'help_me', 'show_me', 'give_me', 'ask_me', 'ask_you'}
 AUTHORED_HEAD = {'not', 'cant', 'dont', 'dont_know', 'not_yet', 'agree', 'disagree'}  # v4 clips with their own head
 
 

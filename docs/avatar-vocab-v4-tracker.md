@@ -170,3 +170,20 @@ phase 4"). Columns as phase 2.
 Drafted, not shipped (failed the gate or the sheets after three rounds): EXCITED, BORED, THIRSTY, MISS, REST.
 Not authored (still fingerspelled): SCARED, FOLLOW, BRING, HURRY, HEAD (images only), CONFUSED (no page), LIGHT
 (ambiguous), BREAK (evolving use). TOGETHER = WITH (Lifeprint): follow-up, needs the WITH entry to take the form.
+
+## Phase 5a (2026-11-29): directional phrase clips (5 new)
+
+Built on the approved phase-3 base with phase 4 unchanged (phase-4 actions byte-identical to build-p4) -> sha
+7e25a89ce59b. Gate: 5 PASS; model-viewer: phase 4 + 5a, 13 clean, 0 errors, 0 warnings. Status: **awaiting your
+review** (audit tool, filter "new in phase 5"). The English forms are multi-word aliases, so each plays inside a
+sentence ("can you help me with my homework" -> ... HELP-ME ...). Columns as phase 2.
+
+| Gloss | English forms | Reference | Face | Contact mm | Hand mm | Bend | Flip | Elbow cm | Forearm cm | s | Notes for review |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| HELP-ME | help me, you help me, please help me | [ref](https://www.lifeprint.com/asl101/pages-signs/h/help.htm) | neutral | 0 | 0 | 22 | 13.6 | 7 | 8 | 2.0 | A on the left palm; both start out toward the other person and come in to the signer. |
+| SHOW-ME | show me | [ref](https://www.lifeprint.com/asl101/pages-signs/s/show.htm) | neutral | 0 | 0 | 30 | 13.7 | 7 | 7 | 2.0 | Index on the held-up left palm; both move from out to in. |
+| GIVE-ME | give me, give it to me, give that to me, hand me | [ref](https://www.lifeprint.com/asl101/pages-signs/g/give.htm) | neutral | 0 | 0 | 25 | 23.9 | 9 | 8 | 2.0 | Lifeprint X-hand version, palm up, from arm length to the chest. |
+| ASK-ME | ask me, you ask me | [ref](https://www.lifeprint.com/asl101/pages-signs/a/ask.htm) | neutral | 0 | 0 | 23 | 13.4 | 7 | 9 | 1.9 | Index to X moving in; palm sideways-back (fully toward the signer sank the elbow into the body). |
+| I-ASK-YOU | ask you, i ask you, let me ask you | [ref](https://www.lifeprint.com/asl101/pages-signs/a/ask.htm) | neutral | 0 | 0 | 22 | 19.3 | 7 | 7 | 1.9 | Index to X moving out toward the other person. |
+
+Not authored: TELL-ME, WASH-HANDS (Lifeprint images / video only).

@@ -96,6 +96,28 @@ class AslVocabV4FallbackReportTest {
             sentences, 100.0 * anySpelled / sentences, 100.0 * spelledWords / words, top.joinToString { "${it.first} ${it.second}" })
     }
 
+    /** Phase 5a: a directional phrase plays as one clip inside a sentence ("help me" is one HELP toward the signer,
+     *  not HELP + ME); the words around it still plan as before. */
+    @Test fun directionalPhrasesPlayAsOneClipInsideASentence() {
+        val words = builtWords()
+        if (words.none { it.id == "help_me" }) return   // phase-5 build not present here
+        val root = json(src.resolve("avatarVocabV4/assets").resolve(AslAvatarVocabV4.MANIFEST))
+        fun changes(key: String) = root.getAsJsonArray(key).map { it.asJsonObject }.map { e ->
+            AslAvatarVocabV4.AliasChange(e.get("signId").asString, e.getAsJsonArray("english").map { it.asString }, e.get("reference").asString)
+        }
+        val catalog = AslAnimationCatalog.fromAssets(
+            AslAvatarVocabV4.apply(originalWords(), changes("synonyms"), changes("removedAliases"), words), letters)
+        val planner = AslTranslationPlanner(catalog, AslGrammarRegistry(), AslPhrasePlanner(catalog, completeWordFallback = true,
+            dictionarySequenceMode = true, glossRules = AslGlossRules()))
+        for ((text, id) in listOf("Can you help me with my homework?" to "help_me", "Please show me the library" to "show_me",
+                "Give it to me" to "give_me", "Can I ask you a question?" to "ask_you", "You ask me" to "ask_me")) {
+            val ids = planner.plan(text).queue.map { it.id }
+            assertTrue("$text -> $ids", id in ids)
+        }
+        val ids = planner.plan("Can you help me with my homework?").queue.map { it.id }
+        assertTrue("help me must not split: $ids", "me" !in ids && ids.indexOf("help_me") == ids.lastIndexOf("help_me"))
+    }
+
     private fun rate(planner: AslTranslationPlanner, sentences: List<String>): Rate {
         val normalizer = AslTextNormalizer()
         var any = 0; var words = 0; var spelled = 0

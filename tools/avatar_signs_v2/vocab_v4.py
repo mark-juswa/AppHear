@@ -30,6 +30,7 @@ import signs_v4_p2a  # noqa: E402,F401  (phase 2a: numbers, days)
 import signs_v4_p2b  # noqa: E402,F401  (phase 2b: school, classroom)
 import signs_v4_p3  # noqa: E402,F401  (phase 3: college / university)
 import signs_v4_p4  # noqa: E402,F401  (phase 4: feelings, needs, actions)
+import signs_v4_p5  # noqa: E402,F401  (phase 5a: directional phrase clips)
 import nmm  # noqa: E402
 from signs_v4_p1 import V4  # noqa: E402
 

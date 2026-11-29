@@ -246,8 +246,37 @@ the Kotlin test first). Unit tests (`--rerun`): 552, 0 failed, 8 skipped; assemb
 installed). Fallback report (app planner, all v4 phases, 103 signs): words fingerspelled 46.7 % -> 9.6 %
 (364 everyday / school sentences), 53.9 % -> 18.8 % (776 held-out demo sentences).
 
+## Phase 5a: directional phrase clips (5 new, 2026-11-29)
+
+In ASL these verbs show who acts on whom by their direction: "help me" is one HELP movement toward the signer, not
+HELP + ME. Code: `tools/avatar_signs_v2/signs_v4_p5.py`. Per-sign values:
+[tracker](avatar-vocab-v4-tracker.md#phase-5a-2026-11-29-directional-phrase-clips-5-new).
+
+- **New clips**: HELP-ME (help me, you help me, please help me), SHOW-ME, GIVE-ME (give me, give it to me, hand me),
+  ASK-ME (you ask me), I-ASK-YOU (ask you, let me ask you). Lifeprint's written directional forms; HELP and SHOW use
+  the approved v3 handshapes.
+- **How they play**: the English forms are multi-word aliases, matched longest first inside any sentence, so "Can
+  you help me with my homework?" plays ... HELP-ME ... (unit test `directionalPhrasesPlayAsOneClipInsideASentence`).
+- **Not authored**: TELL-ME, WASH-HANDS (Lifeprint images / video only).
+
+**Validation.** Built on approved-p3 with phase 4 unchanged (phase 4 is still awaiting your review): `check` 1200
+approved actions identical; against build-p4 1208 identical, 5 added -> sha 7e25a89ce59b. `gate` 5 PASS (GIVE-ME and
+ASK-ME reworked: hand turn, elbow). Model-viewer, phase 4 + 5a: 13 clips, 0 errors, 0 warnings. Unit tests (`--rerun`): 553, 0 failed, 8 skipped;
+assembleDebug OK (APK with no keys, not installed). Words fingerspelled (all v4, 108 signs): 9.4 % everyday / school,
+18.7 % held-out demo.
+
+## Phase 5b / 5c (planned)
+
+The app's reviewed-phrase registry (`grammar_asl.json`, `ReviewedAslPhrase`) plays a whole-sentence phrase in ASL
+order only when the record is LINGUISTICALLY_VALIDATED with a complete review (reviewer, sources, meaning, non-manual
+and playback evidence), every clip is validated, and a question's brows are embedded in its clips.
+- **5b**: raised-brow (yes/no question) copies of the common last signs (YOU, UNDERSTAND, FINISH, WANT, NEED, HAVE,
+  HUNGRY, TIRED, READY, OK, where they exist), with the marker recorded as embedded.
+- **5c**: the phrase table (~40 phrases from the plan) as candidate records in a v4 grammar file behind the flag;
+  each is promoted to LINGUISTICALLY_VALIDATED only after your review, with you as the reviewer.
+
 ## Next phases
 
-5. phrase clips (7) + phrase table. Each: authored
-with the same tools, gate PASS, sheets looked at, build on the approved base + check, model-viewer 0 / 0, your review
-in the audit tool, freeze (the approved build becomes the base).
+After phase 5: the deferred signs (face / neck / chest contacts, CHANGE, BORROW), TOGETHER -> WITH, and the second
+signer ([avatar-second-signer-plan.md](avatar-second-signer-plan.md)). Each: authored with the same tools, gate PASS,
+sheets looked at, build on the approved base + check, model-viewer 0 / 0, your review in the audit tool, freeze.

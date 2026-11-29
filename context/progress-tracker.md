@@ -5876,3 +5876,7 @@ User approved phase 2 (all 42 OK); build-p2 frozen as the base (approved-p2, sha
 ## Avatar vocabulary v4 phase 4: 8 feelings / needs / action signs - 2026-11-28
 
 User approved phase 3; build-p3 frozen as the base (approved-p3, sha d8f006f496d8). Phase 4 (signs_v4_p4.py): ANGRY, NERVOUS, FULL, HURT, SHARE, BIRTHDAY, PATIENT, PUT; new moderate faces angry / pain (nmm.py). EXCITED, BORED, THIRSTY, MISS, REST drafted but not shipped (face / neck / chest contacts fail the gate; documented as a known limit in docs/avatar-lessons-learned.md); SCARED, FOLLOW, BRING, HURRY, HEAD, CONFUSED, LIGHT, BREAK stay fingerspelled. Build sha ce566ea9cfce: 1200 identical + 8 added; gate 8 PASS; model-viewer 0 / 0. Awaiting user review (audit filter "new in phase 4").
+
+## Avatar vocabulary v4 phase 5a: 5 directional phrase clips - 2026-11-29
+
+signs_v4_p5.py: HELP-ME, SHOW-ME, GIVE-ME, ASK-ME, I-ASK-YOU (Lifeprint directional forms), played inside sentences through multi-word aliases (unit test). TELL-ME and WASH-HANDS not authored (no written description). Build sha 7e25a89ce59b on approved-p3 with phase 4 unchanged (byte-identical to build-p4); gate 5 PASS; model-viewer 13 clean. Phase 4 + 5a await user review. Planned: 5b question-brow clips, 5c phrase table as candidate records promoted only after the user's review (the app requires LINGUISTICALLY_VALIDATED records with a complete review).
