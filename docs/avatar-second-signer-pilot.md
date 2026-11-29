@@ -74,6 +74,8 @@ Process-local, no toolkit file changes:
 
 ## Pilot results (Rocketbox M, 2026-11-29)
 
+Visual review page (private): https://claude.ai/artifact/8XYu8XsChGwHyv1jBq6Bue
+
 12 authored signs re-solved from their keys (no re-authoring, no edits to `signs_v4_*.py`) + 2 rotation clips.
 Build: `I:/AppHear-SecondSigner/rb_m/pilot/signer-rb_m-pilot.glb` (30.7 MB, 12 clips; textures uncompressed).
 Numbers: `I:/AppHear-SecondSigner/rb_m/work/gate.json`, `rot-copy.json`, `rot-warp.json`. Sheets (Original row
