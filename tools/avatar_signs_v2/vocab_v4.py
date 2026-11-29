@@ -410,26 +410,87 @@ def sheet(b, out, words, cols=6, size=(190, 230), views=('front', 'q34', 'hand')
     print('wrote', out)
 
 
-def alias_owners(manifest):
+POSE = 'pose:'
+# The neutral pose AslAvatarCatalogPolicy.originalHuman adds to the Original catalog (Kotlin, in no manifest).
+NEUTRAL_POSE = ('idle', ['idle', 'stand'])
+
+
+def form_key(text):
+    return ' '.join(text.lower().split())
+
+
+def alias_owners(manifest, with_v4=True):
     """English form -> sign id for every word the app already plays (main manifest, original-words batch and
-    registry, vocab-v4 synonyms, approved wordsV4): a new sign must not take a form another sign owns (the app
-    refuses the catalog: "Alias 'x' on two signs", phase 4 NERVOUS / 'anxious')."""
+    registry, existing aliases, vocab-v4 synonyms minus removed aliases, approved wordsV4): a new sign must not take a
+    form another sign owns (the app refuses the catalog: "Alias 'x' on two signs", phase 4 NERVOUS / 'anxious').
+    Pose forms are owned by POSE + pose id ('pose:idle'): AslAnimationCatalog registers them too (2026-11-29, STAND /
+    'stand' made the phone reject all of v4). See alias_conflicts for what a new sign may take."""
     root = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'android', 'app', 'src')
     v1 = os.path.join(root, 'aslOriginalWords', 'assets', 'asl_animations', 'original_words_v1')
     owners = {}
+    batch = json.load(open(os.path.join(v1, 'manifest.json'), encoding='utf-8'))
+    # The Original character keeps only the main-manifest clips the batch replaced (AslAvatarCatalogPolicy.originalHuman
+    # drops legacy standalone clips, e.g. this_theirs) plus the poses.
+    replaced = {r['id'] for r in batch['replacements']}
     for c in json.load(open(os.path.join(root, 'main', 'assets', 'asl_animations', 'manifest.json'), encoding='utf-8'))['clips']:
-        owners.update({a.lower(): c['id'] for a in c['aliases']})
-    for c in json.load(open(os.path.join(v1, 'manifest.json'), encoding='utf-8'))['newClips']:
-        owners.update({a.lower(): c['id'] for a in c.get('aliases', [])})
+        pose = c['type'].lower() == 'pose'
+        if pose or c['id'] in replaced:
+            owners.update({form_key(a): (POSE if pose else '') + c['id'] for a in c['aliases']})
+    owners.update({form_key(a): POSE + NEUTRAL_POSE[0] for a in NEUTRAL_POSE[1]})
+    for c in batch['newClips']:
+        owners.update({form_key(a): c['id'] for a in c.get('aliases', [])})
     for c in json.load(open(os.path.join(v1, 'fingerspelling-avatar.json'), encoding='utf-8')).get('wordAdditions', []):
-        owners.update({a.lower(): c['id'] for a in c['english']})
-    vocab = os.path.join(root, 'avatarVocabV4', 'assets', 'asl_animations', 'original_words_v1', 'vocab-v4.json')
-    for c in json.load(open(vocab, encoding='utf-8'))['synonyms']:
-        owners.update({a.lower(): c['signId'] for a in c['english']})
-    for c in manifest['wordsV4']:
+        owners.update({form_key(a): c['id'] for a in c['english']})
+    existing = os.path.join(root, 'main', 'assets', 'asl_animations', 'existing_aliases_asl.json')
+    for c in json.load(open(existing, encoding='utf-8'))['aliases']:
+        owners.update({form_key(a): c['signId'] for a in c['english']})
+    vocab = json.load(open(os.path.join(root, 'avatarVocabV4', 'assets', 'asl_animations', 'original_words_v1',
+                                        'vocab-v4.json'), encoding='utf-8'))
+    for c in vocab['synonyms']:
+        owners.update({form_key(a): c['signId'] for a in c['english']})
+    for c in vocab['removedAliases']:
         for a in c['english']:
-            owners.setdefault(a.lower(), c['id'])
+            if owners.get(form_key(a)) == c['signId']:
+                del owners[form_key(a)]
+    if with_v4:
+        for c in manifest['wordsV4']:
+            for a in c['english']:
+                if not alias_conflicts(c['id'], [a], owners):
+                    owners[form_key(a)] = c['id']
     return owners
+
+
+def alias_conflicts(sign_id, english, owners):
+    """[(form, owner)] of the forms sign_id may not take. AslAvatarVocabV4.apply hands a pose form to a new sign
+    (the pose is never planned from text) unless it is the pose's own id ('idle': the player looks the pose up by it)."""
+    out = []
+    for a in english:
+        owner = owners.get(form_key(a), sign_id)
+        if owner == sign_id or (owner.startswith(POSE) and form_key(a) != owner[len(POSE):]):
+            continue
+        out.append((a, owner))
+    return out
+
+
+def audit_aliases(manifest_path=None):
+    """Every English form of every wordsV4 sign in the manifest (default: the approved base) against the full
+    Original catalog and the earlier v4 signs. Prints pose hand-overs; returns the conflicts (the app would reject v4)."""
+    manifest = json.load(open(manifest_path or BASE_GLB[:-4] + '.json', encoding='utf-8'))
+    owners = alias_owners(manifest, with_v4=False)
+    conflicts = []
+    for c in manifest['wordsV4']:
+        taken = alias_conflicts(c['id'], c['english'], owners)
+        conflicts += [(c['id'], a, o) for a, o in taken]
+        for a in c['english']:
+            if owners.get(form_key(a), '').startswith(POSE):
+                print(f"{c['id']}: takes '{a}' from {owners[form_key(a)]} (AslAvatarVocabV4.apply hands it over)")
+            if not taken:
+                owners[form_key(a)] = c['id']
+    for sign, a, o in conflicts:
+        print(f"CONFLICT {sign}: '{a}' already belongs to {o}")
+    n = sum(len(c['english']) for c in manifest['wordsV4'])
+    print(f"{len(manifest['wordsV4'])} v4 signs, {n} English forms, {len(conflicts)} conflicts")
+    return conflicts
 
 
 def build(out_dir, words=None, force=False):
@@ -451,7 +512,7 @@ def build(out_dir, words=None, force=False):
     for e in V4:
         if e['id'] in have or (words and e['id'] not in words):
             continue
-        taken = [(a, owners[a.lower()]) for a in e['english'] if owners.get(a.lower(), e['id']) != e['id']]
+        taken = alias_conflicts(e['id'], e['english'], owners)
         if taken:
             refused.append((e['id'], [('alias', taken)]))
             print(f"REFUSED {e['id']}: English forms already belong to other signs: {taken}", flush=True)
@@ -470,6 +531,7 @@ def build(out_dir, words=None, force=False):
                         'durationMs': int(round(float(t[-1]) * 1000)), 'reference': e['reference'],
                         'phase': e['phase'], 'meaning': e['meaning'], 'nmm': info['nmm'], 'frozen': False,
                         'armRepairMm': {}, 'gate': {k: (round(v, 3) if isinstance(v, float) else v) for k, v in vals.items()}})
+        owners.update({form_key(a): e['id'] for a in e['english']})  # two new signs in one build can't share a form
         print(f'{name}: {t[-1]:.2f}s gate ok', flush=True)
     entries += build_questions(app, gltf, binary, rig, b, mesh_node, have, words, refused)
     glb = app.glb()
@@ -729,6 +791,8 @@ if __name__ == '__main__':
         build(sys.argv[2], [a for a in sys.argv[3:] if not a.startswith('--')] or None, '--force' in sys.argv)
     elif cmd == 'check':
         check(sys.argv[2])
+    elif cmd == 'aliases':  # aliases [manifest.json]: v4 English forms vs the full Original catalog; exit 1 on conflict
+        sys.exit(1 if audit_aliases(sys.argv[2] if len(sys.argv) > 2 else None) else 0)
     elif cmd == 'freeze':
         freeze(sys.argv[2:])
     elif cmd == 'compare':  # compare <glb> <out.jpg> [--faces] <anim ...>

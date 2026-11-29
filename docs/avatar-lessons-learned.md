@@ -29,6 +29,7 @@ Details: [avatar-words-v3.md](avatar-words-v3.md), [avatar-vocab-v4.md](avatar-v
 | a sign fails on one signer only, by a hair (SHOW-ME on Rocketbox M: wrist 55.4 deg) | a broader body puts the same keys across the midline | per-signer key shift with its reason; the Original's sign unchanged | `signer_profile.OVERRIDES` |
 | a synonym that names a v4 sign (TOGETHER -> WITH) rejected the whole v4 overlay (phase 6, unit tests) | synonyms were checked against the catalog before the v4 signs were added | `AslAvatarVocabV4.apply` adds the v4 signs first, then checks and applies synonyms over all of them | `AslAvatarVocabV4.apply`; `AslAvatarVocabV4Test` |
 | every vocabulary APK ran the old recognizer (found 2026-11-29) | recognition models are git-ignored; this worktree never provisioned them; the app falls back silently and the parity tests skip | provision (`tools/live/provision_live_assets.py` + V4 candidates); the build script refuses to build without them; read the skipped-test list | `I:/AppHear-AvatarVocabV4/build-lab.ps1`; docs/baseline-2026-11-29-avatar.md |
+| the phone rejected the whole v4 overlay: "Duplicate ASL alias 'stand' maps to both 'idle' and 'stand'" (found 2026-11-29 on device; every APK since phase 2 STAND) | the neutral pose holds "stand"; `AslAvatarVocabV4.apply` skipped pose aliases in its own check but `AslAnimationCatalog` registers them; STAND predates the main-manifest owner check and no test loaded the real manifests together | `apply` hands a pose form to a new sign (poses are never planned from text) except the pose's own id, then checks every alias incl. poses; `alias_owners` knows the poses (`pose:idle`, incl. the Kotlin-only neutral pose) and `aliases` audits every approved v4 form against the Original catalog | `AslAvatarVocabV4.apply`; `AslVocabV4PoseAliasTest`; `vocab_v4.py aliases` (exit 1 on conflict); `AslVocabV4DeviceInstrumentedTest` |
 | approved clips changing by accident | rebuilding from code that moved on | freeze approved work: frozen npz, then the whole approved GLB as the base (`BASE_GLB`, sha checked); every build proves all base actions byte-identical | `vocab_v4.py build` / `check` |
 
 ## How a new sign is made (the pipeline)
@@ -44,7 +45,8 @@ Details: [avatar-words-v3.md](avatar-words-v3.md), [avatar-vocab-v4.md](avatar-v
    `GATE_EXCEPTIONS`, with the reason).
 5. **Look**: `sheet <out.jpg> <ids> --views=front,q34,side` and `--views=face,hand`; compare with the reference; fix
    and repeat. Metrics alone missed what the user saw.
-6. **Build** (appends to the approved base; refuses gate failures) + **check** (base byte-identical) + model-viewer
+6. **Build** (appends to the approved base; refuses gate failures) + **check** (base byte-identical) + **aliases**
+   (every v4 English form vs the Original catalog, poses included; must report 0 conflicts) + model-viewer
    checks in the audit tool (0 errors, 0 warnings).
 7. **App**: the manifest's `wordsV4` is read by `AslAvatarVocabV4`; unit tests (`AslAvatarVocabV4Test`,
    `AslVocabV4FallbackReportTest`).

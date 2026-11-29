@@ -61,7 +61,17 @@ object AslAvatarVocabV4 {
         }
         val add = synonyms.groupBy { it.signId }.mapValues { (_, c) -> c.flatMap { it.english }.map(normalizer::normalizeSequence) }
         val drop = removed.groupBy { it.signId }.mapValues { (_, c) -> c.flatMap { it.english }.map(normalizer::normalizeSequence).toSet() }
-        val result = (assets + added).map { asset ->
+        // A new sign may take a form that only a pose holds (STAND: the neutral pose's "stand"). Poses are never
+        // planned from text (AslPhrasePlanner skips them), but the catalog refuses an alias on two assets, so the pose
+        // gives the form up. A pose keeps its own id ("idle": the player looks the neutral pose up by it).
+        val signed = added.flatMap { it.aliases }.map(normalizer::normalizeSequence).toSet()
+        val posed = assets.filter { it.type == AslAnimationAsset.Type.POSE }.map { pose ->
+            val kept = pose.aliases.filter { normalizer.normalizeSequence(it) !in signed }
+            if (kept.size == pose.aliases.size) return@map pose
+            require(kept.any { normalizer.normalizeSequence(it) == pose.id }) { "A v4 sign takes the pose name ${pose.id}" }
+            pose.copy(aliases = kept)
+        }.associateBy { it.id }
+        val result = (assets.map { posed[it.id] ?: it } + added).map { asset ->
             val gone = drop[asset.id].orEmpty()
             val current = asset.aliases.map(normalizer::normalizeSequence)
             require(gone.all { it in current }) { "Alias to remove not found on ${asset.id}" }
@@ -72,9 +82,10 @@ object AslAvatarVocabV4 {
             require(kept.isNotEmpty()) { "Every alias removed from ${asset.id}" }
             asset.copy(aliases = (kept + extra).distinct())
         }
-        // The planner refuses ambiguous aliases; check here so a bad file is rejected at load, not at play.
+        // The planner refuses ambiguous aliases; check here so a bad file is rejected at load, not at play. Poses are
+        // checked too: AslAnimationCatalog registers their aliases (a pose-only check missed STAND / "stand").
         val owner = mutableMapOf<String, String>()
-        for (asset in result) if (asset.type != AslAnimationAsset.Type.POSE) for (alias in asset.aliases) {
+        for (asset in result) for (alias in asset.aliases) {
             val key = normalizer.normalizeSequence(alias)
             require(owner.put(key, asset.id).let { it == null || it == asset.id }) { "Alias '$key' on two signs" }
         }
