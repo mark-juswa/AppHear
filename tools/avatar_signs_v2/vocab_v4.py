@@ -32,8 +32,10 @@ import signs_v4_p3  # noqa: E402,F401  (phase 3: college / university)
 import signs_v4_p4  # noqa: E402,F401  (phase 4: feelings, needs, actions)
 import signs_v4_p5  # noqa: E402,F401  (phase 5a: directional phrase clips)
 import signs_v4_p6  # noqa: E402,F401  (phase 6: everyday / school words from the fallback report)
+import signs_v4_p7  # noqa: E402,F401  (phase 7: school words from HandSpeak's written descriptions)
 import signs_v4_q as VQ  # noqa: E402  (phase 5b: yes/no-question copies, derived from approved clips)
 import nmm  # noqa: E402
+from signs_b2 import palm  # noqa: E402
 from signs_v4_p1 import V4  # noqa: E402
 
 LIVE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'v4_live_words.json')
@@ -261,17 +263,53 @@ def audit_penetration(rig, Q, n):
 
 def contact_keys(sign):
     """{(key index, 'R' / 'L'): 'body' or 'hand'} for keys whose tip is meant to touch something: the body (within
-    3 cm of the torso / head outline) or the other hand (within 6 cm of its key). Approach keys in the air are not."""
+    3 cm of the torso / head outline) or the other hand (within 6 cm of its key or of its palm / fingers). Approach
+    keys in the air are not."""
     out = {}
     for i, (tk, Rk, Lk, _, _) in enumerate(sign.keys):
         for side, h, o in (('R', Rk, Lk), ('L', Lk, Rk)):
             if h is None or not h.tip:
                 continue
             near_body = float(C.torso_distance(np.asarray(h.at)[None])[0]) < 0.03
-            near_hand = o is not None and np.linalg.norm(np.asarray(h.at) - np.asarray(o.at)) < 0.06
+            # the other hand's wrist key, or its palm / finger surface (palm contacts sit 7-9 cm from the wrist key:
+            # phase 7 found REQUIRE / DUE / phase-6 MAJOR, PRINCIPAL never measured)
+            # tip to tip (both keys aim a fingertip): 4 cm (HURT's tips stop 6 cm apart on purpose)
+            near_hand = o is not None and min([np.linalg.norm(np.asarray(h.at) - np.asarray(o.at)) + (0.02 if o.tip else 0)] +
+                                              [np.linalg.norm(np.asarray(h.at) - palm(o, d)) + 0.02 for d in (0.05, 0.08, 0.11)
+                                               if not o.tip]) < 0.06   # palm points only from a wrist key
             if near_body or near_hand:
                 out[(i, side)] = 'body' if near_body else 'hand'
     return out
+
+
+HAND_PTS = ['Hand'] + [f'Hand{f}{j}' for f in ('Thumb', 'Index', 'Middle', 'Ring', 'Pinky') for j in (1, 2, 3, 4)]
+
+
+def hand_contact_rel(rig, t, Q, S, contacts, lead, window=0.15, skin=0.012):
+    """Hand-to-hand contacts measured on the clip as it ships: for each hand-contact key, the smallest distance
+    (around the key time) from the touching tip to the other hand's skeleton (wrist, palm midpoints, finger joints)
+    minus the skin. The authored world position is not the measure: hands working together are moved as one and the
+    wrist limits turn them, so only their relation counts (phase 7: SHOW-ME / MEETING showed 9-13 cm 'misses' that were
+    shifts, while real misses on the palm were never measured)."""
+    worst = 0.0
+    for (i, side), kind in contacts.items():
+        if kind != 'hand':
+            continue
+        tk, Rk, Lk = S.keys[i][0], S.keys[i][1], S.keys[i][2]
+        me, other = ('Right', 'Left') if side == 'R' else ('Left', 'Right')
+        h = Rk if side == 'R' else Lk
+        names = [f'{me}Hand{h.tip}'] + [f'{other}{p}' for p in HAND_PTS]
+        sel = np.where(np.abs(t - (tk + lead)) <= window)[0]
+        if len(sel) == 0:
+            continue
+        _, wp = C.fk(rig, {bn: q[sel] for bn, q in Q.items()}, len(sel), names)
+        tip = wp[names[0]]
+        pts = np.stack([wp[n] for n in names[1:]], 1)                       # (k, 21, 3)
+        mids = (pts[:, :1] + pts[:, [5, 9, 13, 17]]) / 2                   # palm: wrist -> finger bases (Index1..Pinky1)
+        allp = np.concatenate([pts, mids], 1)
+        d = np.linalg.norm(allp - tip[:, None], axis=2).min(1) - skin
+        worst = max(worst, float(max(d.min(), 0.0)) * 1000)
+    return round(worst)
 
 
 def gate(b, word):
@@ -284,6 +322,7 @@ def gate(b, word):
     contacts = contact_keys(S)
     crow = [r for r, hk in zip(rows, hands) if contacts.get(hk) == 'body']
     hrow = [r for r, hk in zip(rows, hands) if contacts.get(hk) == 'hand']
+    hand_rel = hand_contact_rel(b.rig, t, Q, S, contacts, info2['blendInS'])
     m = metrics(b.rig, t, Q)
     eh, low = elbow_height(b.rig, t, Q)
     ce, cf = arm_gate(b, t, Q)
@@ -298,7 +337,7 @@ def gate(b, word):
     signing = [h for h in ('RightHand', 'LeftHand')   # a hand that stays at rest is not judged for height
                if np.linalg.norm(wp[h][mid] - rest[h][0], axis=1).max() > 0.08]
     low = min([float(wp[h][mid, 1].min()) for h in signing], default=9.0)
-    vals = {'contact_mm': max([r[2] for r in crow], default=0), 'hand_contact_mm': max([r[2] for r in hrow], default=0),
+    vals = {'contact_mm': max([r[2] for r in crow], default=0), 'hand_contact_mm': hand_rel,
             'contact_dir_deg': max([max(r[3], r[4]) for r in crow + hrow], default=0),
             'bend_deg': m['bend'], 'flip_deg': m['flip'], 'twist_deg': m['twist'], 'shake_mm': m['shake'],
             'elbow_high_m': eh, 'push_mm': max(info['pushedOutMm'].values()), 'body_in_mm': body_in, 'audit_pen_mm': audit_pen,

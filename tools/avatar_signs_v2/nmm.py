@@ -108,7 +108,9 @@ NEUTRAL = {'will', 'fine', 'ix', 'we', 'for', 'talk', 'forget', 'can', 'that', '
            # phase 5a: directional verbs carry no marker on their own (a question adds its brows)
            'help_me', 'show_me', 'give_me', 'ask_me', 'ask_you',
            # phase 6: directions, school nouns, a number, ONLY: the hands carry the meaning
-           'up', 'down', 'major', 'math', 'ride', 'twenty', 'just', 'nurse', 'principal'}
+           'up', 'down', 'major', 'math', 'ride', 'twenty', 'just', 'principal',
+           # phase 7: school nouns / verbs
+           'meeting', 'require', 'out', 'hold', 'due'}
 # phase 5b: yes/no-question copies (signs_v4_q.py) carry the yn marker on top of their base sign's own markers
 from signs_v4_q import QUESTION as _Q  # noqa: E402
 SIGNS.update({_qid: ['yn'] for _qid in _Q})

@@ -25,6 +25,8 @@ Details: [avatar-words-v3.md](avatar-words-v3.md), [avatar-vocab-v4.md](avatar-v
 | a sign that reads as another (phase 6 TWENTY = pointing at someone, ONLY in front of the face) | metrics pass; the handshape / direction reads differently from the camera | look at every sheet; prefer the form the reference calls most common | sheets (visual) |
 | weak question face on the second signer (phase 5b) | its face shapes move less at the same weight (Rocketbox brows 5-10 mm vs 13-15 mm) | per-signer, per-shape face gain measured against the Original (capped at weight 1) | `library.face_gain` |
 | question brows needed without re-authoring approved signs (phase 5b) | the player plays one clip at a time | derived copy: the approved channels reused byte for byte, only head lean + face added; refused when the lean brings a hand deeper into the face | `signs_v4_q.derive`, `vocab_v4.build_questions`, `library.build_derived` |
+| fingertip hovering 7-10 cm above the base hand while the gate passed (phase 6 NURSE; phase 7 PEN) | the gate compared a hand-hand contact with its authored world position and only near the other hand's wrist key; hands working together are moved as one and turned by the wrist limits, so the measure missed real misses and reported false ones | measure the fingertip against the other hand's skeleton as posed in the shipped clip; count contacts on the palm / fingers; tip-to-tip within 4 cm | `vocab_v4.hand_contact_rel`, `contact_keys`; gate `hand_contact_mm` |
+| a sign fails on one signer only, by a hair (SHOW-ME on Rocketbox M: wrist 55.4 deg) | a broader body puts the same keys across the midline | per-signer key shift with its reason; the Original's sign unchanged | `signer_profile.OVERRIDES` |
 | a synonym that names a v4 sign (TOGETHER -> WITH) rejected the whole v4 overlay (phase 6, unit tests) | synonyms were checked against the catalog before the v4 signs were added | `AslAvatarVocabV4.apply` adds the v4 signs first, then checks and applies synonyms over all of them | `AslAvatarVocabV4.apply`; `AslAvatarVocabV4Test` |
 | approved clips changing by accident | rebuilding from code that moved on | freeze approved work: frozen npz, then the whole approved GLB as the base (`BASE_GLB`, sha checked); every build proves all base actions byte-identical | `vocab_v4.py build` / `check` |
 
@@ -61,6 +63,8 @@ Details: [avatar-words-v3.md](avatar-words-v3.md), [avatar-vocab-v4.md](avatar-v
   orientation, or the audit tool's simple torso / head shapes count the hand as inside. Proven workaround where the
   reference allows: contact from the side or below (ANSWER, QUIET, PATIENT), or stop the tips 1-2 cm off the body.
   These signs stay fingerspelled until a contact-aware solver for the face / neck exists.
+- A fingertip resting on the base hand while the dominant hand's bulk sits over it (NURSE, PEN) is pushed off by the
+  hand-collision pass: deferred until `cleanup.resolve_hands` lets the touching finger through.
 - A sign that fails the gate or the sheets after three rounds is deferred, not forced (phase 3 CHANGE, BORROW;
   phase 4 EXCITED and the four above).
 - Gradle unit tests read the assets at run time: after an asset-only change run `testDebugUnitTest --rerun`.

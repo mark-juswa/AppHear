@@ -263,3 +263,5 @@ clip here). Signer GLB: 379 clips, 19.2 MB, model-viewer 0 / 0.
 Found: this face's brow shapes move 5-10 mm at full weight (Original 13-15 mm), so markers looked weaker;
 `library.face_gain` scales the markers a new clip adds, per shape (1.5-3x, weight capped at 1). The approved clips'
 faces are unchanged (follow-up: the same gain for every Rocketbox M clip with a marker, after your review).
+Phase 7: 5 / 5 PASS; SHOW-ME (phase 5a, reworked) needed a per-signer shift on this body (`OVERRIDES['rb_m']['show_me']`:
+hands 2 cm right and forward; wrist 55.4 deg otherwise). Signer GLB 383 clips, 19.3 MB, model-viewer 0 / 0.

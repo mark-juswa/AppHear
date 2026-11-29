@@ -35,6 +35,9 @@ OVERRIDES = {
         # pilot 2026-11-29: claw hands at the stomach pinned the elbows 4.2 cm from the wider suit-jacket waist
         # (2.7 cm with the hands 2.5 cm further forward; 4.7 cm with them 3 cm further apart): 5 cm apart
         'angry': {'spread': 0.05},
+        # vocabulary phase 7 (2026-11-29): the right wrist bent 55.4 deg (limit 55) reaching across the midline on
+        # this broader body: both hands 2 cm toward the signer's right and 2 cm forward
+        'show_me': {'shift': (-0.02, 0.0, 0.02)},
     },
 }
 PAIR_SCALE = 1.0   # touching hands keep their authored offset (hand-size scaling pulled them into each other)

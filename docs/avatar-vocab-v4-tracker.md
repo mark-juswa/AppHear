@@ -229,9 +229,28 @@ Original, 9 PASS on Rocketbox M (last column). Model-viewer: 0 errors, 0 warning
 | RIDE | ride, rides, riding, rode | [ref](https://www.lifeprint.com/asl101/pages-signs/r/ride.htm) | neutral | 0 | 52 | 12.9 | 6 | 8 | 2.0 | PASS (bend 42, elbow 6 cm) |
 | TWENTY | twenty | [ref](https://www.lifeprint.com/asl101/pages-signs/n/numbers11-20.htm) | neutral | 0 | 22 | 19.3 | 9 | 9 | 1.8 | PASS (bend 22, elbow 9 cm) |
 | ONLY | just, only | [ref](https://www.lifeprint.com/asl101/pages-signs/j/just.htm) | neutral | 0 | 44 | 21.3 | 5 | 8 | 1.8 | PASS (bend 39, elbow 6 cm) |
-| NURSE | nurse, nurses | [ref](https://www.lifeprint.com/asl101/pages-signs/n/nurse.htm) | neutral | 18 | 36 | 13.2 | 7 | 8 | 1.9 | PASS (bend 32, elbow 7 cm) |
 | PRINCIPAL | principal, principals | [ref](https://www.lifeprint.com/asl101/pages-signs/p/principal.htm) | neutral | 0 | 31 | 15.1 | 5 | 5 | 2.1 | PASS (bend 30, elbow 7 cm) |
 
-Reworked: MAJOR, RIDE (elbows in the waist: hands moved off the midline and forward), NURSE (contact angle through
-`feasible`), TWENTY (G hand pointing forward read as pointing at someone: L hand held up), ONLY (index in front of
+NURSE was built here and removed in phase 7 (the posed-clip hand-contact check: fingertips 6.6-7.2 cm above the
+base wrist). Reworked: MAJOR, RIDE (elbows in the waist: hands moved off the midline and forward), TWENTY (G hand pointing forward read as pointing at someone: L hand held up), ONLY (index in front of
 the face: lower and to the side), DOWN (pointed forward more than down). Deferred: REVIEW (three rounds).
+
+## Phase 7 (2026-11-29): school words from HandSpeak (5 new signs)
+
+Lifeprint has images only for these; HandSpeak's written description is the source. The gate now measures a
+hand-to-hand contact on the clip as it ships (fingertip to the other hand's posed skeleton, `hand_contact_rel`) and
+counts contacts on the other hand's palm / fingers, not only near its wrist key. Re-gated with it: every unreviewed
+sign (26): SHOW-ME reworked (`feasible` contact turn), NURSE (phase 6) removed, HURT's 6 cm tip gap no longer read as a
+contact. Build-p7 sha a2f055e3a544 (1200 approved actions identical, 43 unreviewed signs). Rocketbox M: 5 / 5, plus
+SHOW-ME with a per-signer shift (`signer_profile.OVERRIDES`); model-viewer 0 / 0 on both (phases 4-7).
+
+| Gloss | English forms | Reference | Face | Hand mm | Bend | Flip | Elbow cm | Forearm cm | s | Rocketbox M |
+|---|---|---|---|---|---|---|---|---|---|---|
+| MEETING | meeting, meetings | [ref](https://www.handspeak.com/word/1374/) | neutral | 40 | 19 | 13.2 | 7 | 7 | 1.8 | PASS (hand 30 mm, bend 19) |
+| REQUIRE | require, requires, required, requirement, requirements, mandatory, compulsory | [ref](https://www.handspeak.com/word/1804/) | neutral | 40 | 54 | 13.4 | 7 | 7 | 1.9 | PASS (hand 33 mm, bend 48) |
+| OUT | out | [ref](https://www.handspeak.com/word/1573/) | neutral | 0 | 24 | 15.0 | 7 | 7 | 1.9 | PASS (hand 0 mm, bend 28) |
+| HOLD | hold, holds, holding, held | [ref](https://www.handspeak.com/word/1043/) | neutral | 0 | 10 | 16.2 | 9 | 10 | 1.9 | PASS (hand 0 mm, bend 10) |
+| DUE | due, deadline, deadlines | [ref](https://www.handspeak.com/word/6328/) | neutral | 20 | 41 | 14.7 | 7 | 8 | 1.8 | PASS (hand 19 mm, bend 48) |
+
+Deferred: PEN (baby-O tip 9-10 cm above the base palm on the posed clip). Images / video only on both sites (still
+fingerspelled): TOPIC / SUBJECT, PROGRAM, PROJECT, AVAILABLE, QUOTE.

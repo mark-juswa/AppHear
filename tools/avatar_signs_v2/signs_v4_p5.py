@@ -15,6 +15,7 @@ import numpy as np
 from signkit import Sign, H, mix, UP, DOWN, FWD, BACK, LEFT, RIGHT
 from signs_b2 import palm
 from signs_v4_p1 import v4, at, LF
+from v4kit import feasible as F
 
 NEAR, FAR = 0.31, 0.46       # hand depth near the signer / out toward the other person
 
@@ -44,7 +45,7 @@ def show_me():
 
     def keys(z):
         L = H('flat', (0.06, 1.27, z), mix((UP, 1), (FWD, 0.4)), mix((RIGHT, 1), (FWD, 0.2)))
-        R = H('1', palm(L, 0.07) + (-0.005, 0.0, 0.0), mix((LEFT, 1), (FWD, 0.3)), DOWN, tip='Index4')
+        R = F(H('1', palm(L, 0.07) + (-0.005, 0.0, 0.0), mix((LEFT, 1), (FWD, 0.3)), DOWN, tip='Index4'), max_deg=45)
         return R, L
     S.key(0, *keys(FAR)).key(0.25, *keys(FAR)).key(0.75, *keys(NEAR + 0.02)).key(1.05, *keys(NEAR + 0.02))
     return S

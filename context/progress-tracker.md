@@ -5884,3 +5884,7 @@ signs_v4_p5.py: HELP-ME, SHOW-ME, GIVE-ME, ASK-ME, I-ASK-YOU (Lifeprint directio
 ## Avatar vocabulary v4 phases 5b, 5c, 6 on both signers - 2026-11-29
 
 Second-signer branch merged (fast-forward, user OK). Base approved-p3h (approved-p3 + HOW fix, sha 1afce1c4900f). 5b: 17 yes/no-question copies (signs_v4_q.py) derived from approved clips (hands byte-identical, head lean + brows); the planner swaps the last sign of a yes/no question. 5c: AslGlossRules.PHRASES, 10 sourced WH-final questions (Lifeprint lessons 1-5, HandSpeak 73), used only when the signer has every sign. 6: 9 new signs (UP, DOWN, MAJOR, MATH, RIDE, TWENTY, ONLY, NURSE, PRINCIPAL; REVIEW deferred) + ON dropped + synonyms TOGETHER/JOB/REAL. Build-p6 sha eed795bb0d46, check 1200 identical; Rocketbox M 9/9 + 16/17 copies (signer GLB 379 clips) with per-shape face gain; model-viewer 0/0 on both characters. Awaiting user review of phases 4-6 on both signers.
+
+## Avatar vocabulary v4 phase 7 + gate fix (hand contacts on the posed clip) - 2026-11-29
+
+signs_v4_p7.py from HandSpeak's written descriptions (Lifeprint images only): MEETING, REQUIRE, OUT, HOLD, DUE (+deadline). Gate: hand-hand contacts now measured fingertip-to-posed-hand on the shipped clip (vocab_v4.hand_contact_rel), palm contacts counted; all 26 unreviewed signs re-gated: SHOW-ME reworked, NURSE removed, PEN deferred. Build-p7 sha a2f055e3a544 (1200 approved identical); Rocketbox M 5/5 + SHOW-ME override; model-viewer 0/0 both (phases 4-7). Awaiting user review of phases 4-7.

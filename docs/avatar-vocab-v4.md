@@ -314,8 +314,8 @@ linguistic reviewer for every clip.
 Chosen from the fallback report's most fingerspelled words. Code: `tools/avatar_signs_v2/signs_v4_p6.py`. Built for
 both signers in one pass (Original `vocab_v4.py build`, Rocketbox M `library.py build authored`). Per-sign values:
 [tracker](avatar-vocab-v4-tracker.md#phase-6-2026-11-29-everyday--school-words-9-new-signs).
-- **New signs** (Lifeprint written descriptions): UP, DOWN, MAJOR, MATH, RIDE, TWENTY, ONLY (just, only), NURSE,
-  PRINCIPAL.
+- **New signs** (Lifeprint written descriptions): UP, DOWN, MAJOR, MATH, RIDE, TWENTY, ONLY (just, only),
+  PRINCIPAL (NURSE was built here and removed in phase 7: see below).
 - **Text rules**: ON dropped (Lifeprint: "most of the time you do NOT need" it; the most fingerspelled word);
   synonyms TOGETHER -> WITH, JOB -> WORK, REAL -> TRUE / SURE (Lifeprint).
 - **Not shipped**: REVIEW (contact reached, wrist 0.6-0.8 deg over the bend limit after three rounds); NOON, LONG,
@@ -334,9 +334,32 @@ demo (776). What is left is mostly names, Filipino words, acronyms and images-on
 Synonyms may now name a v4 sign (`AslAvatarVocabV4.apply`; found by the unit tests). Unit tests (`--rerun`): 560,
 0 failed, 8 skipped; assembleDebug OK (APK with no keys, both signers, not installed).
 
+## Phase 7: school words from HandSpeak (5 new signs, 2026-11-29)
+
+Lifeprint has images only for these, so HandSpeak's written description is the second source. Code:
+`tools/avatar_signs_v2/signs_v4_p7.py`. Per-sign values:
+[tracker](avatar-vocab-v4-tracker.md#phase-7-2026-11-29-school-words-from-handspeak-5-new-signs).
+- **New signs**: MEETING, REQUIRE (require, requirement, mandatory, compulsory), OUT, HOLD, DUE (due, deadline:
+  HandSpeak uses DUE for deadline).
+- **Gate fix** (found here): a hand-to-hand contact was measured against its authored world position, and only
+  counted when it was within 6 cm of the other hand's wrist key. Hands working together are moved as one and turned
+  by the wrist limits, so that measure reported false misses (SHOW-ME 12 cm) and missed real ones: contacts on the
+  palm were never measured. Now `hand_contact_rel` measures the fingertip against the other hand as posed in the
+  shipped clip, and palm / finger contacts count. All 26 unreviewed signs re-gated: SHOW-ME reworked (contact turn
+  through `feasible`), NURSE removed (its tap stopped 6.6-7.2 cm short), PEN deferred (9-10 cm). Approved clips were
+  not touched.
+- **Images / video only on both sites** (still fingerspelled): TOPIC / SUBJECT, PROGRAM, PROJECT, AVAILABLE.
+
+**Validation.** Build-p7 sha a2f055e3a544 on approved-p3h; `check` 1200 approved actions identical; 43 unreviewed
+signs. Gate: all 26 authored unreviewed signs PASS with the new contact measure. Rocketbox M: 5 / 5, SHOW-ME with a
+per-signer shift (2 cm right, 2 cm forward: 55.4 deg wrist bend otherwise); signer GLB 383 clips, 19.3 MB.
+Model-viewer, phases 4-7: Original 43 clips, Rocketbox M 42, 0 errors, 0 warnings, 0 cm inside the body. Unit tests
+(`--rerun`): 560, 0 failed, 8 skipped; assembleDebug OK (APK with no keys, not installed). Words fingerspelled:
+7.0 % everyday / school, 16.9 % held-out demo.
+
 ## Next phases
 
-Your review of phases 4, 5 and 6 on both signers (audit tool: character menu, filters "new in phase 4 / 5 / 6"), then
+Your review of phases 4-7 on both signers (audit tool: character menu, filters "new in phase 4 / 5 / 6 / 7"), then
 freeze. After that: the deferred signs (face / neck / chest contacts, CHANGE, BORROW, REVIEW, NOON, LONG, HANDS), the
 signs with images only (a second written source is needed), more question copies and phrases from the reports.
 Each: authored with the same tools, gate PASS on both signers, sheets looked at, build on the approved base + check,

@@ -6,7 +6,7 @@ UP (index finger pointed into the air), DOWN (pointing down), MAJOR (both B hand
 left, the dominant hand moves forward off the base hand), MATH (M hands, double movement; brushing across each other,
 the standard form), RIDE (bent V "sits" in the base C hand, both move forward a short way), TWENTY (G or the more
 common L hand, index and thumb close together a couple of times), JUST / ONLY (index up, palm forward, one twist to palm toward the
-signer), NURSE (modified N hand taps the base wrist twice, "takes the pulse"), PRINCIPAL (P hand circles above the
+signer), PRINCIPAL (P hand circles above the
 palm-down base hand, then drops onto it). REVIEW (R hand, backward circle on the base palm) drafted, deferred.
 Not authored: NOON (elbow resting on the base hand), LONG (index along the forearm), HANDS (slicing the wrists):
 the solver cannot yet place an elbow on a hand or a contact along a forearm. Chin contacts (LIGHT, LUCK, CAFETERIA)
@@ -114,11 +114,13 @@ def just():
     return S
 
 
-@v4('nurse', ['nurse', 'nurses'], ['NURSE'], 'nurse', LF + 'n/nurse.htm', phase=6)
+# NURSE deferred (2026-11-29, phase 7 re-gate): the hand-contact check on the posed clip showed the N fingertips
+# 6.6-7.2 cm above the base wrist (the old check compared authored positions and passed it). Not registered.
 def nurse():
     """Left hand palm up; the right N fingertips tap the inside of the left wrist twice (taking the pulse)."""
     S = Sign('nurse')
-    L = H('flat', (0.05, 1.23, 0.35), mix((FWD, 1), (RIGHT, 0.45)), mix((UP, 1), (RIGHT, 0.1)))
+    # pinned base hand (it receives the tap): unpinned, the wrist limits turned it and the tap stopped 6.6 cm short
+    L = fixed(H('flat', (0.05, 1.23, 0.35), mix((FWD, 1), (RIGHT, 0.45)), mix((UP, 1), (RIGHT, 0.1))))
     pulse = np.asarray(L.at) + np.asarray(L.p) * 0.02 + np.asarray(L.f) * 0.005
     f, p = mix((DOWN, 1), (LEFT, 0.5), (FWD, 0.3)), mix((LEFT, 0.4), (BACK, 1), (DOWN, 0.2))
     on = F(H('N', pulse + (0, 0.008, 0), f, p, tip='Middle4'), max_deg=45)
