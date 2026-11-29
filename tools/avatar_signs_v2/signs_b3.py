@@ -77,10 +77,13 @@ def why():
 def how():
     # bent hands, palms down, the knuckles (backs of the bent fingers) together; roll forward until the palms face up;
     # brows down. v3 review: wrists / hands / fingers wrong -- the hands now pivot about the touching knuckles.
+    # 2026-11-29 review ("the arm rotates"): the middle key turned the palms FORWARD, i.e. the roll ran backward and
+    # the long way round (~225 deg of pronation; the forearm spun a full 360 deg by the end of the clip). Rolling the
+    # arch forward (Lifeprint HOW) turns each palm down -> toward the signer -> up: ~135 deg, the supination way.
     S = q('how')
     f = mix((LEFT, 1), (FWD, 0.55))
     c = np.array([0.0, 1.28, 0.30])
-    keys = ((mix((DOWN, 1), (BACK, 0.45)), 0.0), (FWD, 0.01), (mix((UP, 1), (BACK, 0.35)), 0.02))
+    keys = ((mix((DOWN, 1), (BACK, 0.45)), 0.0), (BACK, 0.01), (mix((UP, 1), (BACK, 0.35)), 0.02))
     RL = []
     for p, dy in keys:
         R = H('bentB', c + (-0.012, dy, 0), f, p, tip='Middle1')

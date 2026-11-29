@@ -230,3 +230,25 @@ Audit tool (model-viewer, measured body scale): **354 clips, 0 errors, 0 warning
   overrides like ANGRY's.
 - New vocabulary phases: build each new sign for both signers (`library.py` picks up new manifest entries).
 - The Filipina-looking signer (below): same pipeline, a third choice in the same Settings row.
+
+## User review and the HOW fix (2026-11-29)
+
+The user reviewed Rocketbox M in the audit tool (`review_inventory.py`, both signers in the character menu) and
+**approved all clips**, asking for one fix on both signers: **HOW, "the arm rotates"**.
+
+Cause: `signs_b3.how` rolled the palms down -> *forward* -> up. For a hand pointing to the midline that is the roll
+backward and the long way round: the right forearm twisted 0 -> -250 deg and returned to rest by continuing to -360
+(a full spin). Lifeprint HOW rolls the knuckle arch *forward*: each palm goes down -> toward the signer -> up. The
+middle key now has the palm toward the signer.
+
+| | forearm twist (right) | hand gap at the knuckles | gate |
+|---|---|---|---|
+| Original before | 0 -> -250 -> -360 (full spin) | 100 mm | pre-gate v3 clip |
+| Original after | -43 -> +123 -> 0 | 77 mm | all checks within limits except the pre-gate hand gap (better than before) |
+| Rocketbox M after | -48 -> +99 -> 0 | 68 mm | no worse than the Original |
+
+Original: `original_patch.py` writes a **patched copy** of the approved GLB (`I:/AppHear-SecondSigner/original-howfix`,
+sha 1afce1c4900f; only SIGN_HOW_V3's channels replaced, the other 1199 actions checked byte-identical, manifest
+`patches` entry). The approved file `approved-p3` (d8f006f496d8) is untouched; the vocabulary build should take the
+patched copy as its next base (`BASE_GLB` / `BASE_SHA`), since `signs_b3.how` changed. Rocketbox M: HOW rebuilt in the
+library (both HOW clips).
