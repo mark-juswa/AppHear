@@ -12,7 +12,7 @@ this file; the working branch `claude/avatar-vocab-expansion-4e76d4` continues f
 | Second signer | Rocketbox M (MIT), extra choice behind `-PavatarSigners=true`; 383 clips, 21 fingerspelled (refused) |
 | Phases | 0 text rules + synonyms; 1 conversation (41); 2 numbers / days / school (42); 3 college (12); 4 feelings / needs (8); 5a directional phrases (5); 5b yes/no-question copies (17); 5c phrase table (10 WH-final questions); 6 everyday / school (8 + ON dropped + 3 synonyms); 7 HandSpeak school words (5) |
 | Fixes | HOW forearm spin (both signers); hand-contact gate on the posed clip; synonyms may name v4 signs; per-signer face gain |
-| Tests | 560 unit tests, 0 failed, 8 skipped; model-viewer 0 errors / 0 warnings on both signers (phases 4-7) |
+| Tests | 560 unit tests, 0 failed, 1 skipped (recognition models provisioned); model-viewer 0 errors / 0 warnings on both signers (phases 4-7) |
 | Fingerspelled words | 7.0 % everyday / school, 16.9 % held-out demo (47 % / 54 % before v4) |
 
 ## Assets (git-ignored: public repo; on I: only)
@@ -29,6 +29,26 @@ Restore into a checkout: copy the Original pair to
 `-PavatarSignsV2=true -PavatarWordsV3=true -PavatarVocabV4=true -PavatarSigners=true` (flags file
 `I:/AppHear-AvatarSignsV2/flags.txt`). `vocab_v4.BASE_GLB` / `BASE_SHA` and the signer tools' defaults point at
 approved-p7.
+
+## Recognition (verified 2026-11-29)
+
+The baseline contains the recognition work unchanged: `claude/recognition-live-deploy-4c4232` (AppHear Live words,
+Live fingerspelling, hand overlay in V3), `claude/live-lab-combined` and `claude/fingerspell-fixes` @ `552570ce` (hold
+lock v2, J / Z anchored) are ancestors, and no recognition file (`live/`, `RecognitionActivity`, fingerspelling engine,
+`tools/live`) changed after 552570ce; `build.gradle.kts` only gained the avatar flags. Build flags = the Live Lab set +
+`-PfingerspellFixes=true` + the avatar flags (`I:/AppHear-AvatarSignsV2/flags.txt`).
+
+Found and fixed: the models are git-ignored and were never provisioned in this worktree, so every vocabulary APK (phase
+0 to p7, incl. the private team APK of 2026-11-28) silently fell back to Candidate01 + V3 fingerspelling, and the 8
+skipped unit tests were the recognition parity tests. Provisioned 2026-11-29 (`tools/live/provision_live_assets.py`
++ the V4 candidates from `I:/AppHearDev/worktrees/apphear-v4`): all 228 files of `src/debug/assets` identical to the
+`claude/fingerspell-fixes` worktree, 5 parity fixtures identical. `I:/AppHear-AvatarVocabV4/build-lab.ps1` now refuses
+to build without the models. A fresh checkout must provision them the same way.
+After provisioning: 560 unit tests, 0 failed, 1 skipped (`SignSegmenterParityTest`: its fixture is not provisioned in
+the fingerspell-fixes worktree either); the Live / fingerspelling / lexical V4 parity tests run and pass, including
+`kotlinFixesEngineMatchesPython` (552570ce). APKs with all 8 recognition models + both signers:
+`I:/AppHear-AvatarVocabV4/apks/apphear-livelab-baseline-20261129-nokeys.apk` and `-private.apk` (keys: Gemini,
+context assist; stays on I: and the user's phone).
 
 ## Rules for work built on it
 
