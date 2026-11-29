@@ -28,7 +28,16 @@
      "note": "SAME moved between you and me means me too"},
     {"signId": "need", "english": ["should", "ought to", "have to", "has to"],
      "reference": "https://www.lifeprint.com/asl101/pages-signs/n/need.htm",
-     "note": "Lifeprint: NEED, MUST, SHOULD, OUGHT-TO and HAVE-TO are one sign"}
+     "note": "Lifeprint: NEED, MUST, SHOULD, OUGHT-TO and HAVE-TO are one sign"},
+    {"signId": "with", "english": ["together"],
+     "reference": "https://www.lifeprint.com/asl101/pages-signs/w/with.htm",
+     "note": "Lifeprint lists WITH / together as one entry (together.htm: see WITH)"},
+    {"signId": "work", "english": ["job", "jobs"],
+     "reference": "https://www.lifeprint.com/asl101/pages-signs/j/job.htm",
+     "note": "Lifeprint: WORK mouthing 'job' also means JOB (the #JOB fingerspelled form is also common)"},
+    {"signId": "sure", "english": ["real"],
+     "reference": "https://www.lifeprint.com/asl101/pages-signs/r/real.htm",
+     "note": "Lifeprint: REAL is the same sign as TRUE (SURE uses the TRUE sign)"}
   ],
   "removedAliases": [
     {"signId": "like_affection_for", "english": ["for"],

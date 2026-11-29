@@ -3,7 +3,7 @@
 Run from the repository root:
 
     python -I tools/avatar_second_signer/library.py list                      live clips + how each is made
-    python -I tools/avatar_second_signer/library.py build authored|rotation   build + gate (resumable, npz per clip)
+    python -I tools/avatar_second_signer/library.py build authored|rotation|derived   build + gate (resumable)
     python -I tools/avatar_second_signer/library.py glb <out dir>             signer GLB + manifest (gate passes only)
 
 Live clips = the Original's catalog in the build under review (ORIGINAL_REVIEW_GLB + .json): A-Z and WH (v2),
@@ -68,6 +68,11 @@ def live_clips():
         fixed.add(f['fallbackAnimationName'])
         put(f['animationName'], 'v3', f['fallbackAnimationName'] if f['method'] == 'authored' else f['animationName'])
     for w in man['wordsV4']:
+        if 'questionOf' in w:   # phase 5b: the signer's own clip of the base sign + question brows (derived)
+            out[w['animationName']] = {'anim': w['animationName'], 'group': 'v4q', 'kind': 'derived', 'word': None,
+                                       'pending': w['animationName'] not in approved_v4, 'pregate': False,
+                                       'base': w['derived']['derivedFrom']}
+            continue
         # phase-1 signs approved before the gate existed carry no gate values: judged like the older signs
         put(w['animationName'], 'v4', pending=w['animationName'] not in approved_v4, pregate='gate' not in w)
     v2w = {w['fallbackAnimationName'] for w in man['words']}
@@ -90,13 +95,13 @@ def _read(name):
 def _done():
     """Authored results (results.jsonl) + rotation results (results-rotation.jsonl; rotation lines in
     results.jsonl are from a superseded run and are ignored)."""
-    out = {r['anim']: r for r in _read('results.jsonl') if r['kind'] == 'authored'}
+    out = {r['anim']: r for r in _read('results.jsonl') if r['kind'] in ('authored', 'derived')}
     out.update({r['anim']: r for r in _read('results-rotation.jsonl')})
     return out
 
 
 def _record(r):
-    name = 'results.jsonl' if r['kind'] == 'authored' else 'results-rotation.jsonl'
+    name = 'results.jsonl' if r['kind'] in ('authored', 'derived') else 'results-rotation.jsonl'
     with open(os.path.join(LIB, name), 'a', encoding='utf-8') as f:
         f.write(json.dumps(r, default=float) + '\n')
 
@@ -249,12 +254,71 @@ def build_rotation(prof, b, clips):
         print(c['anim'], 'PASS' if not fails else f'FAIL {fails}', f'{time.time() - t0:.0f}s', flush=True)
 
 
+def face_gain(b, names):
+    """{morph: Original movement / this signer's movement} for the given face shapes, measured on the rest pose (largest
+    vertex displacement at weight 1). Rocketbox M's brows move 5-10 mm where the Original's move 13-15 mm: the same
+    weights gave a weaker question face (2026-11-29). Gains are clamped to 1-3."""
+    from render import Mesh
+    from rig import Rig, load_glb
+    og, ob = load_glb(pilot.REVIEW)
+    rig_o, mesh_o = Rig(og, ob), Mesh(og, ob)
+    out = {}
+    for n in names:
+        if n not in mesh_o.target_names or n not in b.mesh.target_names:
+            continue
+        mo = float(np.linalg.norm(mesh_o.skin(rig_o, {}, {n: 1.0}) - mesh_o.skin(rig_o, {}, None), axis=1).max())
+        ms = float(np.linalg.norm(b.mesh.skin(b.rig, {}, {n: 1.0}) - b.mesh.skin(b.rig, {}, None), axis=1).max())
+        out[n] = float(np.clip(mo / max(ms, 1e-6), 1.0, 3.0))
+    return out
+
+
+def build_derived(prof, b, clips):
+    """Phase 5b question copies: this signer's own clip of the base sign (as shipped in its GLB, so it must have
+    passed) + the yes/no-question head lean and brows (signs_v4_q.question_pose, the Original's code). Refused when
+    the base is not shipped for this signer or the lean takes a hand deeper into the body than the base clip."""
+    import cleanup as C
+    import vocab_v4 as V
+    import signs_v4_q as VQ
+    done = _done()
+    orig = {r['anim']: r['values'] for r in _read('original-gate.jsonl')}
+    rig, mesh = b.rig, b.mesh
+    import nmm
+    gain = face_gain(b, list(nmm.MARKERS[VQ.YN]['face']))
+    print('face gain', {k: round(v, 2) for k, v in gain.items()}, flush=True)
+    C.use_torso(rig, mesh)
+
+    def depth(Q, n):
+        mesh_in = max(float(np.linalg.norm(C.body_penetration(rig, Q, n, s, mesh), axis=1).max()) for s in ('Right', 'Left'))
+        return max(mesh_in, pilot.audit_pen_body(rig, Q, n, prof.audit_k['torso'], prof.audit_k['head'])) * 1000
+    for c in clips:
+        if c['anim'] in done:
+            continue
+        r = done.get(c['base'])
+        ok, fails = verdict(r, orig) if r else (False, [['missing', 'base not built']])
+        if not ok:
+            _record(dict(c, ok=False, fails=[['base', c['base'], 'not shipped for this signer']]))
+            print(c['anim'], 'REFUSED: base not shipped', flush=True)
+            continue
+        z = np.load(os.path.join(LIB, f"{c['base']}.npz"))
+        names = json.loads(str(z['names']))
+        t = z['t']
+        Q = {n: z['Q'][:, i] for i, n in enumerate(names)}
+        W = z['W'] if z['W'].size else None
+        Q2, W2, span = VQ.question_pose(rig, t, Q, W, mesh.target_names, gain)
+        before, after = round(depth(Q, len(t)), 1), round(depth(Q2, len(t)), 1)
+        fails = [] if after <= max(before + 3, V.GATE['body_in_mm']) else [['body_in_mm', after, f'base {before} + 3']]
+        _save(c['anim'], t, Q2, W2)
+        _record(dict(c, ok=not fails, fails=fails, values={'bodyInMm': [before, after]}, faceGain=gain,
+                     durationMs=int(round(float(t[-1]) * 1000))))
+        print(c['anim'], 'PASS' if not fails else f'FAIL {fails}', flush=True)
+
+
 def build(kind):
     os.makedirs(LIB, exist_ok=True)
     prof, b = pilot.setup()
     clips = [c for c in live_clips() if c['kind'] == kind and c['anim'] != 'SIGN_RELAXED_NEUTRAL']
     print(kind, len(clips), 'clips', flush=True)
-    (build_authored if kind == 'authored' else build_rotation)(prof, b, clips)
+    {'authored': build_authored, 'rotation': build_rotation, 'derived': build_derived}[kind](prof, b, clips)
 
 
 def original_gate():

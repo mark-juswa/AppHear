@@ -31,6 +31,8 @@ import signs_v4_p2b  # noqa: E402,F401  (phase 2b: school, classroom)
 import signs_v4_p3  # noqa: E402,F401  (phase 3: college / university)
 import signs_v4_p4  # noqa: E402,F401  (phase 4: feelings, needs, actions)
 import signs_v4_p5  # noqa: E402,F401  (phase 5a: directional phrase clips)
+import signs_v4_p6  # noqa: E402,F401  (phase 6: everyday / school words from the fallback report)
+import signs_v4_q as VQ  # noqa: E402  (phase 5b: yes/no-question copies, derived from approved clips)
 import nmm  # noqa: E402
 from signs_v4_p1 import V4  # noqa: E402
 
@@ -68,9 +70,11 @@ def repair_arms(rig, Q, n):
 ROUND2_GLB = os.environ.get('AVATAR_ROUND2_GLB', 'I:/AppHear-AvatarSignsV2/v3b-build/fingerspelling-avatar-v2.glb')
 ROUND2_SHA = '33cee630b351b75f'
 # The last build the user approved: every action in it is frozen; new phases are appended to it.
-# v4b (sha 940e30bb48cbb213, approved-v4b) -> phase 2 (c442aac8adb9, approved-p2) -> phase 3 (approved 2026-11-28).
-BASE_GLB = os.environ.get('AVATAR_V4_BASE', 'I:/AppHear-AvatarVocabV4/approved-p3/fingerspelling-avatar-v2.glb')
-BASE_SHA = 'd8f006f496d8'
+# v4b (sha 940e30bb48cbb213, approved-v4b) -> phase 2 (c442aac8adb9, approved-p2) -> phase 3 (d8f006f496d8,
+# approved 2026-11-28) -> approved-p3h: phase 3 + the HOW fix the user asked for in the second-signer review
+# (2026-11-29; only SIGN_HOW_V3 re-solved, 1199 actions identical: tools/avatar_second_signer/original_patch.py).
+BASE_GLB = os.environ.get('AVATAR_V4_BASE', 'I:/AppHear-AvatarVocabV4/approved-p3h/fingerspelling-avatar-v2.glb')
+BASE_SHA = '1afce1c4900f'
 CACHE = os.environ.get('AVATAR_V4_CACHE', 'I:/AppHear-AvatarVocabV4/cache')
 FROZEN = os.environ.get('AVATAR_V4_FROZEN', 'I:/AppHear-AvatarVocabV4/frozen')  # clips you approved, reused as built
 REVIEW = os.environ.get('AVATAR_V4_REVIEW', 'I:/AppHear-AvatarVocabV4/review-p1')  # snapshot of the build under review
@@ -427,6 +431,7 @@ def build(out_dir, words=None, force=False):
                         'phase': e['phase'], 'meaning': e['meaning'], 'nmm': info['nmm'], 'frozen': False,
                         'armRepairMm': {}, 'gate': {k: (round(v, 3) if isinstance(v, float) else v) for k, v in vals.items()}})
         print(f'{name}: {t[-1]:.2f}s gate ok', flush=True)
+    entries += build_questions(app, gltf, binary, rig, b, mesh_node, have, words, refused)
     glb = app.glb()
     os.makedirs(out_dir, exist_ok=True)
     open(os.path.join(out_dir, 'fingerspelling-avatar-v2.glb'), 'wb').write(glb)
@@ -436,6 +441,33 @@ def build(out_dir, words=None, force=False):
     json.dump(manifest, open(os.path.join(out_dir, 'fingerspelling-avatar-v2.json'), 'w', encoding='utf-8'), indent=1)
     print(f'{out_dir}: {len(glb) / 2**20:.1f} MB, {len(entries)} new signs, {len(refused)} refused, sha {sha(glb)[:12]}')
     return refused
+
+
+def build_questions(app, gltf, binary, rig, b, mesh_node, have, words, refused):
+    """Phase 5b: yes/no-question copies (signs_v4_q.py) of approved clips: hands byte-identical (shared accessors),
+    new head lean + brows. Refused when the lean takes a hand deeper into the body / face than the approved clip."""
+    C.use_torso(rig, b.mesh)
+
+    def depth(Q, n):
+        mesh_in = max(float(np.linalg.norm(C.body_penetration(rig, Q, n, s, b.mesh), axis=1).max()) for s in ('Right', 'Left'))
+        return max(mesh_in, audit_penetration(rig, Q, n)) * 1000
+    out = []
+    for qid, (base, base_anim, gloss) in VQ.QUESTION.items():
+        if qid in have or (words and qid not in words):
+            continue
+        dur, info = VQ.derive(app, gltf, binary, rig, b.mesh.target_names, base_anim, VQ.anim_name(qid), mesh_node, depth)
+        before, after = info['bodyInMm']
+        if after > max(before + 3, GATE['body_in_mm']):
+            app.gltf['animations'].pop()
+            refused.append((qid, [('body_in_mm', after, f'approved clip {before} + 3')]))
+            print(f'REFUSED {qid}: head lean takes a hand {after} mm into the body (approved clip {before})', flush=True)
+            continue
+        out.append({'id': qid, 'english': [], 'gloss': [gloss], 'animationName': VQ.anim_name(qid),
+                    'durationMs': int(round(dur * 1000)), 'reference': VQ.LIFEPRINT_YN, 'phase': 5,
+                    'meaning': f'{gloss} ending a yes/no question (raised brows, head forward)', 'nmm': ['yn'],
+                    'questionOf': base, 'frozen': False, 'armRepairMm': {}, 'derived': info})
+        print(f'{VQ.anim_name(qid)}: {dur:.2f}s from {base_anim}, hand depth {before} -> {after} mm', flush=True)
+    return out
 
 
 def build_v4b_from_round2(out_dir, words=None):

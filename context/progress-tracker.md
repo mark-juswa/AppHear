@@ -5880,3 +5880,7 @@ User approved phase 3; build-p3 frozen as the base (approved-p3, sha d8f006f496d
 ## Avatar vocabulary v4 phase 5a: 5 directional phrase clips - 2026-11-29
 
 signs_v4_p5.py: HELP-ME, SHOW-ME, GIVE-ME, ASK-ME, I-ASK-YOU (Lifeprint directional forms), played inside sentences through multi-word aliases (unit test). TELL-ME and WASH-HANDS not authored (no written description). Build sha 7e25a89ce59b on approved-p3 with phase 4 unchanged (byte-identical to build-p4); gate 5 PASS; model-viewer 13 clean. Phase 4 + 5a await user review. Planned: 5b question-brow clips, 5c phrase table as candidate records promoted only after the user's review (the app requires LINGUISTICALLY_VALIDATED records with a complete review).
+
+## Avatar vocabulary v4 phases 5b, 5c, 6 on both signers - 2026-11-29
+
+Second-signer branch merged (fast-forward, user OK). Base approved-p3h (approved-p3 + HOW fix, sha 1afce1c4900f). 5b: 17 yes/no-question copies (signs_v4_q.py) derived from approved clips (hands byte-identical, head lean + brows); the planner swaps the last sign of a yes/no question. 5c: AslGlossRules.PHRASES, 10 sourced WH-final questions (Lifeprint lessons 1-5, HandSpeak 73), used only when the signer has every sign. 6: 9 new signs (UP, DOWN, MAJOR, MATH, RIDE, TWENTY, ONLY, NURSE, PRINCIPAL; REVIEW deferred) + ON dropped + synonyms TOGETHER/JOB/REAL. Build-p6 sha eed795bb0d46, check 1200 identical; Rocketbox M 9/9 + 16/17 copies (signer GLB 379 clips) with per-shape face gain; model-viewer 0/0 on both characters. Awaiting user review of phases 4-6 on both signers.

@@ -144,7 +144,8 @@ class AslAvatarVocabV4Test {
         assertTrue(entries.size >= 40)
         val parsed = entries.map { e -> AslAvatarVocabV4.Word(e.get("id").asString,
             e.getAsJsonArray("english").map { it.asString }, e.getAsJsonArray("gloss").map { it.asString },
-            e.get("animationName").asString, e.get("durationMs").asLong, e.get("reference").asString, e.get("meaning").asString) }
+            e.get("animationName").asString, e.get("durationMs").asLong, e.get("reference").asString, e.get("meaning").asString,
+            if (e.has("questionOf")) e.get("questionOf").asString else null) }
         parsed.forEach { AslAvatarVocabV4.asset(it) }
         assertEquals(parsed.size, parsed.map { it.id }.toSet().size)
     }
@@ -162,9 +163,16 @@ class AslAvatarVocabV4Test {
         val batch = JsonParser.parseString(String(Files.readAllBytes(v1Root.resolve(OriginalWordBatchCatalog.MANIFEST)))).asJsonObject
         batch.getAsJsonArray("newClips").map { it.asJsonObject }.forEach { c -> add(c.get("id").asString, c.getAsJsonArray("aliases").map { it.asString }) }
         registry.getAsJsonArray("wordAdditions").map { it.asJsonObject }.forEach { c -> add(c.get("id").asString, c.getAsJsonArray("english").map { it.asString }) }
-        val ids = owners.values.toSet()
+        // Synonyms may also name an authored v4 sign (phase 6: TOGETHER -> WITH), listed in the built v2 manifest.
+        val built = Path.of("src/avatarSignsV2/assets").resolve(AslAvatarSignsV2.MANIFEST)
+        val v4Ids = if (!Files.exists(built)) emptySet() else JsonParser.parseString(String(Files.readAllBytes(built)))
+            .asJsonObject.getAsJsonArray("wordsV4")?.map { w -> w.asJsonObject.also { o ->
+                o.getAsJsonArray("english").forEach { f -> owners.putIfAbsent(AslTextNormalizer().normalizeSequence(f.asString),
+                    o.get("id").asString) } }.get("id").asString }?.toSet().orEmpty()
+        val ids = owners.values.toSet() + v4Ids
         fun entries(key: String) = root.getAsJsonArray(key).map { it.asJsonObject }
         for (e: JsonObject in entries("synonyms") + entries("removedAliases")) {
+            org.junit.Assume.assumeTrue(Files.exists(built) || e.get("signId").asString in owners.values)
             assertTrue(e.get("signId").asString, e.get("signId").asString in ids)
             assertTrue(e.get("reference").asString.startsWith("https://www.lifeprint.com/"))
         }

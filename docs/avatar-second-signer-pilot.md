@@ -252,3 +252,14 @@ sha 1afce1c4900f; only SIGN_HOW_V3's channels replaced, the other 1199 actions c
 `patches` entry). The approved file `approved-p3` (d8f006f496d8) is untouched; the vocabulary build should take the
 patched copy as its next base (`BASE_GLB` / `BASE_SHA`), since `signs_b3.how` changed. Rocketbox M: HOW rebuilt in the
 library (both HOW clips).
+
+## New vocabulary on both signers (2026-11-29, vocabulary phases 5b / 6)
+
+Every new sign is built for Rocketbox M in the same pass as the Original (lessons doc, pipeline step 8):
+`ORIGINAL_REVIEW_GLB=<vocabulary build> library.py build authored` (new keys re-solved, same gate), `build derived`
+(phase-5b question copies from this signer's own approved clips), `glb`; `both_sheet.py` for side-by-side sheets;
+`review_inventory.py` for the audit tool. Phase 6: 9 / 9 PASS on the first run; question copies 16 / 17 (OK has no
+clip here). Signer GLB: 379 clips, 19.2 MB, model-viewer 0 / 0.
+Found: this face's brow shapes move 5-10 mm at full weight (Original 13-15 mm), so markers looked weaker;
+`library.face_gain` scales the markers a new clip adds, per shape (1.5-3x, weight capped at 1). The approved clips'
+faces are unchanged (follow-up: the same gain for every Rocketbox M clip with a marker, after your review).

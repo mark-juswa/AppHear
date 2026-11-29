@@ -9,26 +9,34 @@ package com.example.apphear.domain.texttoasl
 object AslAvatarVocabV4 {
     const val MANIFEST = "asl_animations/original_words_v1/vocab-v4.json"
     const val STATUS = "UNREVIEWED_V4"
+    /** Marker embedded in a phase-5b question copy: raised brows + head forward (yes/no question). */
+    const val YES_NO_QUESTION = "yes_no_question"
 
     data class AliasChange(val signId: String, val english: List<String>, val reference: String)
 
-    /** A new authored sign in the v2 GLB. */
+    /** A new authored sign in the v2 GLB. [questionOf]: a phase-5b copy of that sign with yes/no-question brows;
+     *  it has no English forms of its own (the planner swaps it in at the end of a yes/no question). */
     data class Word(
         val id: String, val english: List<String>, val gloss: List<String>, val animationName: String,
-        val durationMs: Long, val reference: String, val meaning: String,
+        val durationMs: Long, val reference: String, val meaning: String, val questionOf: String? = null,
     )
 
     fun asset(word: Word): AslAnimationAsset {
         require(word.id.matches(Regex("[a-z][a-z0-9_]*")) && word.animationName == "SIGN_${word.id.uppercase(java.util.Locale.US)}_V4")
-        require(word.durationMs in 300..8_000 && word.english.isNotEmpty() && word.gloss.isNotEmpty())
+        require(word.durationMs in 300..8_000 && word.gloss.isNotEmpty())
+        require(if (word.questionOf == null) word.english.isNotEmpty() else word.english.isEmpty() && word.id == "${word.questionOf}_q")
         require(word.reference.startsWith("https://") && word.meaning.isNotBlank())
-        return AslAnimationAsset(word.id, word.english.first(), AslAvatarSignsV2.PATH, AslAnimationAsset.Type.WORD,
+        val question = word.questionOf != null
+        return AslAnimationAsset(word.id, if (question) "${word.gloss.joinToString(" ")}?" else word.english.first(),
+            AslAvatarSignsV2.PATH, AslAnimationAsset.Type.WORD,
             word.english, AslAnimationAsset.Replacement(null, word.animationName, word.durationMs),
             SignDictionaryMetadata(avatarProfile = AslSingleAvatarPolicy.profile, gloss = word.gloss,
                 meaning = word.meaning, references = listOf(word.reference), category = "Everyday communication",
-                source = "AppHear avatar vocabulary v4: authored from the reference description on the resident rig",
+                source = if (question) "AppHear avatar vocabulary v4: approved clip of ${word.questionOf} with yes/no-question brows"
+                    else "AppHear avatar vocabulary v4: authored from the reference description on the resident rig",
                 license = "Motion authored for AppHear; reference link only, no reference media copied",
                 usageNotes = "Unreviewed authored sign (v4); not validated ASL translation",
+                embeddedNonManualMarkers = if (question) setOf(YES_NO_QUESTION) else emptySet(),
                 status = SignDictionaryMetadata.Status.MAPPED))
     }
 
@@ -40,14 +48,20 @@ object AslAvatarVocabV4 {
     ): List<AslAnimationAsset> {
         val normalizer = AslTextNormalizer()
         val ids = assets.map { it.id }.toSet()
+        require(words.map { it.id }.distinct().size == words.size && words.none { it.id in ids }) { "Duplicate v4 sign" }
+        val signIds = ids + words.map { it.id }
+        words.mapNotNull { it.questionOf }.forEach { require(it in signIds) { "Question copy of unknown sign $it" } }
+        val added = words.map(::asset)
+        require(added.all(AslSingleAvatarPolicy::permits))
+        // Synonyms may name a v4 sign too (phase 6: TOGETHER -> WITH).
         for (change in synonyms + removed) {
-            require(change.signId in ids) { "Unknown sign ${change.signId}" }
+            require(change.signId in signIds) { "Unknown sign ${change.signId}" }
             require(change.reference.startsWith("https://")) { "Reference required for ${change.signId}" }
             require(change.english.isNotEmpty() && change.english.all { normalizer.normalizeSequence(it).isNotBlank() })
         }
         val add = synonyms.groupBy { it.signId }.mapValues { (_, c) -> c.flatMap { it.english }.map(normalizer::normalizeSequence) }
         val drop = removed.groupBy { it.signId }.mapValues { (_, c) -> c.flatMap { it.english }.map(normalizer::normalizeSequence).toSet() }
-        val withAliases = assets.map { asset ->
+        val result = (assets + added).map { asset ->
             val gone = drop[asset.id].orEmpty()
             val current = asset.aliases.map(normalizer::normalizeSequence)
             require(gone.all { it in current }) { "Alias to remove not found on ${asset.id}" }
@@ -58,10 +72,6 @@ object AslAvatarVocabV4 {
             require(kept.isNotEmpty()) { "Every alias removed from ${asset.id}" }
             asset.copy(aliases = (kept + extra).distinct())
         }
-        require(words.map { it.id }.distinct().size == words.size && words.none { it.id in ids }) { "Duplicate v4 sign" }
-        val added = words.map(::asset)
-        require(added.all(AslSingleAvatarPolicy::permits))
-        val result = withAliases + added
         // The planner refuses ambiguous aliases; check here so a bad file is rejected at load, not at play.
         val owner = mutableMapOf<String, String>()
         for (asset in result) if (asset.type != AslAnimationAsset.Type.POSE) for (alias in asset.aliases) {

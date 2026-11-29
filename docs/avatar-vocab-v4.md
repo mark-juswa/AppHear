@@ -265,18 +265,79 @@ ASK-ME reworked: hand turn, elbow). Model-viewer, phase 4 + 5a: 13 clips, 0 erro
 assembleDebug OK (APK with no keys, not installed). Words fingerspelled (all v4, 108 signs): 9.4 % everyday / school,
 18.7 % held-out demo.
 
-## Phase 5b / 5c (planned)
+## Phase 5b: yes/no-question brows (17 derived clips, 2026-11-29)
 
-The app's reviewed-phrase registry (`grammar_asl.json`, `ReviewedAslPhrase`) plays a whole-sentence phrase in ASL
-order only when the record is LINGUISTICALLY_VALIDATED with a complete review (reviewer, sources, meaning, non-manual
-and playback evidence), every clip is validated, and a question's brows are embedded in its clips.
-- **5b**: raised-brow (yes/no question) copies of the common last signs (YOU, UNDERSTAND, FINISH, WANT, NEED, HAVE,
-  HUNGRY, TIRED, READY, OK, where they exist), with the marker recorded as embedded.
-- **5c**: the phrase table (~40 phrases from the plan) as candidate records in a v4 grammar file behind the flag;
-  each is promoted to LINGUISTICALLY_VALIDATED only after your review, with you as the reviewer.
+Lifeprint (yes/no facial expression, non-manual markers) and HandSpeak topic 72: a yes/no question raises the
+eyebrows "near the end of" the question, eyes a little wider, head tilted forward. The player plays one clip at a
+time, so the brows go on the last sign: `<id>_q` is that sign with the `yn` marker. Code:
+`tools/avatar_signs_v2/signs_v4_q.py` (`vocab_v4.build_questions`).
+- **Derived, not re-authored**: the approved clip's channels are reused as they are (shared accessors: the hands
+  are byte-identical to what you approved); only Neck / Head (4 deg forward lean) and face weights are new. A copy is
+  refused when the lean takes a hand deeper into the body than the approved clip (+3 mm, gate 10 mm).
+- **Copies**: YOU, UNDERSTAND, FINISH, READY, OK, HELP, AGAIN, RIGHT, QUESTION, HUNGRY, TIRED, EAT, HERE, HARD,
+  WATER, BOOK, STUDENT (the most common last signs of yes/no questions in both sentence sets).
+- **App**: `wordsV4` entries with `questionOf` and no English forms (`AslAvatarVocabV4.Word.questionOf`, marker
+  `yes_no_question`); `AslPhrasePlanner` swaps the last sign of a yes/no question (no WH word) for its copy.
+  "Do you understand?" -> YOU UNDERSTAND(q); "I understand." and "What do you understand?" keep the plain sign.
+- **Rocketbox M**: the same copy from its own approved clip (`library.py build derived`), 16 / 17 (OK: no OK clip on
+  that signer yet). Its brow shapes move 5-10 mm at full weight where the Original's move 13-15 mm, so the marker
+  weights are scaled per shape (`library.face_gain`, 1.5-3x, capped at 1).
+- **Base**: approved-p3h = approved-p3 + the HOW fix from the second-signer review (sha 1afce1c4900f; only
+  SIGN_HOW_V3 differs). Phase 4 and 5a rebuild byte-identical to build-p5.
+
+## Phase 5c: phrase table (2026-11-29)
+
+`AslGlossRules.PHRASES`: whole questions in the ASL order a written source gives, WH sign at the end (Lifeprint
+lessons 1-5: longer WH questions "often" end with the WH sign; HandSpeak topic 73 "you name what?"). WH-first
+English order is also correct ASL, so only sourced phrases change. Used inside any sentence, and only when the
+catalog (this signer) has every sign of the phrase.
+
+| English | Signs | Source |
+|---|---|---|
+| what is / what's your name | YOU NAME WHAT | HandSpeak topic 73 |
+| where do you live / work | YOU LIVE WHERE / YOU WORK WHERE | Lifeprint lesson 2 |
+| where did you learn sign (language) | YOU LEARN SIGN WHERE | Lifeprint lesson 1 |
+| why are you learning sign (language / ASL) | YOU LEARN SIGN WHY | Lifeprint lesson 1 |
+| why are you sad | YOU SAD WHY | Lifeprint lesson 4 |
+| where does it hurt | YOU HURT WHERE | Lifeprint lesson 4 |
+| where do you want to go | YOU WANT GO WHERE | Lifeprint lesson 5 |
+| how do you get / come to school | YOU COME SCHOOL HOW | Lifeprint lesson 5 |
+| who do you love | YOU LOVE WHO | Lifeprint lesson 4 |
+
+The plan's other rows needed no table entry (word order already right after phase 0, e.g. HOW YOU, NICE MEET YOU)
+or no source gives the order (time-first: HandSpeak topic 145 shows both orders; "TOMORROW TEST ME HAVE" is in no
+source read). The validated-phrase registry (`grammar_asl.json`, LINGUISTICALLY_VALIDATED) is unchanged: it needs a
+linguistic reviewer for every clip.
+
+## Phase 6: everyday / school words (9 new signs + 4 text rules, 2026-11-29)
+
+Chosen from the fallback report's most fingerspelled words. Code: `tools/avatar_signs_v2/signs_v4_p6.py`. Built for
+both signers in one pass (Original `vocab_v4.py build`, Rocketbox M `library.py build authored`). Per-sign values:
+[tracker](avatar-vocab-v4-tracker.md#phase-6-2026-11-29-everyday--school-words-9-new-signs).
+- **New signs** (Lifeprint written descriptions): UP, DOWN, MAJOR, MATH, RIDE, TWENTY, ONLY (just, only), NURSE,
+  PRINCIPAL.
+- **Text rules**: ON dropped (Lifeprint: "most of the time you do NOT need" it; the most fingerspelled word);
+  synonyms TOGETHER -> WITH, JOB -> WORK, REAL -> TRUE / SURE (Lifeprint).
+- **Not shipped**: REVIEW (contact reached, wrist 0.6-0.8 deg over the bend limit after three rounds); NOON, LONG,
+  HANDS (elbow on the base hand / contact along the forearm: not placeable yet); LIGHT, LUCK, CAFETERIA (chin
+  contacts, known limit); OUT, TOPIC / SUBJECT, PROJECT, PROGRAM, REQUIRE, DEPARTMENT, RETURN, HOLD (images only);
+  PROFESSOR = TEACHER, COURSE = CLASS, QUICK = FAST (no written evidence).
+
+**Validation (5b, 5c, 6).** Original: `build` on approved-p3h -> build-p6 sha eed795bb0d46; `check` 1200 approved
+actions identical; against build-p5 only SIGN_HOW_V3 differs (the fix). Gate: 9 PASS (REVIEW deferred; MAJOR, RIDE,
+NURSE, TWENTY, ONLY, DOWN reworked after gate / sheets). Rocketbox M: 9 / 9 PASS first run, 16 / 17 question
+copies; signer GLB 379 clips, 19.2 MB. Sheets: every new sign front / three-quarter / hand on the Original, both
+signers side by side (`tools/avatar_second_signer/both_sheet.py`). Model-viewer (audit tool, both characters,
+phases 5 + 6): Original 31 clips, Rocketbox M 30 clips, 0 errors, 0 warnings, 0 cm inside the body.
+Words fingerspelled (app planner, all v4): 9.4 % -> 7.3 % everyday / school (364 sentences), 18.7 % -> 17.5 % held-out
+demo (776). What is left is mostly names, Filipino words, acronyms and images-only signs (SUBJECT, PROGRAM, SECTION).
+Synonyms may now name a v4 sign (`AslAvatarVocabV4.apply`; found by the unit tests). Unit tests (`--rerun`): 560,
+0 failed, 8 skipped; assembleDebug OK (APK with no keys, both signers, not installed).
 
 ## Next phases
 
-After phase 5: the deferred signs (face / neck / chest contacts, CHANGE, BORROW), TOGETHER -> WITH, and the second
-signer ([avatar-second-signer-plan.md](avatar-second-signer-plan.md)). Each: authored with the same tools, gate PASS,
-sheets looked at, build on the approved base + check, model-viewer 0 / 0, your review in the audit tool, freeze.
+Your review of phases 4, 5 and 6 on both signers (audit tool: character menu, filters "new in phase 4 / 5 / 6"), then
+freeze. After that: the deferred signs (face / neck / chest contacts, CHANGE, BORROW, REVIEW, NOON, LONG, HANDS), the
+signs with images only (a second written source is needed), more question copies and phrases from the reports.
+Each: authored with the same tools, gate PASS on both signers, sheets looked at, build on the approved base + check,
+model-viewer 0 / 0, your review, freeze.

@@ -21,6 +21,11 @@ Details: [avatar-words-v3.md](avatar-words-v3.md), [avatar-vocab-v4.md](avatar-v
 | expressionless signing (v4b) | faces were only on WH questions | non-manual markers as standard: reviewed table per sign (WH / rhetorical brows, negation shake + frown, nod, OO / CHA / TH, moderate emotion faces); everything else explicitly neutral | `nmm.py`; build refuses a sign with no face decision |
 | fingertip inside the torso in model-viewer while every Python metric passed (phase 2, ANSWER) | the gate's mesh check and the audit tool measure the body differently (mesh slices vs an elliptic torso); a hand at the chin with the fingers curled back toward the chest passed one and failed the other | the gate runs the audit tool's own check (`audit_penetration`, a port of audit.js) next to the mesh check; contacts at the mouth / chin sit below the lip, fingers pointing up and away from the chest | gate `body_in_mm` <= 10, `audit_pen_mm` <= 15 |
 | app refuses the catalog: "Alias 'anxious' on two signs" (phase 4) | a new sign took an English form that an existing sign already owns; only the Kotlin unit test noticed | `build` collects every form the app already plays (main, original words, synonyms, approved v4) and refuses a new sign that takes one | `vocab_v4.alias_owners`, `build` |
+| contact on the base hand missed by 6-9 cm while the solver reported 3 mm (phase 6 REVIEW) | the comfort shift moved the base hand (a non-contact key) to a more comfortable place after the contact points were computed from where it was authored | a base hand that receives a contact is authored in an orientation it holds naturally and pinned with `fixed` | `signkit.fixed`; gate `hand_contact_mm` |
+| a sign that reads as another (phase 6 TWENTY = pointing at someone, ONLY in front of the face) | metrics pass; the handshape / direction reads differently from the camera | look at every sheet; prefer the form the reference calls most common | sheets (visual) |
+| weak question face on the second signer (phase 5b) | its face shapes move less at the same weight (Rocketbox brows 5-10 mm vs 13-15 mm) | per-signer, per-shape face gain measured against the Original (capped at weight 1) | `library.face_gain` |
+| question brows needed without re-authoring approved signs (phase 5b) | the player plays one clip at a time | derived copy: the approved channels reused byte for byte, only head lean + face added; refused when the lean brings a hand deeper into the face | `signs_v4_q.derive`, `vocab_v4.build_questions`, `library.build_derived` |
+| a synonym that names a v4 sign (TOGETHER -> WITH) rejected the whole v4 overlay (phase 6, unit tests) | synonyms were checked against the catalog before the v4 signs were added | `AslAvatarVocabV4.apply` adds the v4 signs first, then checks and applies synonyms over all of them | `AslAvatarVocabV4.apply`; `AslAvatarVocabV4Test` |
 | approved clips changing by accident | rebuilding from code that moved on | freeze approved work: frozen npz, then the whole approved GLB as the base (`BASE_GLB`, sha checked); every build proves all base actions byte-identical | `vocab_v4.py build` / `check` |
 
 ## How a new sign is made (the pipeline)
@@ -40,7 +45,10 @@ Details: [avatar-words-v3.md](avatar-words-v3.md), [avatar-vocab-v4.md](avatar-v
    checks in the audit tool (0 errors, 0 warnings).
 7. **App**: the manifest's `wordsV4` is read by `AslAvatarVocabV4`; unit tests (`AslAvatarVocabV4Test`,
    `AslVocabV4FallbackReportTest`).
-8. **User review** in the audit tool; approved -> freeze (the next approved build becomes `BASE_GLB`).
+8. **Every signer**: `library.py build authored` (and `derived`) re-solves the new keys on each extra signer with the
+   same gate; `library.py glb` writes its GLB; `both_sheet.py` puts both signers side by side; the audit tool checks
+   both characters (`review_inventory.py`). A sign that fails on a signer is fingerspelled by that signer only.
+9. **User review** in the audit tool; approved -> freeze (the next approved build becomes `BASE_GLB`).
 
 ## Known limits
 

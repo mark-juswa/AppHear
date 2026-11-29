@@ -206,7 +206,8 @@ class AndroidAssetAslCatalogLoader(
             val e = signs.getJSONObject(index)
             fun list(key: String) = e.getJSONArray(key).let { a -> (0 until a.length()).map(a::getString) }
             AslAvatarVocabV4.Word(e.getString("id"), list("english"), list("gloss"), e.getString("animationName"),
-                e.getLong("durationMs"), e.getString("reference"), e.getString("meaning"))
+                e.getLong("durationMs"), e.getString("reference"), e.getString("meaning"),
+                if (e.has("questionOf")) e.getString("questionOf") else null)
         }
         AslAvatarVocabV4.apply(assets, changes("synonyms"), changes("removedAliases"), words)
     } catch (exception: Exception) {

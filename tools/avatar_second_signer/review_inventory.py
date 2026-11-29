@@ -14,7 +14,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
-REVIEW_JSON = 'I:/AppHear-AvatarVocabV4/build-p5/fingerspelling-avatar-v2.json'   # read only
+REVIEW_JSON = os.environ.get('ORIGINAL_REVIEW_GLB', 'I:/AppHear-AvatarVocabV4/build-p6/fingerspelling-avatar-v2.glb')[:-4] + '.json'  # read only
 LABELS = {'rb_m': 'Rocketbox M (second signer)'}
 
 

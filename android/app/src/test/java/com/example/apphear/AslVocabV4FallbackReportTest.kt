@@ -55,7 +55,10 @@ class AslVocabV4FallbackReportTest {
         fun changes(key: String) = root.getAsJsonArray(key).map { it.asJsonObject }.map { e ->
             AslAvatarVocabV4.AliasChange(e.get("signId").asString, e.getAsJsonArray("english").map { it.asString }, e.get("reference").asString)
         }
-        return AslAvatarVocabV4.apply(words, changes("synonyms"), changes("removedAliases"))
+        // Phase 0 alone: only the synonyms of signs that existed before v4 (later ones name v4 signs, e.g. WITH).
+        val ids = words.map { it.id }.toSet()
+        return AslAvatarVocabV4.apply(words, changes("synonyms").filter { it.signId in ids },
+            changes("removedAliases").filter { it.signId in ids })
     }
 
     /** The new authored signs from the built v2 manifest (git-ignored); empty when it is not built here. */
@@ -66,7 +69,8 @@ class AslVocabV4FallbackReportTest {
         if (!root.has("wordsV4")) return emptyList()
         return root.getAsJsonArray("wordsV4").map { it.asJsonObject }.map { e -> AslAvatarVocabV4.Word(e.get("id").asString,
             e.getAsJsonArray("english").map { it.asString }, e.getAsJsonArray("gloss").map { it.asString },
-            e.get("animationName").asString, e.get("durationMs").asLong, e.get("reference").asString, e.get("meaning").asString) }
+            e.get("animationName").asString, e.get("durationMs").asLong, e.get("reference").asString, e.get("meaning").asString,
+            if (e.has("questionOf")) e.get("questionOf").asString else null) }
     }
 
     private fun everydaySentences() = Files.readAllLines(Path.of("src/test/resources/avatar_vocab_v4/everyday_school_sentences.txt"))
@@ -118,6 +122,45 @@ class AslVocabV4FallbackReportTest {
         assertTrue("help me must not split: $ids", "me" !in ids && ids.indexOf("help_me") == ids.lastIndexOf("help_me"))
     }
 
+    private fun v4Planner(): AslTranslationPlanner {
+        val root = json(src.resolve("avatarVocabV4/assets").resolve(AslAvatarVocabV4.MANIFEST))
+        fun changes(key: String) = root.getAsJsonArray(key).map { it.asJsonObject }.map { e ->
+            AslAvatarVocabV4.AliasChange(e.get("signId").asString, e.getAsJsonArray("english").map { it.asString }, e.get("reference").asString)
+        }
+        val catalog = AslAnimationCatalog.fromAssets(
+            AslAvatarVocabV4.apply(originalWords(), changes("synonyms"), changes("removedAliases"), builtWords()), letters)
+        return AslTranslationPlanner(catalog, AslGrammarRegistry(), AslPhrasePlanner(catalog, completeWordFallback = true,
+            dictionarySequenceMode = true, glossRules = AslGlossRules()))
+    }
+
+    /** Phase 5b: a yes/no question ends on the last sign's copy with raised brows; WH questions and statements keep
+     *  the plain sign. */
+    @Test fun yesNoQuestionsEndWithRaisedBrows() {
+        if (builtWords().none { it.questionOf != null }) return   // phase-5b build not present here
+        val planner = v4Planner()
+        fun ids(text: String) = planner.plan(text).queue.map { it.id }
+        assertTrue(ids("Do you understand?").toString(), ids("Do you understand?").last() == "understand_q")
+        assertTrue(ids("Are you hungry?").toString(), ids("Are you hungry?").last() == "hungry_q")
+        assertTrue(ids("Are you ready").toString(), ids("Are you ready").last() == "ready_q")
+        assertTrue(ids("I understand.").toString(), ids("I understand.").last() == "understand")
+        assertTrue(ids("What do you understand?").toString(), "understand_q" !in ids("What do you understand?"))
+        assertTrue(ids("Can you help me?").toString(), ids("Can you help me?").last() == "help_me")
+    }
+
+    /** Phase 5c: sourced phrases play in ASL order (WH sign at the end); other sentences keep English order. */
+    @Test fun phraseTablePlaysAslOrder() {
+        if (builtWords().none { it.id == "help_me" }) return
+        val planner = v4Planner()
+        fun ids(text: String) = planner.plan(text).queue.map { it.id }
+        assertTrue(ids("Where do you live?").toString(), ids("Where do you live?") == listOf("you", "live", "where"))
+        assertTrue(ids("What's your name?").toString(), ids("What's your name?") == listOf("you", "name", "what"))
+        assertTrue(ids("Hi, where do you work?").toString(), ids("Hi, where do you work?").takeLast(3) == listOf("you", "work", "where"))
+        assertTrue(ids("Where is the library?").toString(), ids("Where is the library?") == listOf("where", "library"))
+        // every phrase's signs exist in the Original's catalog
+        val known = withV4(originalWords()).map { it.id }.toSet() + builtWords().map { it.id }
+        for (p in AslGlossRules.PHRASES) assertTrue("${p.id}: ${p.signIds - known}", known.containsAll(p.signIds))
+    }
+
     private fun rate(planner: AslTranslationPlanner, sentences: List<String>): Rate {
         val normalizer = AslTextNormalizer()
         var any = 0; var words = 0; var spelled = 0
@@ -129,7 +172,7 @@ class AslVocabV4FallbackReportTest {
             if (plan.fingerspelledWords.isNotEmpty()) any++
             plan.fingerspelledWords.forEach { missing.merge(it, 1, Int::plus) }
         }
-        return Rate(sentences.size, any, words, spelled, missing.entries.sortedByDescending { it.value }.take(25).map { it.key to it.value })
+        return Rate(sentences.size, any, words, spelled, missing.entries.sortedByDescending { it.value }.take(60).map { it.key to it.value })
     }
 
     @Test fun phaseZeroCutsFingerspelling() {

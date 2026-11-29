@@ -69,6 +69,11 @@ class AslPhrasePlanner(
                 TextToAslPlan.Mode.DICTIONARY_ENTRY)
         }
         var remaining = normalized
+        // Phase 5c phrase table: a phrase plays only when the catalog (this signer) has every one of its signs.
+        val byId = catalog.getAssets().filter { it.type != AslAnimationAsset.Type.POSE }.associateBy { it.id }
+        val phrases = rules?.phrases.orEmpty().filter { p -> p.signIds.all { it in byId } }
+            .flatMap { p -> p.english.map { normalizer.normalizeSequence(rules!!.prepare(it)) to p } }
+            .filter { it.first.isNotBlank() }.sortedByDescending { it.first.length }
         val queue = mutableListOf<AslAnimationAsset>()
         val unsupported = mutableListOf<String>()
         val spelled = mutableListOf<String>()
@@ -78,6 +83,15 @@ class AslPhrasePlanner(
             // Text rules stop where a name is forced to be spelled ("my name is Hope").
             val ruled = rules != null && (forceSpellingFromToken == null || tokenIndex < forceSpellingFromToken)
             val head = remaining.substringBefore(' ')
+            val phrase = if (!ruled) null else phrases.firstOrNull { (form, _) ->
+                (remaining == form || remaining.startsWith("$form ")) &&
+                    (forceSpellingFromToken == null || tokenIndex + form.split(' ').size <= forceSpellingFromToken) }
+            if (phrase != null) {
+                queue += phrase.second.signIds.map(byId::getValue)
+                remaining = consume(remaining, phrase.first.length)
+                tokenIndex += phrase.first.split(' ').size
+                continue
+            }
             if (ruled && rules!!.isQuestionAuxiliary(head, remaining.split(' ').getOrNull(1))) {
                 remaining = consume(remaining, head.length)
                 tokenIndex++
@@ -116,6 +130,15 @@ class AslPhrasePlanner(
         // Input made only of dropped words ("the"): spell it rather than play nothing.
         if (rules != null && queue.isEmpty() && unsupported.isEmpty() && normalized.isNotEmpty())
             return planDictionarySequence(input, forceSpellingFromToken, rules = null)
+        // Phase 5b: a yes/no question ends on the copy of its last sign with raised brows, when there is one.
+        if (rules != null && queue.isNotEmpty() && queue.last().type == AslAnimationAsset.Type.WORD) {
+            val analysis = AslInputAnalysis.analyze(input, normalizer)
+            if (analysis.isQuestion && analysis.intent != AslInputAnalysis.Intent.WH_QUESTION &&
+                normalized.split(' ').none { it in WH_WORDS }) {
+                byId["${queue.last().id}_q"]?.takeIf { AslAvatarVocabV4.YES_NO_QUESTION in it.metadata.embeddedNonManualMarkers }
+                    ?.let { queue[queue.size - 1] = it }
+            }
+        }
         if (queue.size > 256) return TextToAslPlan(input, normalized, emptyList(), unsupported,
             TextToAslPlan.Mode.BLOCKED_MEANING, translationNotice = "Input too long; use shorter word groups")
         return TextToAslPlan(input, normalized, queue, unsupported,
@@ -138,6 +161,10 @@ class AslPhrasePlanner(
             .substring(minOf(count, text.length))
             .trim()
             .replace(Regex("^\\s+"), "")
+    }
+
+    private companion object {
+        val WH_WORDS = setOf("what", "where", "when", "why", "who", "whose", "which", "how")
     }
 
     private data class Match(

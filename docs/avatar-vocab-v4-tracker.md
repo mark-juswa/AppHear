@@ -187,3 +187,51 @@ sentence ("can you help me with my homework" -> ... HELP-ME ...). Columns as pha
 | I-ASK-YOU | ask you, i ask you, let me ask you | [ref](https://www.lifeprint.com/asl101/pages-signs/a/ask.htm) | neutral | 0 | 0 | 22 | 19.3 | 7 | 7 | 1.9 | Index to X moving out toward the other person. |
 
 Not authored: TELL-ME, WASH-HANDS (Lifeprint images / video only).
+
+## Phase 5b (2026-11-29): yes/no-question copies (17 derived)
+
+Approved clip + `yn` marker (brows up, eyes wider, head 4 deg forward); hands byte-identical (shared accessors).
+Hand depth = deepest hand point inside the body / face, approved clip -> copy (refused above +3 mm or 10 mm).
+Rocketbox M: the same copy from its own clip, brow weights scaled per shape (face gain 1.5-3x).
+
+| Copy | Base clip | Hand depth mm (Original) | Rocketbox M | Notes for review |
+|---|---|---|---|---|
+| YOU? | SIGN_YOU_HUMAN_RETARGETED_PREVIEW_V3 | 0 -> 0 | yes, 0 -> 0 | |
+| UNDERSTAND? | SIGN_UNDERSTAND_HUMAN_AUTHORED_PREVIEW_V3 | 1.8 -> 3.6 | yes, 0 -> 7.2 | hand at the forehead: look at the lean |
+| FINISH? | SIGN_FINISH_HUMAN_AUTHORED_PREVIEW_V3 | 0 -> 0 | yes | |
+| READY? | SIGN_READY_V3 | 0 -> 0 | yes | |
+| OK? | SIGN_OK | 0 -> 0 | no (no OK clip on that signer) | |
+| HELP? | SIGN_HELP_V3 | 0 -> 0 | yes | |
+| AGAIN? | SIGN_AGAIN_HUMAN_RETARGETED_PREVIEW_V3 | 0 -> 0 | yes | |
+| RIGHT? | SIGN_RIGHT_V3 | 0 -> 0 | yes | |
+| QUESTION? | SIGN_QUESTION_V4 | 0 -> 0 | yes | |
+| HUNGRY? | SIGN_HUNGRY_HUMAN_AUTHORED_PREVIEW_V3 | 1.0 -> 1.0 | yes, 0.5 -> 0.5 | |
+| TIRED? | SIGN_TIRED_HUMAN_AUTHORED_PREVIEW_V3 | 0 -> 0 | yes | tired face + question brows |
+| EAT? | SIGN_EAT_V3 | 0 -> 2.5 | yes, 0 -> 0 | hand at the mouth |
+| HERE? | SIGN_HERE_HUMAN_RETARGETED_PREVIEW_V3 | 0 -> 0 | yes | |
+| HARD? | SIGN_HARD_V3 | 0 -> 0 | yes | |
+| WATER? | SIGN_WATER_V3 | 0.6 -> 6.5 | yes, 0.9 -> 4.8 | index at the chin: look at the lean |
+| BOOK? | SIGN_BOOK_V3 | 0 -> 0 | yes | |
+| STUDENT? | SIGN_STUDENT_V3 | 0 -> 0 | yes | |
+
+## Phase 6 (2026-11-29): everyday / school words (9 new signs)
+
+Built on approved-p3h with phases 4, 5a, 5b unchanged in content -> build-p6 sha eed795bb0d46. Gate: 9 PASS on the
+Original, 9 PASS on Rocketbox M (last column). Model-viewer: 0 errors, 0 warnings on both. Columns as phase 2 (Hand mm
+= hand-to-hand contact).
+
+| Gloss | English forms | Reference | Face | Hand mm | Bend | Flip | Elbow cm | Forearm cm | s | Rocketbox M |
+|---|---|---|---|---|---|---|---|---|---|---|
+| UP | up | [ref](https://www.lifeprint.com/asl101/pages-signs/u/up.htm) | neutral | 0 | 22 | 19.6 | 7 | 7 | 1.7 | PASS (bend 22, elbow 8 cm) |
+| DOWN | down | [ref](https://www.lifeprint.com/asl101/pages-signs/d/down.htm) | neutral | 0 | 34 | 11.4 | 9 | 11 | 1.6 | PASS (bend 30, elbow 9 cm) |
+| MAJOR | major, majors, majoring, majored | [ref](https://www.lifeprint.com/asl101/pages-signs/m/major.htm) | neutral | 0 | 19 | 12.1 | 7 | 7 | 1.8 | PASS (bend 20, elbow 7 cm) |
+| MATH | math, maths, mathematics | [ref](https://www.lifeprint.com/asl101/pages-signs/m/math.htm) | neutral | 0 | 30 | 14.0 | 6 | 5 | 2.0 | PASS (bend 26, elbow 7 cm) |
+| RIDE | ride, rides, riding, rode | [ref](https://www.lifeprint.com/asl101/pages-signs/r/ride.htm) | neutral | 0 | 52 | 12.9 | 6 | 8 | 2.0 | PASS (bend 42, elbow 6 cm) |
+| TWENTY | twenty | [ref](https://www.lifeprint.com/asl101/pages-signs/n/numbers11-20.htm) | neutral | 0 | 22 | 19.3 | 9 | 9 | 1.8 | PASS (bend 22, elbow 9 cm) |
+| ONLY | just, only | [ref](https://www.lifeprint.com/asl101/pages-signs/j/just.htm) | neutral | 0 | 44 | 21.3 | 5 | 8 | 1.8 | PASS (bend 39, elbow 6 cm) |
+| NURSE | nurse, nurses | [ref](https://www.lifeprint.com/asl101/pages-signs/n/nurse.htm) | neutral | 18 | 36 | 13.2 | 7 | 8 | 1.9 | PASS (bend 32, elbow 7 cm) |
+| PRINCIPAL | principal, principals | [ref](https://www.lifeprint.com/asl101/pages-signs/p/principal.htm) | neutral | 0 | 31 | 15.1 | 5 | 5 | 2.1 | PASS (bend 30, elbow 7 cm) |
+
+Reworked: MAJOR, RIDE (elbows in the waist: hands moved off the midline and forward), NURSE (contact angle through
+`feasible`), TWENTY (G hand pointing forward read as pointing at someone: L hand held up), ONLY (index in front of
+the face: lower and to the side), DOWN (pointed forward more than down). Deferred: REVIEW (three rounds).
