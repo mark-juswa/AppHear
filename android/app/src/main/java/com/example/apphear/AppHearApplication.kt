@@ -21,6 +21,7 @@ class AppHearApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        com.example.apphear.data.profile.AccountServices.restoreAtStart(this) // no-op unless accounts are on
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityStarted(activity: Activity) {
                 mainHandler.removeCallbacks(clearBackgroundSession)

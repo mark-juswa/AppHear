@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings v2 (flag settingsV2): grouped Profile settings with shorter names. -->
+<resources>
+    <string name="settings_v2_heading">Settings</string>
+
+    <string name="settings_v2_group_signing">Signing</string>
+    <string name="settings_v2_group_recognition">Recognition</string>
+    <string name="settings_v2_group_devices">Two devices</string>
+    <string name="settings_v2_group_voice">Voice</string>
+    <string name="settings_v2_group_about">About</string>
+    <string name="settings_v2_group_developer">Developer</string>
+
+    <string name="settings_v2_signer_title">Signer</string>
+    <string name="settings_v2_signer_body">Who signs your text. Signs a signer does not have are fingerspelled.</string>
+
+    <string name="settings_v2_mode_title">Sign mode</string>
+    <string name="settings_v2_mode_body">Starting mode. You can also switch on the camera screen.</string>
+
+    <string name="settings_v2_connect_body">Show a code so another phone sees your text and signing.</string>
+    <string name="settings_v2_offline_title">Phone-to-phone only</string>
+    <string name="settings_v2_offline_body">Connect over Bluetooth and Wi-Fi Direct, never the internet.</string>
+    <string name="settings_v2_name_title">Display name</string>
+    <string name="settings_v2_name_body">Shown on the other phone. Uses your account name when signed in.</string>
+
+    <string name="settings_v2_voice_title">Voice</string>
+    <string name="settings_v2_voice_body">Reads signed text aloud.</string>
+    <string name="settings_v2_voice_cloud">ElevenLabs</string>
+    <string name="settings_v2_voice_android">Android voice</string>
+    <string name="settings_v2_speech_title">Speech input</string>
+    <string name="settings_v2_speech_body">Talk instead of typing in Text-to-ASL.</string>
+    <string name="settings_v2_speech_available">Available</string>
+    <string name="settings_v2_speech_unavailable">Not on this phone</string>
+
+    <string name="settings_v2_about_title">AppHear</string>
+    <string name="settings_v2_about_body">Camera and sign recognition stay on this phone.</string>
+    <string name="settings_v2_about_value">On-device</string>
+
+    <string name="settings_v2_engine_title">Recognition engine</string>
+    <string name="settings_v2_engine_body">Reopen ASL Recognition after changing it.</string>
+    <string name="settings_v2_demo_body">Scenarios button on the camera screen. Tap here for options.</string>
+</resources>

@@ -5892,3 +5892,7 @@ signs_v4_p7.py from HandSpeak's written descriptions (Lifeprint images only): ME
 ## Baseline: avatar vocabulary v4 phases 0-7 + Rocketbox M approved - 2026-11-29
 
 User approved phases 4-7 on both signers. approved-p7 (sha a2f055e3a544) is BASE_GLB; 26 authored signs frozen; signer GLB copied to I:/AppHear-SecondSigner/approved-p7. Branch baseline/avatar-v4-2026-11-29, tag avatar-baseline-2026-11-29; record docs/baseline-2026-11-29-avatar.md.
+
+## Settings tidy-up + login / sign-up restored (flags settingsV2, profileAccounts) - 2026-11-29
+
+Login / sign-up were never deleted: the 2026-09-28 Supabase account flow sat behind `-PprofileAccounts=true`, which the Live Lab flags never set (and the builds had no Supabase keys). `settingsV2` (new, default off): Profile settings grouped (Signing / Recognition / Two devices / Voice / About / Developer), dead "Text-to-ASL character" and duplicate "Account Sync" rows removed, Privacy folded into About, shorter names, guest card without empty profile fields. `profileAccounts` now also needs a configured backend; remembered session restored at app start. No recognition, avatar or two-device change. Details: docs/settings-auth-2026-11-29.md.

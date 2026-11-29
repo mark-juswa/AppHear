@@ -12,6 +12,9 @@ android {
         .map { it.equals("true", ignoreCase = true) }.getOrElse(false)
     val profileAccounts = providers.gradleProperty("profileAccounts")
         .map { it.equals("true", ignoreCase = true) }.getOrElse(false)
+    // Settings page tidy-up (grouped rows, shorter names, dead rows removed). Default off = the page as before.
+    val settingsV2 = providers.gradleProperty("settingsV2")
+        .map { it.equals("true", ignoreCase = true) }.getOrElse(false)
     val aslAssetPilot = providers.gradleProperty("aslAssetPilot")
         .map { it.equals("true", ignoreCase = true) }
         .getOrElse(false)
@@ -348,6 +351,7 @@ android {
             buildConfigField("boolean", "FINGERSPELL_FIXES", (fingerspellDebug && fingerspellContinuous && fingerspellLive && fingerspellPrecise && fingerspellFixes).toString())
             buildConfigField("boolean", "FINGERSPELL_EXPERIMENT_ENABLED", fingerspellDebug.toString())
             buildConfigField("boolean", "PROFILE_ACCOUNTS_ENABLED", profileAccounts.toString())
+            buildConfigField("boolean", "SETTINGS_V2_ENABLED", settingsV2.toString())
             buildConfigField("boolean", "ASL_ASSET_PILOT_ENABLED", aslAssetPilot.toString())
             buildConfigField("boolean", "ASL_SHARED_CHARACTER_ENABLED", aslSharedCharacter.toString())
             buildConfigField("boolean", "ASL_MORE_WORDS_ENABLED", aslMoreWords.toString())
@@ -423,6 +427,7 @@ android {
             buildConfigField("boolean", "FINGERSPELL_FIXES", "false")
             buildConfigField("boolean", "FINGERSPELL_EXPERIMENT_ENABLED", "false")
             buildConfigField("boolean", "PROFILE_ACCOUNTS_ENABLED", "false")
+            buildConfigField("boolean", "SETTINGS_V2_ENABLED", "false")
             buildConfigField("boolean", "ASL_ASSET_PILOT_ENABLED", "false")
             buildConfigField("boolean", "ASL_SHARED_CHARACTER_ENABLED", "false")
             buildConfigField("boolean", "ASL_MORE_WORDS_ENABLED", "false")

@@ -176,6 +176,10 @@ class ProfileAccountContent(private val fragment: Fragment) {
             b.inputProfileUsername.setText(profile?.username.orEmpty())
             b.inputProfileEmail.setText(profile?.email.orEmpty())
         }
+        if (com.example.apphear.BuildConfig.SETTINGS_V2_ENABLED) {
+            // settingsV2: a guest card shows no empty profile fields; they appear once signed in.
+            listOf(b.inputFullName, b.inputProfileUsername, b.inputProfileEmail).forEach { it.isVisible = signedIn }
+        }
         if (editing && signedIn) b.tvProfileStatus.setText(R.string.profile_account_edit_hint)
         b.profileLogoutButton.isVisible = signedIn
         if (profile == null || (selectedAvatar == null && profile.avatarUrl.isEmpty())) {
