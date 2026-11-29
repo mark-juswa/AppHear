@@ -170,3 +170,63 @@ Candidate: Rocketbox `Female_Adult_03` (MIT; black hair, Southeast-Asian face), 
 in the body texture (hand contrast; bracelets and the shoulder tattoo painted out), optionally a warmer skin tone,
 then the pilot set again. Alternatives if the look is not close enough: Rocketbox `Medical_Female_01` (warmer skin,
 white scrubs to recolour) or `Sports_Female_02`.
+
+## Full transfer (Rocketbox M, 2026-11-29)
+
+The user's rule: **extra signers are added, never a replacement.** The Original stays the default and unchanged
+(its GLB, sign files and approved clips were only read).
+
+### Library
+
+`tools/avatar_second_signer/library.py` builds every clip the Original plays (its catalog in the build under review,
+`build-p5`: 26 letters, 6 WH words, 210 v3 fixes, 108 v4 words incl. phase 4 / 5a, 23 older v1 words; 374 clips).
+
+| Way | Clips | How |
+|---|---|---|
+| authored | 241 (v4 108, v3 128, WH 5) | keys re-solved on the new body (signer_profile), the vocabulary gate per sign; signs whose hands touch are built twice (touching hands warped as a pair / each on its own) and the better clip kept |
+| rotation | 133 (cleaned v3 captures, letters, v1 words, 1 WH) | the Original's shipped clip, rotations copied, hand paths re-aimed through the body warp, captured-clip finishing, the gate's metric checks |
+
+Verdict per clip: v4 signs pass the gate as the vocabulary build requires. Older signs that were approved before the
+gate existed (v3, v1, letters, WH, phase-1 v4 without gate values) may not be worse than the Original's own clip on
+that check (+10 %; heights compared after the body warp, 3 cm). The Original's own values were measured in an
+isolated cache (`I:/AppHear-SecondSigner/orig_check`). Exceptions are listed with a reason (`library.EXCEPTIONS`:
+letter P, 0.4 deg over the wrist-bend limit; the alphabet must be complete). Per-signer key overrides with reasons
+are in `signer_profile.OVERRIDES` (ANGRY: hands 5 cm further apart on this wider body).
+
+**Result: 354 of 374 clips (95 %)**: all 26 letters, all 6 WH words, 107 / 108 v4, 194 / 210 v3, 20 / 23 v1, idle.
+Refused (the app fingerspells them with Rocketbox M): PAGE (v4: hands 56 mm apart where they touch); v3 BAG, BED,
+BOSS, FROM, GIVE, HUSBAND, KNOW, LOVE, NEIGHBOR, SICK, SLEEP, SURE, THANKS, TIME, WANT, WELCOME (elbows nearer the
+broader waist than on the Original, hands lower, or contacts off); v1 FEEL, OK, DIVORCE. Details per clip:
+`android/app/src/avatarSigners/assets/asl_animations/signers/rb_m/signer-rb_m.json` (`refused`) and
+`I:/AppHear-SecondSigner/rb_m/work/lib/results*.jsonl`.
+
+Size: **18.2 MB** GLB (body 6.2 MB + 354 clips): textures JPEG / PNG (T1), no translation / scale channels, rotation keys
+thinned to 0.25 deg (`library.reduce_keys`). The Original's GLB is 111 MB.
+
+Audit tool (model-viewer, measured body scale): **354 clips, 0 errors, 0 warnings.**
+
+### App (flag `avatarSigners`, needs `avatarVocabV4`)
+
+- Settings: a "Text-to-ASL signer" row (Original (default) / Rocketbox M (preview)); shown only when a signer's files
+  are in the build. Unset / unknown / flag off = the Original.
+- `AndroidAssetAslCatalogLoader`: after the v2 / v3 / v4 catalog is built, `AslSigners.apply` moves every asset of the
+  Original's GLB to the chosen signer's GLB by animation name (durations from the signer manifest), drops the signs
+  the signer lacks (so the planner fingerspells them with the same signer), and gives signer assets no fallback, so
+  playback never switches back to the Original mid-sentence. All 26 letters and the idle pose are required; any
+  mismatch (manifest, sha256, letters) keeps the Original catalog (logged). Text-to-ASL and the conversation reply
+  avatar use the same loader; both preload the chosen signer's GLB. The two-device web receiver is not changed.
+- Files: `domain/texttoasl/AslSigners.kt`, `data/settings/AslSignerSettings.kt`, `ui/settings/SettingsContent.kt`,
+  layouts / strings, `AslSignersTest` (5 tests).
+- Build: `python -I tools/avatar_second_signer/library.py glb android/app/src/avatarSigners/assets/asl_animations/signers/rb_m`
+  (git-ignored output), then Gradle with `-PavatarSignsV2=true -PavatarWordsV3=true -PavatarVocabV4=true -PavatarSigners=true`.
+  Unit tests: 558, 0 failures, 8 skipped (`I:/AppHear-SecondSigner/build-lab.ps1`). APK (no keys, not installed):
+  `I:/AppHear-SecondSigner/apks/apphear-signers-rbm-nokeys.apk`.
+
+### Still to do
+
+- Phone check on the Xiaomi (frame rate, loading time, switching signer) and the user's review of the Rocketbox M
+  clips (all unreviewed; the audit tool's data dir `I:/AppHear-SecondSigner/audit` has every clip).
+- Rework of the 20 refused clips, common words first (THANKS, WANT, WELCOME, KNOW, TIME, LOVE, SLEEP): per-signer
+  overrides like ANGRY's.
+- New vocabulary phases: build each new sign for both signers (`library.py` picks up new manifest entries).
+- The Filipina-looking signer (below): same pipeline, a third choice in the same Settings row.

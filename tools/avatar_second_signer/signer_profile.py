@@ -33,9 +33,11 @@ TORSO = ('neck', 'chest', 'chestR', 'chestL', 'stomach')
 OVERRIDES = {
     'rb_m': {
         # pilot 2026-11-29: claw hands at the stomach pinned the elbows 4.2 cm from the wider suit-jacket waist
-        'angry': {'shift': (0.0, 0.0, 0.025)},
+        # (2.7 cm with the hands 2.5 cm further forward; 4.7 cm with them 3 cm further apart): 5 cm apart
+        'angry': {'spread': 0.05},
     },
 }
+PAIR_SCALE = 1.0   # touching hands keep their authored offset (hand-size scaling pulled them into each other)
 ANCHOR_JOINTS = ('Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head', 'HeadTop_End', 'RightShoulder',
                  'LeftShoulder', 'RightArm', 'LeftArm', 'RightEye', 'LeftEye')
 
@@ -84,6 +86,7 @@ class Profile:
         from render import Mesh
         from sigmesh import MultiMesh
         self.name, self.work, self.glb = name, work, glb
+        self.pair = True   # touching hands warped as a pair (library.py tries both and keeps the better clip)
         self.g, self.b = load_glb(glb)
         self.rig = Rig(self.g, self.b)
         self.mesh = MultiMesh(self.g, self.b)
@@ -184,19 +187,23 @@ class Profile:
 
     # ------------------------------------------------------------ toolkit hooks
     def warp_sign(self, sgn):
-        from signkit import H
-        out = copy.copy(sgn)
+        """Every key position through the body warp. Hands that touch each other at a key (< 8 cm apart) move as a
+        pair: their midpoint is warped and their offset kept (scaled by hand size), so a contact stays a contact on
+        a wider body."""
         keys = []
         for (t, Rk, Lk, ease, head) in sgn.keys:
-            hs = []
-            for h in (Rk, Lk):
-                if h is None:
-                    hs.append(None)
-                    continue
-                h2 = copy.copy(h)
-                h2.at = self.P(h.at)
-                hs.append(h2)
+            hs = [copy.copy(h) if h is not None else None for h in (Rk, Lk)]
+            if hs[0] is not None and hs[1] is not None and                     np.linalg.norm(np.asarray(Rk.at) - np.asarray(Lk.at)) < 0.08:
+                mid = (np.asarray(Rk.at) + np.asarray(Lk.at)) / 2
+                m2 = self.P(mid)
+                hs[0].at = m2 + (np.asarray(Rk.at) - mid) * PAIR_SCALE
+                hs[1].at = m2 + (np.asarray(Lk.at) - mid) * PAIR_SCALE
+            else:
+                for h, h0 in zip(hs, (Rk, Lk)):
+                    if h is not None:
+                        h.at = self.P(h0.at)
             keys.append((t, hs[0], hs[1], ease, head))
+        out = copy.copy(sgn)
         out.keys = keys
         return out
 
@@ -207,10 +214,10 @@ class Profile:
         keys = []
         for (t, Rk, Lk, ease, head) in sgn.keys:
             hs = []
-            for h in (Rk, Lk):
-                if h is not None and 'shift' in o:
+            for h, sx in ((Rk, -1.0), (Lk, 1.0)):
+                if h is not None and ('shift' in o or 'spread' in o):
                     h = copy.copy(h)
-                    h.at = np.asarray(h.at) + np.asarray(o['shift'])
+                    h.at = np.asarray(h.at) + np.asarray(o.get('shift', (0, 0, 0))) +                         np.array([sx * o.get('spread', 0.0), 0, 0])
                 hs.append(h)
             keys.append((t, hs[0], hs[1], ease, head))
         out = copy.copy(sgn)
@@ -259,7 +266,15 @@ class Profile:
                 self.rig, self.mesh = prof.rig, prof.mesh
                 self.kit = ScaledKit(self.rig)
                 self.by_anim = {a: w for w, (a, _) in WS.SIGNS.items()}
-                self.version = f'{prof.name}-{prof.glb_sha}-{WV.code_version()}-{_own_version()}'
+                self.base_version = f'{prof.name}-{prof.glb_sha}-{WV.code_version()}-{_own_version()}'
+
+            @property
+            def version(self):
+                return f'{self.base_version}-pair{int(prof.pair)}'
+
+            @version.setter
+            def version(self, v):
+                pass
 
             def cached(self, word, cache=None):
                 return super().cached(word, V.CACHE)

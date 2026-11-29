@@ -35,6 +35,12 @@ LIB = os.path.join(pilot.WORK, 'lib')
 ROT_CHECKS = ('bend_deg', 'flip_deg', 'twist_deg', 'shake_mm', 'elbow_high_m', 'push_mm', 'body_in_mm',
               'audit_pen_body_mm', 'arm_elbow_m', 'arm_forearm_m', 'wrist_low_m')
 LOWER_IS_BAD = ('arm_elbow_m', 'arm_forearm_m', 'wrist_low_m')
+# Accepted misses, each with its reason (like vocab_v4.GATE_EXCEPTIONS). The alphabet must be complete for a signer.
+EXCEPTIONS = {
+    'rb_m': {
+        'SIGN_LETTER_P_V2': {'bend_deg': 'P points down; 55.4 deg on this body, 0.4 over the 55 deg limit (Original 49)'},
+    },
+}
 
 
 def live_clips():
@@ -48,11 +54,11 @@ def live_clips():
     sp = json.load(open(OW + 'fingerspelling-avatar.json', encoding='utf-8'))
     out = {}
 
-    def put(anim, group, source=None, pending=False):
+    def put(anim, group, source=None, pending=False, pregate=False):
         src = source or anim
         word = by_anim.get(src)
         out[anim] = {'anim': anim, 'group': group, 'kind': 'authored' if word else 'rotation', 'word': word,
-                     'pending': pending}
+                     'pending': pending, 'pregate': pregate}
     for l in man['letters']:
         put(l['animationName'], 'letter')
     for w in man['words']:
@@ -62,7 +68,8 @@ def live_clips():
         fixed.add(f['fallbackAnimationName'])
         put(f['animationName'], 'v3', f['fallbackAnimationName'] if f['method'] == 'authored' else f['animationName'])
     for w in man['wordsV4']:
-        put(w['animationName'], 'v4', pending=w['animationName'] not in approved_v4)
+        # phase-1 signs approved before the gate existed carry no gate values: judged like the older signs
+        put(w['animationName'], 'v4', pending=w['animationName'] not in approved_v4, pregate='gate' not in w)
     v2w = {w['fallbackAnimationName'] for w in man['words']}
     for m in res['animations']:
         if m['animationName'] not in fixed and m['animationName'] not in v2w:
@@ -100,29 +107,53 @@ def _save(anim, t, Q, W):
                         names=json.dumps(names), W=W if W is not None else np.zeros(0))
 
 
-def build_authored(prof, b, clips):
+def _gate_once(prof, b, c):
     import vocab_v4 as V
+    fails, vals = V.gate(b, c['word'])
+    t, Q, W, info = b.finished(c['word'])
+    vals['audit_pen_body_mm'] = round(pilot.audit_pen_body(b.rig, Q, len(t), prof.audit_k['torso'],
+                                                           prof.audit_k['head']) * 1000, 1)
+    fails = [f for f in fails if f[0] != 'audit_pen_mm' and (f[0] != 'face_decision' or c['group'] == 'v4')]
+    if vals['audit_pen_body_mm'] > V.GATE['audit_pen_mm']:
+        fails.append(('audit_pen_body_mm', vals['audit_pen_body_mm'], V.GATE['audit_pen_mm']))
+    return fails, vals, (t, Q, W)
+
+
+def _touching(word):
+    import wordsigns as WS
+    S = WS.SIGNS[word][1]()
+    return any(k[1] is not None and k[2] is not None and
+               np.linalg.norm(np.asarray(k[1].at) - np.asarray(k[2].at)) < 0.08 for k in S.keys)
+
+
+def build_authored(prof, b, clips):
+    """Gate per sign. Signs whose hands touch are built twice (touching hands warped as a pair / each hand on its
+    own) and the better clip is kept: the one that passes, else fewer failed checks, else the smaller hand-contact
+    miss."""
     done = _done()
     for c in clips:
         if c['anim'] in done:
             continue
         t0 = time.time()
         try:
-            fails, vals = V.gate(b, c['word'])
-            t, Q, W, info = b.finished(c['word'])
+            modes = (True, False) if _touching(c['word']) else (True,)
+            tries = []
+            for mode in modes:
+                prof.pair = mode
+                fails, vals, clip = _gate_once(prof, b, c)
+                tries.append((len(fails), vals.get('hand_contact_mm', 0), mode, fails, vals, clip))
+            tries.sort(key=lambda x: (x[0], x[1]))
+            _, _, mode, fails, vals, (t, Q, W) = tries[0]
+            prof.pair = True
         except Exception as e:  # noqa: BLE001  report and go on
+            prof.pair = True
             _record(dict(c, ok=False, fails=[['error', repr(e)]]))
             print(c['anim'], 'ERROR', repr(e), flush=True)
             continue
-        vals['audit_pen_body_mm'] = round(pilot.audit_pen_body(b.rig, Q, len(t), prof.audit_k['torso'],
-                                                               prof.audit_k['head']) * 1000, 1)
-        fails = [f for f in fails if f[0] != 'audit_pen_mm' and (f[0] != 'face_decision' or c['group'] == 'v4')]
-        if vals['audit_pen_body_mm'] > V.GATE['audit_pen_mm']:
-            fails.append(('audit_pen_body_mm', vals['audit_pen_body_mm'], V.GATE['audit_pen_mm']))
         _save(c['anim'], t, Q, W)
-        _record(dict(c, ok=not fails, fails=[list(map(str, f)) for f in fails], values=vals,
+        _record(dict(c, ok=not fails, fails=[list(map(str, f)) for f in fails], values=vals, pairWarp=mode,
                      durationMs=int(round(float(t[-1]) * 1000)), sec=round(time.time() - t0, 1)))
-        print(c['anim'], 'PASS' if not fails else f'FAIL {fails}', f'{time.time() - t0:.0f}s', flush=True)
+        print(c['anim'], 'PASS' if not fails else f'FAIL {fails}', f'pair={mode}', f'{time.time() - t0:.0f}s', flush=True)
 
 
 class _Body:
@@ -234,7 +265,7 @@ def original_gate():
     have = {r['anim'] for r in _read('original-gate.jsonl')}
     b = V.V4Builder()
     for c in live_clips():
-        if c['kind'] != 'authored' or c['group'] == 'v4' or c['anim'] in have:
+        if c['kind'] != 'authored' or (c['group'] == 'v4' and not c['pregate']) or c['anim'] in have:
             continue
         try:
             fails, vals = V.gate(b, c['word'])
@@ -245,18 +276,24 @@ def original_gate():
         print(c['anim'], 'done', flush=True)
 
 
-def verdict(r, orig):
+def verdict(r, orig, warp_y=lambda y: y):
     """(ok, fails) of a built clip. v4: the gate as built. Older approved signs: a check the Original's own clip
     already misses may reach the Original's value (+10 %), not more (the vocabulary build froze them the same way)."""
-    if r['group'] == 'v4' or not r.get('values'):
-        return r['ok'], r['fails']
+    exc = EXCEPTIONS.get(pilot.NAME, {}).get(r['anim'], {})
+    if (r['group'] == 'v4' and not r.get('pregate')) or not r.get('values'):
+        out = [f for f in r['fails'] if f[0] not in exc]
+        return not out, out
     o = r.get('original') or orig.get(r['anim'], {})
     out = []
     for k, v, lim in r['fails']:
+        if k in exc:
+            continue
         if k in ('error', 'missing'):
             out.append([k, v, lim])
             continue
         ov = o.get(k) if k != 'audit_pen_body_mm' else o.get('audit_pen_mm')
+        if k == 'wrist_low_m' and isinstance(ov, (int, float)):
+            ov = warp_y(ov)   # a height on her body -> the same place on this body
         try:
             v = float(v)
         except (TypeError, ValueError):
@@ -264,7 +301,9 @@ def verdict(r, orig):
             continue
         if ov is None or isinstance(ov, str):
             out.append([k, v, lim])
-        elif k in LOWER_IS_BAD and v >= ov - 0.1 * abs(ov) - 0.005:
+        elif k == 'wrist_low_m' and v >= ov - 0.03:      # heights: 3 cm, not 10 %
+            continue
+        elif k in LOWER_IS_BAD and k != 'wrist_low_m' and v >= ov - 0.1 * abs(ov) - 0.005:
             continue
         elif k not in LOWER_IS_BAD and v <= ov * 1.1 + 0.5:
             continue
@@ -339,16 +378,20 @@ def glb(out_dir):
     mesh_node = rig.index['Wolf3D_Avatar']
     res = _done()
     orig = {r['anim']: r['values'] for r in _read('original-gate.jsonl')}
+    import signer_profile as SP
+    prof = SP.Profile(pilot.GLB, pilot.NAME, pilot.WORK)
+    warp_y = lambda y: float(prof.P([-0.10, y, 0.30])[1])  # noqa: E731
     clips, refused = [], []
     for c in live_clips():
         r = res.get(c['anim'])
         if c['anim'] == 'SIGN_RELAXED_NEUTRAL':
             clips.append({'animationName': c['anim'], 'durationMs': 1000, 'method': 'neutral', 'group': 'idle'})
             continue
-        ok, fails = verdict(r, orig) if r else (False, [['missing', 'not built']])
+        ok, fails = verdict(r, orig, warp_y) if r else (False, [['missing', 'not built']])
         if not ok:
             refused.append({'animationName': c['anim'], 'group': c['group'], 'fails': fails})
             continue
+        exc = EXCEPTIONS.get(pilot.NAME, {}).get(c['anim'])
         z = np.load(os.path.join(LIB, f"{c['anim']}.npz"))
         names = json.loads(str(z['names']))
         t = z['t']
@@ -356,7 +399,8 @@ def glb(out_dir):
         W = z['W'] if z['W'].size else None
         add_compact(app, rig, c['anim'], t, Q, W, mesh_node if W is not None else None)
         clips.append({'animationName': c['anim'], 'durationMs': int(round(float(t[-1]) * 1000)),
-                      'method': c['kind'], 'group': c['group'], 'pendingReview': c['pending']})
+                      'method': c['kind'], 'group': c['group'], 'pendingReview': c['pending'],
+                      **({'gateExceptions': exc} if exc else {})})
     clips.append({'animationName': 'SIGN_RELAXED_NEUTRAL', 'durationMs': 1000, 'method': 'neutral', 'group': 'idle'})
     data = app.glb()
     os.makedirs(out_dir, exist_ok=True)
