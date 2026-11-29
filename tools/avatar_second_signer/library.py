@@ -30,7 +30,7 @@ import pilot  # noqa: E402  (GLB / NAME / WORK / REVIEW and the shared helpers)
 
 OW = 'android/app/src/aslOriginalWords/assets/asl_animations/original_words_v1/'
 APPROVED_JSON = os.environ.get('ORIGINAL_APPROVED_JSON',
-                               'I:/AppHear-AvatarVocabV4/approved-p3/fingerspelling-avatar-v2.json')
+                               'I:/AppHear-AvatarVocabV4/approved-p7/fingerspelling-avatar-v2.json')
 LIB = os.path.join(pilot.WORK, 'lib')
 ROT_CHECKS = ('bend_deg', 'flip_deg', 'twist_deg', 'shake_mm', 'elbow_high_m', 'push_mm', 'body_in_mm',
               'audit_pen_body_mm', 'arm_elbow_m', 'arm_forearm_m', 'wrist_low_m')

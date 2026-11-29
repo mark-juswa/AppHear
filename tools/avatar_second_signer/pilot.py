@@ -23,7 +23,7 @@ sys.path.insert(0, HERE)
 GLB = os.environ.get('SIGNER_GLB', 'I:/AppHear-SecondSigner/rb_m/signer_rb_m.glb')
 NAME = os.environ.get('SIGNER_NAME', 'rb_m')
 WORK = os.environ.get('SIGNER_WORK', 'I:/AppHear-SecondSigner/rb_m/work')
-REVIEW = os.environ.get('ORIGINAL_REVIEW_GLB', 'I:/AppHear-AvatarVocabV4/build-p5/fingerspelling-avatar-v2.glb')
+REVIEW = os.environ.get('ORIGINAL_REVIEW_GLB', 'I:/AppHear-AvatarVocabV4/approved-p7/fingerspelling-avatar-v2.glb')
 PILOT = ['answer', 'quiet', 'patient', 'help', 'share', 'full', 'three', 'seven', 'angry', 'hurt', 'nervous', 'what']
 ROT = ['SIGN_DRINK_V3', 'SIGN_BOOK_V3']
 

@@ -5888,3 +5888,7 @@ Second-signer branch merged (fast-forward, user OK). Base approved-p3h (approved
 ## Avatar vocabulary v4 phase 7 + gate fix (hand contacts on the posed clip) - 2026-11-29
 
 signs_v4_p7.py from HandSpeak's written descriptions (Lifeprint images only): MEETING, REQUIRE, OUT, HOLD, DUE (+deadline). Gate: hand-hand contacts now measured fingertip-to-posed-hand on the shipped clip (vocab_v4.hand_contact_rel), palm contacts counted; all 26 unreviewed signs re-gated: SHOW-ME reworked, NURSE removed, PEN deferred. Build-p7 sha a2f055e3a544 (1200 approved identical); Rocketbox M 5/5 + SHOW-ME override; model-viewer 0/0 both (phases 4-7). Awaiting user review of phases 4-7.
+
+## Baseline: avatar vocabulary v4 phases 0-7 + Rocketbox M approved - 2026-11-29
+
+User approved phases 4-7 on both signers. approved-p7 (sha a2f055e3a544) is BASE_GLB; 26 authored signs frozen; signer GLB copied to I:/AppHear-SecondSigner/approved-p7. Branch baseline/avatar-v4-2026-11-29, tag avatar-baseline-2026-11-29; record docs/baseline-2026-11-29-avatar.md.

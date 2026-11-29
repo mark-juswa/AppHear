@@ -1,0 +1,36 @@
+# Baseline 2026-11-29: 3D signers + vocabulary v4 (approved)
+
+The recovery point for all further avatar / Text-to-ASL work. The user approved phases 4-7 on both signers on
+2026-11-29. Git: branch `baseline/avatar-v4-2026-11-29` and tag `avatar-baseline-2026-11-29` (the commit that adds
+this file; the working branch `claude/avatar-vocab-expansion-4e76d4` continues from it).
+
+## What is in it
+
+| Area | State |
+|---|---|
+| Original signer | vocabulary v4 phases 0-7 approved; 1200 earlier approved actions byte-identical in every build |
+| Second signer | Rocketbox M (MIT), extra choice behind `-PavatarSigners=true`; 383 clips, 21 fingerspelled (refused) |
+| Phases | 0 text rules + synonyms; 1 conversation (41); 2 numbers / days / school (42); 3 college (12); 4 feelings / needs (8); 5a directional phrases (5); 5b yes/no-question copies (17); 5c phrase table (10 WH-final questions); 6 everyday / school (8 + ON dropped + 3 synonyms); 7 HandSpeak school words (5) |
+| Fixes | HOW forearm spin (both signers); hand-contact gate on the posed clip; synonyms may name v4 signs; per-signer face gain |
+| Tests | 560 unit tests, 0 failed, 8 skipped; model-viewer 0 errors / 0 warnings on both signers (phases 4-7) |
+| Fingerspelled words | 7.0 % everyday / school, 16.9 % held-out demo (47 % / 54 % before v4) |
+
+## Assets (git-ignored: public repo; on I: only)
+
+| Asset | Path | sha256 (prefix) |
+|---|---|---|
+| Original, approved v4 base | `I:/AppHear-AvatarVocabV4/approved-p7/fingerspelling-avatar-v2.glb` + `.json` | a2f055e3a544 |
+| Rocketbox M signer | `I:/AppHear-SecondSigner/approved-p7/signer-rb_m.glb` + `.json` | 6b6c0d5933cf |
+| Frozen clips (npz) | `I:/AppHear-AvatarVocabV4/frozen`, `I:/AppHear-SecondSigner/rb_m/work/lib` | |
+
+Restore into a checkout: copy the Original pair to
+`android/app/src/avatarSignsV2/assets/asl_animations/original_words_v1/` and the signer pair to
+`android/app/src/avatarSigners/assets/asl_animations/signers/rb_m/`; build with
+`-PavatarSignsV2=true -PavatarWordsV3=true -PavatarVocabV4=true -PavatarSigners=true` (flags file
+`I:/AppHear-AvatarSignsV2/flags.txt`). `vocab_v4.BASE_GLB` / `BASE_SHA` and the signer tools' defaults point at
+approved-p7.
+
+## Rules for work built on it
+
+`docs/avatar-lessons-learned.md` (pipeline, gate, every review's root cause). Approved clips are never rebuilt; each
+new sign is built for every signer in one pass and reviewed on both.

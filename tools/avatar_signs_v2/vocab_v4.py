@@ -74,9 +74,10 @@ ROUND2_SHA = '33cee630b351b75f'
 # The last build the user approved: every action in it is frozen; new phases are appended to it.
 # v4b (sha 940e30bb48cbb213, approved-v4b) -> phase 2 (c442aac8adb9, approved-p2) -> phase 3 (d8f006f496d8,
 # approved 2026-11-28) -> approved-p3h: phase 3 + the HOW fix the user asked for in the second-signer review
-# (2026-11-29; only SIGN_HOW_V3 re-solved, 1199 actions identical: tools/avatar_second_signer/original_patch.py).
-BASE_GLB = os.environ.get('AVATAR_V4_BASE', 'I:/AppHear-AvatarVocabV4/approved-p3h/fingerspelling-avatar-v2.glb')
-BASE_SHA = '1afce1c4900f'
+# (2026-11-29; only SIGN_HOW_V3 re-solved, 1199 actions identical: tools/avatar_second_signer/original_patch.py)
+# -> approved-p7: phases 4, 5a, 5b, 6, 7 approved by the user 2026-11-29 (build-p7, 43 signs on approved-p3h).
+BASE_GLB = os.environ.get('AVATAR_V4_BASE', 'I:/AppHear-AvatarVocabV4/approved-p7/fingerspelling-avatar-v2.glb')
+BASE_SHA = 'a2f055e3a544'
 CACHE = os.environ.get('AVATAR_V4_CACHE', 'I:/AppHear-AvatarVocabV4/cache')
 FROZEN = os.environ.get('AVATAR_V4_FROZEN', 'I:/AppHear-AvatarVocabV4/frozen')  # clips you approved, reused as built
 REVIEW = os.environ.get('AVATAR_V4_REVIEW', 'I:/AppHear-AvatarVocabV4/review-p1')  # snapshot of the build under review

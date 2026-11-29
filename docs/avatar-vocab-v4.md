@@ -357,6 +357,11 @@ Model-viewer, phases 4-7: Original 43 clips, Rocketbox M 42, 0 errors, 0 warning
 (`--rerun`): 560, 0 failed, 8 skipped; assembleDebug OK (APK with no keys, not installed). Words fingerspelled:
 7.0 % everyday / school, 16.9 % held-out demo.
 
+## Baseline (2026-11-29)
+
+Phases 4-7 approved by the user on both signers and frozen: `BASE_GLB` = approved-p7 (sha a2f055e3a544). Recovery
+point: [baseline-2026-11-29-avatar.md](baseline-2026-11-29-avatar.md).
+
 ## Next phases
 
 Your review of phases 4-7 on both signers (audit tool: character menu, filters "new in phase 4 / 5 / 6 / 7"), then
