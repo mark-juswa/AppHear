@@ -54,16 +54,24 @@ git-ignored `android/gradle.properties` (copied from the main checkout's); never
 | Unit tests, `settingsV2` + `profileAccounts` on (private and no-keys) | 564 run, 0 failed, 1 skipped; `AccountRepositoryTest` 19/19 (login, register, remember / memory-only, refresh, logout, offline), `SettingsV2LayoutTest` 4/4 |
 | APK assets vs approved baseline APKs | all 603 `assets/` entries byte-identical (8 recognition models, both signers, vocabulary v4) for flags-off, private and no-keys builds |
 | Supabase backend (read-only `GET /auth/v1/settings`) | reachable; email sign-up on, auto-confirm on, anonymous sign-ins on (two-device) |
-| Phone | not connected: APKs not installed; no live login / screen check yet |
+| Phone (Xiaomi M2101K7AG, private APK, `adb install -r`, data kept) | `SettingsV2DeviceInstrumentedTest` 2/2 (Profile tab opened in the real app: groups, removed rows, guest card, Login / Register panel opens and closes; catalog + both signers verify), `AccountSecurityInstrumentedTest` 3/3, `LexicalV4HybridParityInstrumentedTest` 1/1 (recognition parity on device). Screenshots looked at: guest card, grouped settings, login panel as designed. adb taps are blocked on this phone (MIUI), so the tests click inside the app; no live login yet |
 
 APKs (stay on I: and the user's phone; the private one holds the Supabase anon key + Gemini / context-assist keys):
 `I:/AppHear-SettingsAuth/apks/apphear-settings-auth-20261129-private.apk` (accounts on) and `-nokeys.apk` (guest only).
 Install with `adb install -r` (keeps local preferences).
 
-## Still to check on the phone
+## Found, not fixed here (baseline bug)
 
-1. Profile tab as guest: card shows Guest + Login / Register, no empty fields; grouped settings, every row works
-   (Signer, Sign mode, two-device rows, demo, engine).
+On the phone the Text-to-ASL catalog **rejects vocabulary v4** and falls back to v3: `Avatar vocabulary v4 rejected;
+using the v3 catalog - Duplicate ASL alias 'stand' maps to both 'idle' and 'stand'`. The v4 sign STAND
+(english `stand`, `stand up`, `standing`) collides with the idle pose's alias `stand` in
+`src/main/assets/asl_animations/manifest.json`; `vocab_v4.alias_owners` and `AslAvatarVocabV4Test` do not see that
+manifest. No Text-to-ASL code or asset differs from the baseline (APK assets identical), so every APK since STAND was
+added has the same fallback. Needs its own fix (Kotlin / catalog side; approved clips stay untouched).
+
+## Still to check on the phone (by hand)
+
+1. Tap through every settings row (Signer, Sign mode, two-device rows, demo, engine).
 2. Register or log in with the user's own account; close and reopen the app with Remember me: still signed in;
    Edit profile / photo / Save; Logout returns to Guest.
 3. Two-device display name shows the account name when none was typed.
