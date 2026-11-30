@@ -5,6 +5,7 @@ import android.view.View
 import android.widget.TextView
 import androidx.core.view.isVisible
 import androidx.appcompat.app.AlertDialog
+import com.example.apphear.BuildConfig
 import com.example.apphear.R
 import com.example.apphear.data.settings.AslCharacterSettings
 import com.example.apphear.domain.texttoasl.AslCharacterChoice
@@ -29,6 +30,18 @@ class SettingsContent(private val context: Context, private val view: View) {
         setupRecognitionEngineChoice()
         setupRemoteConversation()
         setupGuidedDemo()
+        hideEmptyGroups()
+    }
+
+    /** settingsV2: a group caption shows only when at least one of its rows is in this build. */
+    private fun hideEmptyGroups() {
+        val panel = view.findViewById<android.view.ViewGroup>(R.id.settings_panel) ?: return
+        for (index in 0 until panel.childCount) {
+            val group = panel.getChildAt(index) as? android.view.ViewGroup ?: continue
+            if (group.tag != GROUP_TAG) continue
+            // Child 0 is the caption; the rest are rows or row groups.
+            group.isVisible = (1 until group.childCount).any { group.getChildAt(it).isVisible }
+        }
     }
 
     /**
@@ -123,7 +136,8 @@ class SettingsContent(private val context: Context, private val view: View) {
 
     private fun setupCharacterChoice(view: View) {
         val settings = AslCharacterSettings(context)
-        val row = view.findViewById<View>(R.id.aslCharacterRow)
+        // settingsV2 drops this row: Text-to-ASL always plays the Original (AslSingleAvatarPolicy).
+        val row = view.findViewById<View>(R.id.aslCharacterRow) ?: return
         row.isVisible = settings.selectionAvailable
         if (!settings.selectionAvailable) return
         val choices = listOf(AslCharacterChoice.ORIGINAL, AslCharacterChoice.NEW)
@@ -209,6 +223,11 @@ class SettingsContent(private val context: Context, private val view: View) {
         val elevenLabsConfigured = AppConfiguration.elevenLabsConfigured
         val speechInputAvailable = SpeechInputHelper.isAvailable(context)
 
+        if (BuildConfig.SETTINGS_V2_ENABLED && view.findViewById<View>(R.id.tvAccountType) == null) {
+            renderStatusV2(elevenLabsConfigured, speechInputAvailable)
+            return
+        }
+
         val signedIn = AccountServices.enabled && AccountServices.repository(context).profile.value != null
         view.findViewById<TextView>(R.id.tvAccountType).setText(
             if (signedIn) R.string.profile_account_member else R.string.profile_account_guest)
@@ -243,6 +262,15 @@ class SettingsContent(private val context: Context, private val view: View) {
             "Native Kotlin/XML app shell with protected CameraX, MediaPipe, and TFLite recognition."
     }
 
+    /** settingsV2 status rows: account sync lives in the profile card; privacy is folded into About. */
+    private fun renderStatusV2(elevenLabsConfigured: Boolean, speechInputAvailable: Boolean) {
+        view.findViewById<TextView>(R.id.tvVoiceValue)?.setText(
+            if (elevenLabsConfigured) R.string.settings_v2_voice_cloud else R.string.settings_v2_voice_android)
+        view.findViewById<TextView>(R.id.tvSpeechInputValue)?.setText(
+            if (speechInputAvailable) R.string.settings_v2_speech_available else R.string.settings_v2_speech_unavailable)
+        view.findViewById<TextView>(R.id.tvAboutValue)?.setText(R.string.settings_v2_about_value)
+    }
+
     fun close() {
         characterDialog?.dismiss()
         characterDialog = null
@@ -251,5 +279,9 @@ class SettingsContent(private val context: Context, private val view: View) {
         engineDialog?.dismiss(); engineDialog = null
         nameDialog?.dismiss(); nameDialog = null
         demoDialog?.dismiss(); demoDialog = null
+    }
+
+    private companion object {
+        const val GROUP_TAG = "settings_group"
     }
 }
