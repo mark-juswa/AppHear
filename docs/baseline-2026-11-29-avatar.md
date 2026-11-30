@@ -4,6 +4,26 @@ The recovery point for all further avatar / Text-to-ASL work. The user approved 
 2026-11-29. Git: branch `baseline/avatar-v4-2026-11-29` and tag `avatar-baseline-2026-11-29` (the commit that adds
 this file; the working branch `claude/avatar-vocab-expansion-4e76d4` continues from it).
 
+## Update 2026-11-30 (branch moved forward; tag unchanged)
+
+The branch `baseline/avatar-v4-2026-11-29` now also holds two finished pieces of work (user OK 2026-11-30). The tag
+`avatar-baseline-2026-11-29` stays on the original snapshot (47cc46fd) for restores. Start new work from the branch.
+
+| Work | What | Record |
+|---|---|---|
+| Vocabulary v4 STAND fix (`claude/v4-stand-alias-fix`, dd8bc927) | The 2026-11-29 snapshot rejected all of v4 on the phone (alias "stand" on both the idle pose and STAND) and fell back to v3. `AslAvatarVocabV4.apply` now hands a pose-only form to a v4 sign; `vocab_v4.py aliases` audits every v4 form (0 conflicts). Verified on the phone: MEETING, STAND, a yes/no question copy on both signers | `docs/avatar-lessons-learned.md`; `AslVocabV4PoseAliasTest`, `AslVocabV4DeviceInstrumentedTest` |
+| Settings tidy-up + login / sign-up (`claude/settings-auth-5e8484`, 49634a31) | Grouped Profile settings (`-PsettingsV2=true`); Supabase login / register restored (`-PprofileAccounts=true`, needs the keyed build) | `docs/settings-auth-2026-11-29.md` |
+
+Build flags now: the Live Lab set (`I:/AppHear-AvatarSignsV2/flags.txt`) + `-PavatarWordsV3=true -PavatarVocabV4=true
+-PavatarSigners=true -PsettingsV2=true -PprofileAccounts=true`; keys from the git-ignored `android/gradle.properties`
+(copy of the main checkout's) with the build script's `-Private`. Unit tests with all flags on: 567 run, 0 failed,
+1 skipped (`SignSegmenterParityTest`). Keyed APK: `I:/AppHear-StandAliasFix/apks/apphear-livelab-baseline-20261130-private.apk`
+(stays on I: and the user's phone).
+
+Not verified yet: a live login on the phone; the on-device Gemini / backup LLM / ElevenLabs / Supabase check; older
+instrumented tests `AslAllHandsInstrumentedTest` and `AslCharacterSettingsInstrumentedTest` assert stale catalog sizes
+(204 / 231; now 371 / 395 because v4 loads) and fail for that reason only.
+
 ## What is in it
 
 | Area | State |
